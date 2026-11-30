@@ -1,69 +1,71 @@
 /**
- * FILE: backend/scripts/cleanupTrash.js
- * Cron job script to automatically delete expired trashed videos
- * Run this script daily via cron job or node-cron
- * 
- * Setup cron job example:
- * 0 2 * * * cd /path/to/backend && node scripts/cleanupTrash.js >> logs/cleanup.log 2>&1
- * 
- * Or use node-cron in server.js:
- * const cron = require('node-cron');
- * cron.schedule('0 2 * * *', () => { require('./scripts/cleanupTrash')(); });
+ * File: backend/scripts/cleanupTrash.js
+ * Purpose: Permanently deletes videos whose 30 days in the trash have expired
+ *   (database record + Cloudinary files + references). Runs nightly from
+ *   server.js (node-cron) and can also be run by hand:  node scripts/cleanupTrash.js
+ *
+ * BUG FIXED: when the server's cron called this function it opened its own
+ * connection to a hard-coded localhost database and then, in `finally`, called
+ * `mongoose.disconnect()` — which closed the API's OWN shared connection. Every
+ * night at 02:00 UTC the whole API lost its database until the next restart.
+ * It now reuses the existing connection and only connects / disconnects when it
+ * is run as a standalone script.
  */
+
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const mongoose = require('mongoose');
 const Video = require('../models/Video');
 const NotificationService = require('../services/notificationService');
-
-// MongoDB connection string - adjust as needed
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/narra';
+const { purgeVideo } = require('../services/videoPurge');
 
 async function cleanupExpiredTrashedVideos() {
+  // Only own the connection if nobody else (the running server) already opened one.
+  const ownsConnection = mongoose.connection.readyState === 0;
+
   console.log('========================================');
   console.log('🗑️ TRASH CLEANUP JOB STARTED');
   console.log(`Time: ${new Date().toISOString()}`);
   console.log('========================================');
 
   try {
-    // Connect to MongoDB
-    await mongoose.connect(MONGODB_URI);
-    console.log('✅ Connected to MongoDB');
+    if (ownsConnection) {
+      const uri = process.env.MONGODB_URI || process.env.MONGO_URI;
+      if (!uri) throw new Error('MONGODB_URI (or MONGO_URI) is not set');
+      await mongoose.connect(uri);
+      console.log('✅ Connected to MongoDB');
+    }
 
-    const now = new Date();
-
-    // Find all expired videos in trash
     const expiredVideos = await Video.find({
       isDeleted: true,
       status: 'removed',
-      trashExpiresAt: { $lt: now }
+      trashExpiresAt: { $lt: new Date() },
     });
-
     console.log(`📊 Found ${expiredVideos.length} expired videos to delete`);
 
     let deletedCount = 0;
     let failedCount = 0;
+    let filesDeleted = 0;
 
     for (const video of expiredVideos) {
       try {
-        const videoTitle = video.title;
-        const creatorId = video.creator;
-        const videoId = video._id;
+        const { title, creator, _id } = video;
 
-        // Send notification before deletion
-        await NotificationService.createNotification({
-          userId: creatorId,
-          type: 'system',
-          title: 'Video Permanently Deleted',
-          message: `Your video "${videoTitle}" has been permanently deleted after 30 days in trash.`,
-          priority: 'normal',
-          data: { videoTitle, videoId }
-        }).catch(err => console.error(`Failed to send notification for ${videoId}:`, err.message));
-
-        // Permanently delete the video
-        await Video.findByIdAndDelete(videoId);
+        const result = await purgeVideo(video);
+        filesDeleted += result.assetsDeleted;
         deletedCount++;
 
-        console.log(`✅ Deleted expired video: ${videoTitle} (${videoId})`);
+        await NotificationService.createNotification({
+          userId: creator,
+          type: 'system',
+          title: 'Video Permanently Deleted',
+          message: `Your video "${title}" has been permanently deleted after 30 days in trash.`,
+          priority: 'normal',
+          data: { videoTitle: title, videoId: _id },
+        }).catch((err) => console.error(`Failed to send notification for ${_id}:`, err.message));
+
+        console.log(`✅ Deleted expired video: ${title} (${_id}) — ${result.assetsDeleted} file(s) removed`);
       } catch (err) {
         failedCount++;
         console.error(`❌ Failed to delete video ${video._id}:`, err.message);
@@ -72,16 +74,16 @@ async function cleanupExpiredTrashedVideos() {
 
     console.log('========================================');
     console.log('🗑️ TRASH CLEANUP JOB COMPLETED');
-    console.log(`✅ Deleted: ${deletedCount} videos`);
+    console.log(`✅ Deleted: ${deletedCount} videos (${filesDeleted} files)`);
     console.log(`❌ Failed: ${failedCount} videos`);
-    console.log(`Time: ${new Date().toISOString()}`);
     console.log('========================================');
-
   } catch (err) {
     console.error('❌ TRASH CLEANUP JOB FAILED:', err);
   } finally {
-    await mongoose.disconnect();
-    console.log('🔌 Disconnected from MongoDB');
+    if (ownsConnection) {
+      await mongoose.disconnect();
+      console.log('🔌 Disconnected from MongoDB');
+    }
   }
 }
 
@@ -92,6 +94,4 @@ if (require.main === module) {
 
 module.exports = cleanupExpiredTrashedVideos;
 
-/**
- * END OF FILE: backend/scripts/cleanupTrash.js
- */
+// ═══ END OF FILE: backend/scripts/cleanupTrash.js ═══
