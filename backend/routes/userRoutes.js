@@ -1,26 +1,64 @@
 /**
  * File: backend/routes/userRoutes.js
- * Description: Routes for user operations including profile management and follow functionality
- * UPDATED: Added public profile endpoint for non-authenticated users
- * FIXED: Removed duplicate route definitions
+ * Purpose: User routes (mounted at /api/users): public profiles and search,
+ *   own profile, follow system, and admin user management.
+ *
+ * CHANGES IN THIS VERSION
+ *   - Public routes use `optionalAuth` so the profile's privacy settings can be
+ *     applied to WHO is looking (follower / stranger / owner / admin).
+ *   - FIX: `GET /search/public` was unreachable — `/:id/public` was declared
+ *     first and swallowed it (id = "search"). It is now declared before it.
+ *   - `:id` / `:userId` are validated as ids (400 instead of a 500 CastError).
+ *   - Rate limits: search, follow / unfollow, and profile changes (which can
+ *     change e-mail / password).
+ *   - `/upload-status` now reports the real quota (same code as /uploads/status).
+ *   - Admin hierarchy (a support admin cannot ban a super admin, nobody can act
+ *     on themselves) is enforced in the controller, on top of these role guards.
  */
 
 const express = require('express');
 const router = express.Router();
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
+
 const userController = require('../controllers/userController');
 const { protect, requireRole } = require('../middleware/authMiddleware');
+const optionalAuth = require('../middleware/optionalAuth');
+
+const OBJECT_ID_RE = /^[a-f\d]{24}$/i;
+const validateId = (_req, res, next, value) =>
+  OBJECT_ID_RE.test(value) ? next() : res.status(400).json({ success: false, message: 'Invalid user ID' });
+router.param('id', validateId);
+router.param('userId', validateId);
+
+const keyOf = (req) => (req.user && req.user._id ? `u:${req.user._id}` : ipKeyGenerator(req.ip));
+const limiter = (windowMs, limit, message) =>
+  rateLimit({
+    windowMs,
+    limit,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    keyGenerator: keyOf,
+    handler: (_req, res) => res.status(429).json({ success: false, message }),
+  });
+
+const searchLimiter = limiter(60 * 1000, 40, 'Too many searches. Please slow down.');
+const followLimiter = limiter(60 * 60 * 1000, 200, 'Too many follow actions. Please try again later.');
+const profileChangeLimiter = limiter(60 * 60 * 1000, 30, 'Too many profile changes. Please try again later.');
+
+const ADMINS = ['superadmin', 'platformadmin', 'supportadmin'];
+const SENIOR = ['superadmin', 'platformadmin'];
 
 /*
 |---------------------------------------------------------------------------
-| PUBLIC ROUTES (NO AUTHENTICATION REQUIRED)
+| PUBLIC ROUTES (login optional — used only to apply privacy settings)
 |---------------------------------------------------------------------------
 */
 
-// Get public user profile by ID (with privacy checks)
-router.get('/:id/public', userController.getPublicUserProfile);
+// Search users (privacy filters applied) — MUST come before '/:id/public'
+router.get('/search/public', optionalAuth, searchLimiter, userController.searchUsers);
 
-// Search users (public with privacy filters)
-router.get('/search/public', userController.searchUsers);
+// Get public user profile by ID (privacy rules applied)
+router.get('/:id/public', optionalAuth, userController.getPublicUserProfile);
 
 /*
 |---------------------------------------------------------------------------
@@ -28,116 +66,54 @@ router.get('/search/public', userController.searchUsers);
 |---------------------------------------------------------------------------
 */
 
-// Apply protection to all routes below
 router.use(protect);
 
 // ================================
 // OWN PROFILE MANAGEMENT
 // ================================
-
-// Get current logged-in profile
 router.get('/me', userController.getProfile);
-
-// Update own profile
-router.put('/me', userController.updateProfile);
-
-// Delete own account (soft delete)
-router.delete('/me', userController.deleteUser);
-
-// Delete own avatar
-router.delete('/avatar', userController.deleteAvatar);
-
-// Check username availability
-router.get('/check-username', userController.checkUsername);
-
-// Get upload status/quota
+router.put('/me', profileChangeLimiter, userController.updateProfile);
+router.delete('/me', profileChangeLimiter, userController.deleteUser);
+router.delete('/avatar', profileChangeLimiter, userController.deleteAvatar);
+router.get('/check-username', searchLimiter, userController.checkUsername);
 router.get('/upload-status', userController.getUploadStatus);
 
 // ================================
-// FOLLOW/UNFOLLOW ROUTES
+// FOLLOW SYSTEM
 // ================================
+router.get('/suggestions', userController.getFollowSuggestions);
+router.get('/following-content', userController.getFollowingContent);
+router.get('/search', searchLimiter, userController.searchUsers);
 
-// Follow a user
-router.post('/:userId/follow', userController.followUser);
-
-// Unfollow a user
-router.delete('/:userId/follow', userController.unfollowUser);
-
-// Check follow status with a user
+router.post('/:userId/follow', followLimiter, userController.followUser);
+router.delete('/:userId/follow', followLimiter, userController.unfollowUser);
 router.get('/:userId/follow-status', userController.checkFollowStatus);
 
-// Get follow suggestions (who to follow)
-router.get('/suggestions', userController.getFollowSuggestions);
-
-// ================================
-// GET FOLLOWERS/FOLLOWING/TWINS
-// ================================
-
-// Get user's followers (with pagination)
 router.get('/:userId/followers', userController.getFollowers);
-
-// Get users that a user is following (with pagination)
 router.get('/:userId/following', userController.getFollowing);
-
-// Get user's twins (mutual followers) (with pagination)
 router.get('/:userId/twins', userController.getTwins);
 
 // ================================
-// FOLLOWING CONTENT FEED
+// GET USER BY ID (privacy rules / admin view applied in the controller)
 // ================================
-
-// Get content (videos/lives) from users the current user follows
-router.get('/following-content', userController.getFollowingContent);
-
-// ================================
-// SEARCH (AUTHENTICATED)
-// ================================
-
-// Search users (authenticated - shows more details)
-router.get('/search', userController.searchUsers);
-
-// ================================
-// GET USER BY ID (with privacy checks)
-// ================================
-
-// Get user by ID (authenticated - respects privacy settings)
 router.get('/:id', userController.getUserById);
 
 /*
 |---------------------------------------------------------------------------
-| ADMIN ROUTES (RESTRICTED ACCESS)
+| ADMIN ROUTES
 |---------------------------------------------------------------------------
 */
+router.get('/', requireRole(...ADMINS), userController.getAllUsers);
 
-// Get all users (admin only)
-router.get('/', requireRole('superadmin', 'platformadmin', 'supportadmin'), userController.getAllUsers);
-
-// ================================
-// ADMIN USER MANAGEMENT
-// ================================
-
-// Ban a user
-router.post('/:id/ban', requireRole('superadmin', 'platformadmin', 'supportadmin'), userController.banUser);
-
-// Unban a user
-router.post('/:id/unban', requireRole('superadmin', 'platformadmin', 'supportadmin'), userController.unbanUser);
-
-// Verify a user
-router.post('/:id/verify', requireRole('superadmin', 'platformadmin'), userController.verifyUser);
-
-// Unverify a user
-router.post('/:id/unverify', requireRole('superadmin', 'platformadmin'), userController.unverifyUser);
-
-// Deactivate a user
-router.put('/:id/deactivate', requireRole('superadmin', 'platformadmin'), userController.deactivateUser);
-
-// Activate a user
-router.put('/:id/activate', requireRole('superadmin', 'platformadmin'), userController.activateUser);
-
-// Apply shadow ban to a user
-router.post('/:id/shadow-ban', requireRole('superadmin', 'platformadmin'), userController.applyShadowBanUser);
-
-// Remove shadow ban from a user
-router.post('/:id/remove-shadow-ban', requireRole('superadmin', 'platformadmin'), userController.removeShadowBanUser);
+router.post('/:id/ban', requireRole(...ADMINS), userController.banUser);
+router.post('/:id/unban', requireRole(...ADMINS), userController.unbanUser);
+router.post('/:id/verify', requireRole(...SENIOR), userController.verifyUser);
+router.post('/:id/unverify', requireRole(...SENIOR), userController.unverifyUser);
+router.put('/:id/deactivate', requireRole(...SENIOR), userController.deactivateUser);
+router.put('/:id/activate', requireRole(...SENIOR), userController.activateUser);
+router.post('/:id/shadow-ban', requireRole(...SENIOR), userController.applyShadowBanUser);
+router.post('/:id/remove-shadow-ban', requireRole(...SENIOR), userController.removeShadowBanUser);
 
 module.exports = router;
+
+// ═══ END OF FILE: backend/routes/userRoutes.js ═══
