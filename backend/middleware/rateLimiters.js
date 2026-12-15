@@ -87,6 +87,33 @@ const purchaseLimiter = rateLimit({
     res.status(429).json({ success: false, message: 'Too many purchase requests. Please slow down.' }),
 });
 
+// Withdrawals: a hard ceiling per signed-in user on top of the daily limits in walletService.
+const withdrawLimiter = rateLimit({
+  windowMs: HOUR,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: userKey,
+  handler: (_req, res) =>
+    res.status(429).json({ success: false, message: 'Too many withdrawal requests. Please try again later.' }),
+});
+
+// Withdrawals: wrong-password attempts only (HTTP 403). Every other response —
+// success, a typo in the amount, a limit message — is not counted, so honest
+// mistakes never lock a creator out. Stops someone with a stolen session from
+// guessing the account password at the withdraw endpoint.
+const withdrawFailureLimiter = rateLimit({
+  windowMs: 30 * MINUTE,
+  limit: 6,
+  skipSuccessfulRequests: true,
+  requestWasSuccessful: (_req, res) => res.statusCode !== 403,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: userKey,
+  handler: (_req, res) =>
+    res.status(429).json({ success: false, message: 'Too many failed withdrawal attempts. Please try again in 30 minutes.' }),
+});
+
 // Uploads (per signed-in user).
 const uploadLimiter = rateLimit({
   windowMs: HOUR,
@@ -128,6 +155,8 @@ module.exports = {
   passwordLimiter,
   topupLimiter,
   purchaseLimiter,
+  withdrawLimiter,
+  withdrawFailureLimiter,
   uploadLimiter,
   signLimiter,
   mediaLimiter,

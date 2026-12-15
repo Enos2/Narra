@@ -1,6 +1,7 @@
 /**
  * File: backend/models/AdminAuditLog.js
  * FULLY UPDATED: Added all live privilege, strike, and stream moderation actions
+ * UPDATED: Added withdrawal review actions (approve / reject / resolve) and the 'Withdrawal' target type
  */
 
 const mongoose = require("mongoose");
@@ -74,6 +75,9 @@ const AdminAuditLogSchema = new mongoose.Schema(
         // ===== FUNDRAISER ACTIONS =====
         'APPROVE_FUNDRAISER', 'REJECT_FUNDRAISER',
         
+        // ===== WITHDRAWAL ACTIONS =====
+        'APPROVE_WITHDRAWAL', 'REJECT_WITHDRAWAL', 'RESOLVE_WITHDRAWAL',
+
         // ===== SYSTEM ACTIONS =====
         'PERMANENT_DELETE_ACCOUNT'
       ]
@@ -124,6 +128,9 @@ const AdminAuditLogSchema = new mongoose.Schema(
         // Fundraiser
         'Approve Fundraiser', 'Reject Fundraiser',
         
+        // Withdrawals
+        'Approve Withdrawal', 'Reject Withdrawal', 'Resolve Withdrawal',
+
         // System
         'Permanently Delete Account'
       ]
@@ -133,7 +140,7 @@ const AdminAuditLogSchema = new mongoose.Schema(
     targetType: {
       type: String,
       required: true,
-      enum: ['User', 'Video', 'Admin', 'LiveStream', 'Comment', 'Fundraiser', 'System', 'Moderation', 'Flag']
+      enum: ['User', 'Video', 'Admin', 'LiveStream', 'Comment', 'Fundraiser', 'System', 'Moderation', 'Flag', 'Withdrawal']
     },
     targetId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -206,3 +213,4 @@ AdminAuditLogSchema.index({
 });
 
 module.exports = mongoose.model("AdminAuditLog", AdminAuditLogSchema);
+// ═══ END OF FILE: backend/models/AdminAuditLog.js ═══

@@ -27,6 +27,13 @@
  *     mounted before. POST /api/videos/:id/purchase is served by the new
  *     atomic wallet code and is registered BEFORE the video router so it takes
  *     precedence over the old, unsafe handler inside videoRoutes.
+ *   - Creator withdrawals (M-Pesa B2C): a startup line reports whether they are
+ *     enabled, and a 2-minute background sweep (services/withdrawalScheduler.js)
+ *     re-sends payouts that were saved but never sent and flags payouts that
+ *     never got a result, so nothing is silently stuck.
+ *   - CORS now allows the `Idempotency-Key` request header. Browsers send a
+ *     preflight for it, and without it every withdrawal from the web app would
+ *     be blocked before reaching the API.
  */
 
 const express = require('express');
@@ -74,6 +81,7 @@ const playlistRoutes = require('./routes/playlistRoutes');
 const commentRoutes = require('./routes/commentRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
+const { reportWithdrawalStatus, startWithdrawalSweep } = require('./services/withdrawalScheduler');
 const paymentController = require('./controllers/paymentController');
 const { protect } = require('./middleware/authMiddleware');
 
@@ -128,7 +136,7 @@ const corsOptions = {
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'x-requested-with', 'Range', 'x-guest-id'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-requested-with', 'Range', 'x-guest-id', 'Idempotency-Key'],
   exposedHeaders: ['Content-Length', 'Content-Range', 'Accept-Ranges'],
 };
 
@@ -359,6 +367,12 @@ if (cron) {
   console.log('⚠️ Cron job not scheduled - node-cron not installed');
 }
 
+// =====================================================
+// WITHDRAWALS: status line + 2-minute housekeeping sweep
+// =====================================================
+reportWithdrawalStatus();
+const withdrawalSweepTask = startWithdrawalSweep(cron);
+
 // ─────────────────────────────────────────────
 // START
 // ─────────────────────────────────────────────
@@ -392,6 +406,12 @@ const shutdown = (signal) => {
     for (const key of [...streamingServer.activeStreams.keys()]) streamingServer.forceStop(key);
   } catch {
     /* streaming server not running */
+  }
+
+  try {
+    if (withdrawalSweepTask) withdrawalSweepTask.stop();
+  } catch {
+    /* already stopped */
   }
 
   io.close();
