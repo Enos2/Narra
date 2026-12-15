@@ -10,6 +10,8 @@
  *   platform_fee  +             platform's share (user = null; accounting only)
  *   refund        +             money returned to a user (admin/manual)
  *   adjustment    ±             manual correction (admin/manual)
+ *   withdrawal    −             creator cash-out to M-Pesa (debited when requested)
+ *   withdrawal_refund +         a withdrawal that failed or was rejected, money returned
  *
  *   `reference` is UNIQUE. It is the idempotency key: crediting the same M-Pesa
  *   receipt or recording the same purchase twice is rejected by the database
@@ -20,7 +22,7 @@
 
 const mongoose = require('mongoose');
 
-const TYPES = ['topup', 'purchase', 'earning', 'platform_fee', 'refund', 'adjustment'];
+const TYPES = ['topup', 'purchase', 'earning', 'platform_fee', 'refund', 'adjustment', 'withdrawal', 'withdrawal_refund'];
 
 const WalletTransactionSchema = new mongoose.Schema(
   {
@@ -34,6 +36,7 @@ const WalletTransactionSchema = new mongoose.Schema(
 
     video: { type: mongoose.Schema.Types.ObjectId, ref: 'Video', default: null },
     payment: { type: mongoose.Schema.Types.ObjectId, ref: 'Payment', default: null },
+    withdrawal: { type: mongoose.Schema.Types.ObjectId, ref: 'Withdrawal', default: null },
     counterparty: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     meta: { type: mongoose.Schema.Types.Mixed, default: undefined },
   },
