@@ -4,11 +4,39 @@
  * Handles: Upload success/failure, admin approvals/rejections, new followers,
  *          milestones, live privileges, release reminders, and more
  * UPDATED: Added all notification types including follow, twin, live privileges
+ * UPDATED: Added creator-withdrawal notifications (completed / failed / declined /
+ *          waiting for approval) and admin alerts (review queue, flagged payouts).
+ *          They never contain phone numbers, admin notes or internal reasons.
  */
 
 const Notification = require('../models/Notification');
 const User = require('../models/User');
 const Video = require('../models/Video');
+
+// Helper: format an amount for messages
+const formatKes = (amount) => `KES ${Number(amount || 0).toLocaleString('en-US')}`;
+
+// Plain-language labels for the internal review reasons (shown to admins only).
+const REVIEW_REASON_LABELS = {
+  large_amount: 'large amount',
+  first_withdrawal: 'first withdrawal',
+  new_phone_number: 'new payout number'
+};
+const FLAG_REASON_LABELS = {
+  payout_timeout: 'Safaricom timed out',
+  payout_outcome_unknown: 'the payout outcome is unknown',
+  no_result_received: 'no result was received from Safaricom',
+  amount_mismatch: 'the paid amount did not match',
+  phone_mismatch: 'the paid number did not match',
+  duplicate_receipt: 'the M-Pesa receipt was already used',
+  success_after_refund: 'it was paid AFTER being refunded'
+};
+const labelList = (value, labels) =>
+  String(value || '')
+    .split(',')
+    .map((r) => labels[r.trim()] || (r.trim() ? 'needs a check' : ''))
+    .filter(Boolean)
+    .join(', ');
 
 // Helper function to get user display name
 const getUserDisplayName = (user) => {
@@ -636,6 +664,135 @@ class NotificationService {
       console.error('[NOTIFICATION] Account milestone check failed:', error);
     }
   }
+
+  // ========================================
+  // WITHDRAWAL NOTIFICATIONS (creator cash-out)
+  // Transactional: always sent, not affected by notification preferences.
+  // ========================================
+
+  static async notifyWithdrawalWaiting(userId, { withdrawalId, amount }) {
+    return this.createNotification({
+      userId,
+      type: 'wallet',
+      title: 'Withdrawal Waiting for Approval',
+      message: `Your withdrawal of ${formatKes(amount)} is waiting for approval. We will notify you as soon as it is decided.`,
+      priority: 'normal',
+      link: { url: '/wallet', text: 'View Wallet' },
+      reference: { model: 'Withdrawal', id: withdrawalId },
+      data: { withdrawalId, amount, status: 'pending_review' }
+    });
+  }
+
+  static async notifyWithdrawalCompleted(userId, { withdrawalId, netAmount, maskedPhone, receipt }) {
+    const to = maskedPhone ? ` to M-Pesa ${maskedPhone}` : ' to your M-Pesa';
+    const ref = receipt ? ` Receipt: ${receipt}.` : '';
+    return this.createNotification({
+      userId,
+      type: 'wallet',
+      title: 'Withdrawal Sent',
+      message: `Your withdrawal of ${formatKes(netAmount)} was sent${to}.${ref}`,
+      priority: 'normal',
+      link: { url: '/wallet', text: 'View Wallet' },
+      reference: { model: 'Withdrawal', id: withdrawalId },
+      data: { withdrawalId, amount: netAmount, status: 'completed' }
+    });
+  }
+
+  static async notifyWithdrawalFailed(userId, { withdrawalId, amount }) {
+    return this.createNotification({
+      userId,
+      type: 'wallet',
+      title: 'Withdrawal Failed',
+      message: `Your withdrawal of ${formatKes(amount)} could not be completed. The money has been returned to your wallet. You can try again.`,
+      priority: 'high',
+      link: { url: '/wallet', text: 'View Wallet' },
+      reference: { model: 'Withdrawal', id: withdrawalId },
+      data: { withdrawalId, amount, status: 'failed' }
+    });
+  }
+
+  static async notifyWithdrawalRejected(userId, { withdrawalId, amount }) {
+    return this.createNotification({
+      userId,
+      type: 'wallet',
+      title: 'Withdrawal Declined',
+      message: `Your withdrawal of ${formatKes(amount)} was declined and the money has been returned to your wallet. Please contact support if you have questions.`,
+      priority: 'high',
+      link: { url: '/wallet', text: 'View Wallet' },
+      reference: { model: 'Withdrawal', id: withdrawalId },
+      data: { withdrawalId, amount, status: 'rejected' }
+    });
+  }
+
+  // ----------------------------------------
+  // Admin alerts (platform admins and super admins only — support admins cannot
+  // see the withdrawal queue). No phone numbers, names or notes are included.
+  // ----------------------------------------
+
+  static async notifyAdmins({ title, message, priority, link, withdrawalId = null, data = {}, excludeUserId = null }) {
+    try {
+      const admins = await User.find({
+        role: { $in: ['platformadmin', 'superadmin'] },
+        isDeleted: false
+      })
+        .select('_id')
+        .limit(100)
+        .lean();
+
+      const docs = admins
+        .filter((a) => !excludeUserId || String(a._id) !== String(excludeUserId))
+        .map((a) => ({
+          userId: a._id,
+          type: 'wallet',
+          title,
+          message,
+          priority,
+          link,
+          reference: withdrawalId ? { model: 'Withdrawal', id: withdrawalId } : undefined,
+          data,
+          read: false,
+          delivered: false
+        }));
+
+      if (docs.length) await Notification.insertMany(docs, { ordered: false });
+      return docs.length;
+    } catch (error) {
+      console.error('[NOTIFICATION] Failed to notify admins:', error);
+      return 0;
+    }
+  }
+
+  static async notifyAdminsWithdrawalReview({ withdrawalId, amount, reviewReason, ownerId }) {
+    const why = labelList(reviewReason, REVIEW_REASON_LABELS);
+    return this.notifyAdmins({
+      title: 'Withdrawal Needs Review',
+      message: `A withdrawal of ${formatKes(amount)} is waiting for approval${why ? ` (${why})` : ''}.`,
+      priority: 'high',
+      link: { url: '/admin/withdrawals', text: 'Open Review Queue' },
+      withdrawalId,
+      data: { withdrawalId, amount, reason: reviewReason },
+      excludeUserId: ownerId
+    });
+  }
+
+  static async notifyAdminsWithdrawalFlagged({ withdrawalId = null, amount = null, reviewReason, count = 1, ownerId = null }) {
+    const why = labelList(reviewReason, FLAG_REASON_LABELS);
+    const what =
+      count > 1
+        ? `${count} withdrawals need a check`
+        : `A withdrawal${amount ? ` of ${formatKes(amount)}` : ''} needs a check`;
+    return this.notifyAdmins({
+      title: 'Withdrawal Needs Attention',
+      message: `${what}${why ? `: ${why}` : ''}. Check the M-Pesa portal and settle it in the queue.`,
+      priority: 'urgent',
+      link: { url: '/admin/withdrawals?flagged=true', text: 'Open Flagged Withdrawals' },
+      withdrawalId,
+      data: { withdrawalId, amount, reason: reviewReason, count },
+      excludeUserId: ownerId
+    });
+  }
 }
 
 module.exports = NotificationService;
+
+// ═══ END OF FILE: backend/services/notificationService.js ═══

@@ -23,7 +23,9 @@
  *   - WITHDRAWALS (creator cash-out via M-Pesa B2C): only earned money can be
  *     withdrawn, the wallet is debited atomically first, the refund on failure
  *     happens at most once and ONLY when we are certain the payout did not
- *     happen. See the WITHDRAWALS section below.
+ *     happen. See the WITHDRAWALS section below. Creators and admins are told
+ *     about outcomes through services/notificationService.js — best effort,
+ *     sent AFTER the money work has committed, never able to affect it.
  *
  * CONFIGURATION
  *   PLATFORM_FEE_PERCENT  default 20
@@ -41,6 +43,8 @@
  *   WITHDRAW_FEE                 0        flat fee in whole KES (kept by the platform)
  *   WITHDRAW_REVIEW_THRESHOLD    20000    this amount or more waits for admin approval
  *   WITHDRAW_REVIEW_FIRST        true     a user's first withdrawal waits for approval
+ *   WITHDRAW_REVIEW_NEW_PHONE    true     a withdrawal to a phone number that has never
+ *                                         been paid out before waits for approval
  *   WITHDRAW_PASSWORD_COOLDOWN_HOURS 24   withdrawals paused after a password change
  */
 
@@ -437,7 +441,10 @@ const getEarnings = async (userId) => {
 //      a 5xx or a network error is "unknown": the money stays held and a human
 //      checks the M-Pesa portal (resolveWithdrawal).
 //   4. A per-user lock serialises requests, so limits cannot be raced.
-//   5. First withdrawal and large withdrawals wait for admin approval.
+//   5. First withdrawal, large withdrawals, and any withdrawal to a phone number
+//      that has never been paid out before wait for admin approval. The third
+//      rule is based on payout history, not on a profile field, so it holds no
+//      matter which code path changed the phone number.
 
 const IDEMPOTENCY_KEY_RE = /^[A-Za-z0-9_-]{8,80}$/;
 const MPESA_RECEIPT_RE = /^[A-Z0-9]{8,20}$/;
@@ -460,6 +467,7 @@ const withdrawalConfig = () => {
     fee: Math.min(intEnv('WITHDRAW_FEE', 0, 0), min - 1), // flat fee in whole shillings, always < min
     reviewThreshold: intEnv('WITHDRAW_REVIEW_THRESHOLD', 20000, 1),
     reviewFirst: process.env.WITHDRAW_REVIEW_FIRST !== 'false',
+    reviewNewPhone: process.env.WITHDRAW_REVIEW_NEW_PHONE !== 'false',
     passwordCooldownHours: intEnv('WITHDRAW_PASSWORD_COOLDOWN_HOURS', 24, 0),
   };
 };
@@ -469,6 +477,24 @@ const withdrawalsEnabled = () =>
   process.env.WITHDRAWALS_ENABLED !== 'false' && walletCurrency() === 'KES' && mpesa.isB2CConfigured();
 
 const maskPhone = (p) => (typeof p === 'string' && p.length >= 10 ? `${p.slice(0, 6)}***${p.slice(-3)}` : '');
+
+/**
+ * Fire-and-forget notification. Runs after the current work has finished, and any
+ * error is only logged: a notification problem must never change what happens to
+ * someone's money.
+ */
+const notify = (method, payload) => {
+  setImmediate(() => {
+    try {
+      const NotificationService = require('./notificationService');
+      Promise.resolve(NotificationService[method](...payload)).catch((err) =>
+        console.error(`[Wallet] Notification "${method}" failed:`, err.message)
+      );
+    } catch (err) {
+      console.error(`[Wallet] Notification "${method}" failed:`, err.message);
+    }
+  });
+};
 
 const publicWithdrawal = (w) => ({
   id: w._id,
@@ -656,12 +682,18 @@ const requestWithdrawal = async ({ userId, amount, idempotencyKey, ip = '', user
       );
     }
 
-    // Manual review for the first withdrawal and for large amounts.
-    let reviewReason = '';
-    if (amount >= cfg.reviewThreshold) reviewReason = 'large_amount';
-    else if (cfg.reviewFirst && !(await Withdrawal.exists({ user: userId, status: 'completed' }))) {
-      reviewReason = 'first_withdrawal';
+    // Manual review: large amounts, the first withdrawal, and a payout number we
+    // have never successfully paid. (Several reasons can apply at once.)
+    const reasons = [];
+    if (amount >= cfg.reviewThreshold) reasons.push('large_amount');
+
+    const hasCompleted = await Withdrawal.exists({ user: userId, status: 'completed' });
+    if (!hasCompleted) {
+      if (cfg.reviewFirst) reasons.push('first_withdrawal');
+    } else if (cfg.reviewNewPhone && !(await Withdrawal.exists({ user: userId, status: 'completed', phone }))) {
+      reasons.push('new_phone_number');
     }
+    const reviewReason = reasons.join(',');
 
     const fee = cfg.fee;
     const withdrawalId = new mongoose.Types.ObjectId();
@@ -745,6 +777,13 @@ const requestWithdrawal = async ({ userId, amount, idempotencyKey, ip = '', user
       throw err;
     }
 
+    if (withdrawal.status === 'pending_review') {
+      notify('notifyWithdrawalWaiting', [userId, { withdrawalId: withdrawal._id, amount: withdrawal.amount }]);
+      notify('notifyAdminsWithdrawalReview', [
+        { withdrawalId: withdrawal._id, amount: withdrawal.amount, reviewReason: withdrawal.reviewReason, ownerId: userId },
+      ]);
+    }
+
     return { withdrawal, replayed: false, needsDispatch: withdrawal.status === 'processing' };
   } finally {
     await releaseLock(userId).catch(() => {});
@@ -824,7 +863,12 @@ const failWithdrawal = async ({ withdrawalId, status = 'failed', reason, resultC
     }
   };
 
-  return runInTransaction(work);
+  const outcome = await runInTransaction(work);
+  if (outcome && outcome.refunded) {
+    const payload = [outcome.userId, { withdrawalId, amount: outcome.amount }];
+    notify(status === 'rejected' ? 'notifyWithdrawalRejected' : 'notifyWithdrawalFailed', payload);
+  }
+  return outcome;
 };
 
 // ── sending the payout ─────────────────────────────────────────────────────
@@ -867,6 +911,9 @@ const dispatchWithdrawal = async (withdrawalId) => {
     // Unknown outcome: the payout may have gone through. Hold the money, flag for a human.
     console.error(`[Wallet] Payout outcome UNKNOWN for withdrawal ${claimed._id} — flagged for review:`, err.message);
     await flagForReview(claimed._id, 'payout_outcome_unknown').catch(() => {});
+    notify('notifyAdminsWithdrawalFlagged', [
+      { withdrawalId: claimed._id, amount: claimed.amount, reviewReason: 'payout_outcome_unknown', ownerId: claimed.user },
+    ]);
     return { dispatched: false, reason: 'unknown_outcome' };
   }
 };
@@ -884,6 +931,9 @@ const completeWithdrawal = async (w, cb) => {
       { _id: w._id },
       { $set: { reviewRequired: true, reviewReason: 'success_after_refund' } }
     ).catch(() => {});
+    notify('notifyAdminsWithdrawalFlagged', [
+      { withdrawalId: w._id, amount: w.amount, reviewReason: 'success_after_refund', ownerId: w.user },
+    ]);
     return { handled: true, anomaly: 'success_after_refund' };
   }
 
@@ -930,6 +980,16 @@ const completeWithdrawal = async (w, cb) => {
       if (!(e && e.code === 11000)) console.error('[Wallet] Could not record withdrawal fee:', e.message);
     });
   }
+
+  notify('notifyWithdrawalCompleted', [
+    flipped.user,
+    { withdrawalId: flipped._id, netAmount: flipped.netAmount, maskedPhone: maskPhone(flipped.phone), receipt: flipped.mpesaReceipt },
+  ]);
+  if ($set.reviewRequired) {
+    notify('notifyAdminsWithdrawalFlagged', [
+      { withdrawalId: flipped._id, amount: flipped.amount, reviewReason: $set.reviewReason, ownerId: flipped.user },
+    ]);
+  }
   return { handled: true, completed: true, anomalies };
 };
 
@@ -957,11 +1017,17 @@ const handleB2CResult = async (cb) => {
 
 /** Safaricom's queue timed out: the payout may still happen. Hold the money and flag it. */
 const handleB2CTimeout = async ({ originatorConversationId }) => {
-  const res = await Withdrawal.updateOne(
+  const flagged = await Withdrawal.findOneAndUpdate(
     { originatorConversationId, status: 'processing' },
-    { $set: { reviewRequired: true, reviewReason: 'payout_timeout' } }
-  );
-  return { handled: res.matchedCount === 1 };
+    { $set: { reviewRequired: true, reviewReason: 'payout_timeout' } },
+    { returnDocument: 'after' }
+  ).lean();
+  if (flagged) {
+    notify('notifyAdminsWithdrawalFlagged', [
+      { withdrawalId: flagged._id, amount: flagged.amount, reviewReason: 'payout_timeout', ownerId: flagged.user },
+    ]);
+  }
+  return { handled: !!flagged };
 };
 
 // ── admin review queue ─────────────────────────────────────────────────────
@@ -1072,6 +1138,11 @@ const resolveWithdrawal = async ({ withdrawalId, adminId, outcome, receipt = '',
       if (!(e && e.code === 11000)) console.error('[Wallet] Could not record withdrawal fee:', e.message);
     });
   }
+
+  notify('notifyWithdrawalCompleted', [
+    flipped.user,
+    { withdrawalId: flipped._id, netAmount: flipped.netAmount, maskedPhone: maskPhone(flipped.phone), receipt: flipped.mpesaReceipt },
+  ]);
   return { outcome, refunded: false };
 };
 
@@ -1108,7 +1179,12 @@ const sweepWithdrawals = async ({ resendAfterMinutes = 2, flagAfterMinutes = 30 
     { $set: { reviewRequired: true, reviewReason: 'no_result_received' } }
   );
 
-  return { resent, flagged: flagged.modifiedCount || 0 };
+  const flaggedCount = flagged.modifiedCount || 0;
+  if (flaggedCount > 0) {
+    notify('notifyAdminsWithdrawalFlagged', [{ reviewReason: 'no_result_received', count: flaggedCount }]);
+  }
+
+  return { resent, flagged: flaggedCount };
 };
 
 // ── lists ──────────────────────────────────────────────────────────────────
@@ -1129,7 +1205,25 @@ const listWithdrawalsForAdmin = async ({ status, flagged = false, page = 1, limi
     Withdrawal.find(filter).sort({ createdAt: 1 }).skip((page - 1) * limit).limit(limit).lean(),
     Withdrawal.countDocuments(filter),
   ]);
-  return { items: items.map(adminWithdrawal), total, page, pages: Math.ceil(total / limit) };
+
+  // For "new phone number" reviews, show the reviewer the number this creator was last paid at.
+  const needsContext = items.filter((w) => /new_phone_number/.test(w.reviewReason || '')).map((w) => w.user);
+  const lastPaid = new Map();
+  if (needsContext.length) {
+    const rows = await Withdrawal.aggregate([
+      { $match: { user: { $in: needsContext }, status: 'completed' } },
+      { $sort: { completedAt: -1 } },
+      { $group: { _id: '$user', phone: { $first: '$phone' } } },
+    ]);
+    rows.forEach((r) => lastPaid.set(String(r._id), r.phone));
+  }
+
+  return {
+    items: items.map((w) => ({ ...adminWithdrawal(w), lastPaidPhone: lastPaid.get(String(w.user)) || null })),
+    total,
+    page,
+    pages: Math.ceil(total / limit),
+  };
 };
 
 module.exports = {

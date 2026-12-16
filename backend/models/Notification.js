@@ -1,6 +1,7 @@
 /**
  * File: backend/models/Notification.js
  * Description: Notification model for in-app notifications
+ * UPDATED: added the 'wallet' type and the 'Withdrawal' reference model
  */
 
 const mongoose = require('mongoose');
@@ -49,7 +50,9 @@ const NotificationSchema = new mongoose.Schema(
         'live_requirements_reminder',
         // Account milestone types
         'account_milestone',
-        'video_release_reminder'
+        'video_release_reminder',
+        // Wallet types (withdrawal updates for creators, review alerts for admins)
+        'wallet'
       ],
       required: true,
       index: true,
@@ -84,7 +87,7 @@ const NotificationSchema = new mongoose.Schema(
     reference: {
       model: {
         type: String,
-        enum: ['User', 'Conversation', 'Message', 'Video', 'Live', 'Comment'],
+        enum: ['User', 'Conversation', 'Message', 'Video', 'Live', 'Comment', 'Withdrawal'],
       },
       id: mongoose.Schema.Types.ObjectId,
     },
@@ -201,3 +204,5 @@ NotificationSchema.statics.getUnreadCount = async function (userId) {
 };
 
 module.exports = mongoose.model('Notification', NotificationSchema);
+
+// ═══ END OF FILE: backend/models/Notification.js ═══
