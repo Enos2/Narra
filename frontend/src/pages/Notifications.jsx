@@ -1,5 +1,6 @@
- 
- /*src/pages/Notifications.jsx - Notifications page component for displaying user notifications with filtering and read/unread status.*/
+/*src/pages/Notifications.jsx - Notifications page component for displaying user notifications with filtering and read/unread status.
+  UPDATED: wallet notifications (withdrawal updates, admin review alerts) get a "W" icon and an
+           "Open" button that goes to the page named in the notification's link.*/
  
 /* eslint-disable no-unused-vars */
 import { useState, useEffect } from "react";
@@ -9,6 +10,12 @@ import { Link } from "react-router-dom";
 import "./Notifications.css";
 
 const TABS = ["All", "Admin", "Messages", "System"];
+
+// Only follow links that stay inside the app ("/wallet", "/admin/withdrawals?flagged=true").
+const safeInternalPath = (url) =>
+  typeof url === "string" && url.length < 200 && url.startsWith("/") && !url.startsWith("//") && !url.includes("\\")
+    ? url
+    : null;
 
 export default function Notifications() {
   const { user, token } = useAppContext();
@@ -134,6 +141,7 @@ export default function Notifications() {
   const getNotificationIcon = (n) => {
     if (n.type === 'follow') return 'F';
     if (n.type === 'twin') return 'T';
+    if (n.type === 'wallet') return 'W';
     if (isAdminNotification(n)) return 'A';
     if (isSystemNotification(n)) return 'S';
     if (n.type === 'message') return 'M';
@@ -258,6 +266,7 @@ export default function Notifications() {
                     <div className="notification-footer">
                       <span className="time">{formatTime(notification.createdAt)}</span>
                       {notification.type === 'message' && <Link to="/messages" className="reply-link" style={{ background: `rgba(${accentRgb}, 0.12)`, color: accent }} onClick={(e) => e.stopPropagation()}>Reply</Link>}
+                      {notification.type === 'wallet' && safeInternalPath(notification.link?.url) && <Link to={safeInternalPath(notification.link.url)} className="reply-link" style={{ background: `rgba(${accentRgb}, 0.12)`, color: accent }} onClick={(e) => e.stopPropagation()}>{notification.link.text || 'Open'}</Link>}
                       <button className="expand-btn" style={{ color: `rgba(${accentRgb}, 0.6)` }} onClick={(e) => { e.stopPropagation(); handleToggleExpand(notification._id); }}>{isExpanded ? 'See less' : 'See more'}</button>
                     </div>
                     {isExpanded && (notification.reason || notification.data?.reason) && (
@@ -277,3 +286,5 @@ export default function Notifications() {
     </div>
   );
 }
+
+// ═══ END OF FILE: frontend/src/pages/Notifications.jsx ═══

@@ -10,6 +10,7 @@
  * ADDED: Dynamic page titles based on current route
  * FIXED: Added /messages/:conversationId route so opening a conversation doesn't fall through to the catch-all redirect
  * FIXED: Guests can now view Upload and Live Stream pages but see restricted message when interacting
+ * ADDED: Wallet route (/wallet) for balance, withdrawals and wallet activity
  */
 
 import React, { Suspense, lazy, useEffect } from "react";
@@ -42,6 +43,7 @@ const LiveWatch = lazy(() => import("./pages/LiveWatch"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Hub = lazy(() => import("./pages/Hub"));
+const Wallet = lazy(() => import("./pages/Wallet"));
 
 // Admin pages
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
@@ -146,6 +148,7 @@ function PageTitleUpdater() {
       '/messages': 'Messages',
       '/notifications': 'Notifications',
       '/account': 'Account',
+      '/wallet': 'Wallet',
       '/profile': 'Profile',
       '/hub': 'Hub',
       '/forgot-password': 'Forgot Password',
@@ -281,6 +284,13 @@ function App() {
                             </GuestGuard>
                           } />
                           
+                          {/* Wallet - Guests cannot access at all */}
+                          <Route path="wallet" element={
+                            <GuestGuard requireAuth={true} action="account">
+                              <ProtectedRoute><Wallet /></ProtectedRoute>
+                            </GuestGuard>
+                          } />
+                          
                           {/* Messages - Guests cannot access at all */}
                           <Route path="messages" element={
                             <GuestGuard requireAuth={true} action="messages">
@@ -316,3 +326,5 @@ function App() {
 }
 
 export default App;
+
+// ═══ END OF FILE: frontend/src/App.jsx ═══
