@@ -1,4 +1,5 @@
 // FILE: src/components/AdminLayout.jsx
+// UPDATED: added a "Withdrawals" link (platform admins and super admins) for the withdrawal review queue
 import { Outlet, Link, useNavigate, useLocation } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
 import { useState, useEffect } from "react";
@@ -85,6 +86,7 @@ export default function AdminLayout() {
     { path: "/admin/video-moderation", label: "Video Moderation", show: isPlatformAdmin || isSuperAdmin || isSupportAdmin },
     { path: "/admin/user-trash", label: "User Trash", show: isPlatformAdmin || isSuperAdmin || isSupportAdmin },
     { path: "/admin/live-approvals", label: "Live Approvals", show: isPlatformAdmin || isSuperAdmin },
+    { path: "/admin/withdrawals", label: "Withdrawals", show: isPlatformAdmin || isSuperAdmin },
     { path: "/admin/admins", label: "Admins", show: isSuperAdmin },
     { path: "/admin/admins/inactive", label: "Inactive Admins", show: isSuperAdmin },
     { path: "/admin/admins/create", label: "Create Admin", show: isSuperAdmin },
@@ -155,6 +157,14 @@ export default function AdminLayout() {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="10" />
             <circle cx="12" cy="12" r="3" fill="currentColor" />
+          </svg>
+        );
+      case "Withdrawals":
+        return (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M20 7H5a2 2 0 0 1 0-4h13v4" />
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1" />
+            <path d="M16 14h.01" />
           </svg>
         );
       case "Admins":

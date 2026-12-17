@@ -150,7 +150,7 @@ export default function Wallet() {
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState(null); // { text, needsPhone?, signIn? }
-  const [lastId, setLastId] = useState(null); // withdrawal just started from this page
+  const [lastWithdrawal, setLastWithdrawal] = useState(null); // what the server answered for the withdrawal just started here
   const [lastMessage, setLastMessage] = useState("");
 
   const mountedRef = useRef(true);
@@ -188,9 +188,27 @@ export default function Wallet() {
     [token]
   );
 
+  // First load. State is only set after the data arrives (never synchronously inside the effect).
   useEffect(() => {
-    refresh();
-  }, [refresh]);
+    if (!token) return undefined;
+    let cancelled = false;
+    Promise.all([getWallet(token), getWithdrawals(token, { page: 1, limit: 10 })])
+      .then(([w, h]) => {
+        if (cancelled) return;
+        setWallet(w);
+        setHistory(Array.isArray(h.items) ? h.items : []);
+        setLoadError(null);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setLoadError(err.message || "Could not load your wallet.");
+        setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
 
   // While anything is waiting or being sent, check again every few seconds.
   const hasInProgress = history.some((w) => IN_PROGRESS.has(w.status));
@@ -246,7 +264,7 @@ export default function Wallet() {
       setFormError({ text: "Add your M-Pesa phone number to your profile before withdrawing.", needsPhone: true });
       return;
     }
-    setLastId(null);
+    setLastWithdrawal(null);
     setFormError(null);
     setStep("confirm");
   };
@@ -289,7 +307,7 @@ export default function Wallet() {
       setPassword("");
       setAmount("");
       setStep("form");
-      setLastId(res.withdrawal.id);
+      setLastWithdrawal(res.withdrawal);
       setLastMessage(res.message || "");
       setWallet((w) => (w ? { ...w, balance: res.balance } : w));
       setHistory((h) => [res.withdrawal, ...h.filter((x) => x.id !== res.withdrawal.id)].slice(0, 10));
@@ -309,7 +327,8 @@ export default function Wallet() {
 
   /* -------------------------------- views -------------------------------- */
 
-  const latest = lastId ? history.find((w) => w.id === lastId) : null;
+  // Prefer the fresher copy from the refreshed list, but never lose the server's own answer.
+  const latest = lastWithdrawal ? history.find((w) => w.id === lastWithdrawal.id) || lastWithdrawal : null;
 
   const formErrorBox = formError && (
     <div className="wlt-alert wlt-alert-bad" role="alert">
@@ -388,7 +407,7 @@ export default function Wallet() {
                   </p>
                 )}
                 {latest.mpesaReceipt && <p className="wlt-small">M-Pesa receipt: {latest.mpesaReceipt}</p>}
-                <button type="button" className="wlt-link-btn" onClick={() => setLastId(null)}>
+                <button type="button" className="wlt-link-btn" onClick={() => setLastWithdrawal(null)}>
                   Dismiss
                 </button>
               </div>

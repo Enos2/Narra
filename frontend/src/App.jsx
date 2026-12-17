@@ -11,6 +11,7 @@
  * FIXED: Added /messages/:conversationId route so opening a conversation doesn't fall through to the catch-all redirect
  * FIXED: Guests can now view Upload and Live Stream pages but see restricted message when interacting
  * ADDED: Wallet route (/wallet) for balance, withdrawals and wallet activity
+ * ADDED: Admin withdrawal review queue route (/admin/withdrawals)
  */
 
 import React, { Suspense, lazy, useEffect } from "react";
@@ -65,6 +66,7 @@ const AdminChat = lazy(() => import("./pages/Admin/AdminChat"));
 const AdminMessageCenter = lazy(() => import("./pages/Admin/AdminMessageCenter"));
 const AdminConversationDetail = lazy(() => import("./pages/Admin/AdminConversationDetail"));
 const AdminAuditLogs = lazy(() => import("./pages/Admin/AdminAuditLogs"));
+const AdminWithdrawals = lazy(() => import("./pages/Admin/AdminWithdrawals"));
 const CampaignManagement = lazy(() => import("./pages/Admin/CampaignManagement"));
 const CampaignCreate = lazy(() => import("./pages/Admin/CampaignCreate"));
 const CampaignEdit = lazy(() => import("./pages/Admin/CampaignEdit"));
@@ -233,6 +235,7 @@ function App() {
                           <Route path="messages" element={<AdminMessageCenter />} />
                           <Route path="messages/:type/:convId" element={<AdminConversationDetail />} />
                           <Route path="audit-logs" element={<AdminAuditLogs />} />
+                          <Route path="withdrawals" element={<AdminWithdrawals />} />
                           <Route path="campaigns" element={<CampaignManagement />} />
                           <Route path="campaigns/create" element={<CampaignCreate />} />
                           <Route path="campaigns/:id/edit" element={<CampaignEdit />} />
