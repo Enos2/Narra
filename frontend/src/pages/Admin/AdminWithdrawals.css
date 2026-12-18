@@ -1,0 +1,149 @@
+/* File: frontend/src/pages/Admin/AdminWithdrawals.css
+ * Styles for the admin withdrawal review queue. The accent follows the admin's role
+ * (gold = super admin, blue = platform admin) through --awq-accent / --awq-accent-rgb,
+ * set by AdminWithdrawals.jsx. Status colours are fixed so their meaning never changes.
+ * All classes are prefixed "awq-".
+ */
+
+.awq-page {
+  min-height: 100vh;
+  padding: 2.5rem 2rem 5rem;
+  background: #000;
+  color: #fff;
+  font-family: 'DM Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.awq-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.awq-header h1 { font-size: 1.8rem; font-weight: 800; color: var(--awq-accent); letter-spacing: -0.01em; }
+
+.awq-muted { color: rgba(255, 255, 255, 0.55); font-size: 0.88rem; }
+.awq-error-text { color: #f87171; }
+.awq-mono { font-family: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; overflow-wrap: anywhere; }
+.awq-warn-text { color: #fbbf24; }
+.awq-page a { color: var(--awq-accent); }
+
+/* ---------- tabs ---------- */
+.awq-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.awq-tab {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(var(--awq-accent-rgb), 0.25);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+.awq-tab:hover { background: rgba(var(--awq-accent-rgb), 0.1); }
+.awq-tab-active { background: rgba(var(--awq-accent-rgb), 0.18); color: var(--awq-accent); border-color: var(--awq-accent); }
+
+.awq-count { margin-bottom: 10px; }
+.awq-empty { color: rgba(255, 255, 255, 0.6); padding: 28px 0; }
+
+.awq-center { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 40px 0; text-align: center; }
+.awq-spinner {
+  width: 34px; height: 34px;
+  border: 3px solid rgba(var(--awq-accent-rgb), 0.25);
+  border-top-color: var(--awq-accent);
+  border-radius: 50%;
+  animation: awq-spin 0.9s linear infinite;
+}
+@keyframes awq-spin { to { transform: rotate(360deg); } }
+
+/* ---------- cards ---------- */
+.awq-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+
+.awq-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(var(--awq-accent-rgb), 0.2);
+  border-radius: 14px;
+  padding: 18px;
+}
+.awq-card-flagged { border-color: rgba(245, 158, 11, 0.7); background: rgba(245, 158, 11, 0.05); }
+
+.awq-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.awq-amount { font-size: 1.4rem; font-weight: 800; display: block; }
+.awq-sub { font-size: 0.82rem; color: rgba(255, 255, 255, 0.55); }
+.awq-card-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.awq-time { font-size: 0.78rem; color: rgba(255, 255, 255, 0.5); }
+
+.awq-reasons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.awq-reason {
+  font-size: 0.74rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+  background: rgba(var(--awq-accent-rgb), 0.14); color: var(--awq-accent);
+  border: 1px solid rgba(var(--awq-accent-rgb), 0.4);
+}
+.awq-reason-flag { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245, 158, 11, 0.5); }
+
+.awq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px 18px;
+  margin: 14px 0 0;
+}
+.awq-grid > div { min-width: 0; }
+.awq-wide { grid-column: 1 / -1; }
+.awq-grid dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.5); margin-bottom: 2px; }
+.awq-grid dd { margin: 0; font-size: 0.92rem; overflow-wrap: anywhere; }
+
+/* ---------- chips ---------- */
+.awq-chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; border: 1px solid; white-space: nowrap; }
+.awq-chip-ok { color: #4ade80; border-color: rgba(34, 197, 94, 0.5); background: rgba(34, 197, 94, 0.12); }
+.awq-chip-warn { color: #fbbf24; border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.12); }
+.awq-chip-info { color: #60a5fa; border-color: rgba(59, 130, 246, 0.5); background: rgba(59, 130, 246, 0.12); }
+.awq-chip-bad { color: #f87171; border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.12); }
+
+/* ---------- alerts ---------- */
+.awq-alert { border-radius: 10px; padding: 11px 14px; margin: 12px 0; font-size: 0.88rem; line-height: 1.5; border: 1px solid; }
+.awq-alert-ok { background: rgba(34, 197, 94, 0.1); border-color: rgba(34, 197, 94, 0.5); color: #bbf7d0; }
+.awq-alert-warn { background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.5); color: #fde68a; }
+.awq-alert-bad { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.5); color: #fecaca; }
+
+/* ---------- buttons + form ---------- */
+.awq-btn {
+  border: 1px solid rgba(var(--awq-accent-rgb), 0.5);
+  background: transparent; color: #fff; border-radius: 10px;
+  padding: 9px 18px; font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer;
+}
+.awq-btn:hover:not(:disabled) { background: rgba(var(--awq-accent-rgb), 0.15); }
+.awq-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.awq-btn:focus-visible, .awq-tab:focus-visible { outline: 2px solid var(--awq-accent); outline-offset: 2px; }
+.awq-btn-primary { background: var(--awq-accent); border-color: var(--awq-accent); color: #000; }
+.awq-btn-primary:hover:not(:disabled) { background: var(--awq-accent); opacity: 0.88; }
+.awq-btn-danger { border-color: rgba(239, 68, 68, 0.7); color: #fca5a5; }
+.awq-btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.18); }
+
+.awq-link-btn { background: none; border: none; color: var(--awq-accent); font-family: inherit; font-size: 0.8rem; cursor: pointer; text-decoration: underline; padding: 0; }
+
+.awq-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+
+.awq-panel { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.awq-confirm { margin-bottom: 12px; line-height: 1.5; }
+.awq-label { display: block; font-size: 0.82rem; font-weight: 600; margin: 12px 0 6px; }
+.awq-input {
+  width: 100%; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px; color: #fff; font-size: 0.92rem; padding: 10px 12px; font-family: inherit; resize: vertical;
+}
+.awq-input:focus { outline: 2px solid rgba(var(--awq-accent-rgb), 0.7); border-color: var(--awq-accent); }
+
+.awq-outcome { border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px; padding: 10px 14px; margin: 0 0 6px; display: flex; flex-direction: column; gap: 8px; }
+.awq-outcome legend { font-size: 0.82rem; font-weight: 700; padding: 0 6px; }
+.awq-outcome label { display: flex; gap: 10px; align-items: flex-start; font-size: 0.9rem; line-height: 1.4; cursor: pointer; }
+
+.awq-pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 20px; }
+
+@media (max-width: 640px) {
+  .awq-page { padding: 1.5rem 1rem 4rem; }
+  .awq-card-meta { align-items: flex-start; }
+  .awq-actions .awq-btn { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) { .awq-spinner { animation: none; } }
+
+/* ═══ END OF FILE: frontend/src/pages/Admin/AdminWithdrawals.css ═══ */
