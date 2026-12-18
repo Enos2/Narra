@@ -1,8 +1,9 @@
 /**
  * FILE: frontend/src/pages/Wallet.jsx
- * Purpose: The creator's wallet — balance, how much can be withdrawn, a two-step
- *   "withdraw to M-Pesa" flow (amount, then review + password), live status of
- *   recent withdrawals, and the latest wallet activity.
+ * Purpose: The creator's wallet — balance, how much can be withdrawn, an "Add money"
+ *   card (M-Pesa top-up, see components/WalletTopUp.jsx), a two-step "withdraw to
+ *   M-Pesa" flow (amount, then review + password), live status of recent
+ *   withdrawals, and the latest wallet activity.
  *
  * HOW A WITHDRAWAL WORKS FROM THIS PAGE
  *   1. The creator enters a whole-shilling amount and taps Continue.
@@ -29,6 +30,7 @@ import { Link } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
 import { useTheme } from "../context/ThemeContext";
 import { getWallet, getWithdrawals, requestWithdrawal, newIdempotencyKey } from "../walletRequests";
+import WalletTopUp from "../components/WalletTopUp";
 import "./Wallet.css";
 
 const POLL_MS = 5000;
@@ -413,6 +415,14 @@ export default function Wallet() {
               </div>
             )}
 
+            {/* ---------- add money (M-Pesa top-up) ---------- */}
+            <WalletTopUp
+              token={token}
+              config={wallet.topUp}
+              defaultPhone={phoneNumber}
+              onCompleted={() => refresh({ quiet: true })}
+            />
+
             {/* ---------- withdraw ---------- */}
             <section className="wlt-card" aria-labelledby="wlt-withdraw-title">
               <h2 id="wlt-withdraw-title">Withdraw to M-Pesa</h2>
@@ -422,7 +432,7 @@ export default function Wallet() {
               ) : step === "form" ? (
                 <form onSubmit={goToReview} noValidate>
                   <label htmlFor="wlt-amount" className="wlt-label">
-                    Amount (KES)
+                    Amount to withdraw (KES)
                   </label>
                   <div className="wlt-amount-row">
                     <input

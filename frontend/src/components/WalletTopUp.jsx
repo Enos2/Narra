@@ -282,7 +282,7 @@ export default function WalletTopUp({ token, config, defaultPhone = "", onComple
     body = (
       <form onSubmit={submit} noValidate>
         <label htmlFor="wlt-topup-amount" className="wlt-label">
-          Amount (KES)
+          Amount to add (KES)
         </label>
         <input
           id="wlt-topup-amount"

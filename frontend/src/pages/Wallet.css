@@ -135,6 +135,28 @@
   margin-top: -6px;
 }
 
+/* ---------- add money (WalletTopUp) ---------- */
+.wlt-label-spaced { margin-top: 16px; }
+
+.wlt-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.wlt-quick-btn {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(var(--wlt-accent-rgb), 0.4);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+.wlt-quick-btn:hover:not(:disabled) { background: rgba(var(--wlt-accent-rgb), 0.18); }
+.wlt-quick-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.wlt-quick-btn:focus-visible { outline: 2px solid var(--wlt-accent); outline-offset: 2px; }
+
+.wlt-waiting { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 8px 0 4px; }
+.wlt-waiting p { margin: 0; line-height: 1.5; }
+
 /* ---------- text helpers ---------- */
 .wlt-muted { color: rgba(255, 255, 255, 0.6); }
 .wlt-small { font-size: 0.82rem; line-height: 1.5; }
