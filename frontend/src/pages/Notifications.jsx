@@ -1,4 +1,5 @@
-/*src/pages/Notifications.jsx - Notifications page component for displaying user notifications with filtering and read/unread status.
+ 
+ /*src/pages/Notifications.jsx - Notifications page component for displaying user notifications with filtering and read/unread status.
   UPDATED: wallet notifications (withdrawal updates, admin review alerts) get a "W" icon and an
            "Open" button that goes to the page named in the notification's link.*/
  
