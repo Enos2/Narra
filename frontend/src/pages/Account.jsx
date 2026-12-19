@@ -1,3 +1,7 @@
+// FILE: frontend/src/pages/Account.jsx
+// UPDATED: the Phone Number field now shows a live hint (components/PayoutNumberNotice.jsx):
+//          the number is also where M-Pesa withdrawals are paid, and changing it sends the
+//          next withdrawal to that new number for admin approval.
 /* eslint-disable react-hooks/preserve-manual-memoization */
 /* eslint-disable react-hooks/set-state-in-effect */
 /* eslint-disable no-unused-vars */
@@ -16,6 +20,7 @@ import {
   checkUsername,
 } from "../requests";
 import "./Account.css";
+import PayoutNumberNotice from "../components/PayoutNumberNotice";
 
 // ── Safe API base URL — never "undefined/..." ───────────────────────────────
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
@@ -685,7 +690,8 @@ function Account() {
                       <div className="form-row">
                         <div className="form-group">
                           <label>Phone Number</label>
-                          <input type="tel" name="phoneNumber" value={formData.phoneNumber} onChange={handleInputChange} placeholder="+1234567890" />
+                          <input type="tel" name="phoneNumber" value={formData.phoneNumber} onChange={handleInputChange} placeholder="0712 345 678" />
+                          <PayoutNumberNotice value={formData.phoneNumber} saved={localUser.phoneNumber} />
                         </div>
                         <div className="form-group">
                           <label>Date of Birth</label>
@@ -1132,3 +1138,5 @@ function Account() {
 }
 
 export default Account;
+
+// ═══ END OF FILE: frontend/src/pages/Account.jsx ═══
