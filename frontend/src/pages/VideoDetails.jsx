@@ -10,6 +10,9 @@
  * Single click anywhere on player to play/pause
  * Episode title ONLY on thumbnail preview (NOT during playback)
  * Elegant serif typography throughout (Cormorant Garamond)
+ * UPDATED: buying uses the wallet API (components/VideoPurchaseBox.jsx): the price shows in the video's
+ *          own currency (it said "$"), the viewer sees their balance and how much more they need,
+ *          and gets an "Add money" link when the balance is short.
  */
 
 /* eslint-disable no-unused-vars */
@@ -19,7 +22,7 @@ import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
 import {
-  getVideoById, checkVideoAccess, purchaseVideo,
+  getVideoById, checkVideoAccess,
   followUser, unfollowUser, checkFollowStatus,
   getFollowers, getFollowing, getTwins,
   getRecommendedVideos, likeVideo, dislikeVideo,
@@ -29,6 +32,9 @@ import {
 } from "../requests";
 import "./VideoDetails.css";
 import narraLogo from "../assets/narra-logo.png";
+import VideoPurchaseBox from "../components/VideoPurchaseBox";
+import { purchaseVideoWithWallet } from "../walletRequests";
+import { explainPurchaseError, formatMoney } from "../utils/purchaseHelpers";
 
 /* ─── Helpers ─── */
 const getFullUrl = (url) => {
@@ -598,7 +604,7 @@ function EpisodesPanel({ video, season, setSeason, episode, setEpisode, episodes
 export default function VideoDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user, token, addNotification } = useAppContext();
+  const { user, token, addNotification, updateUserData } = useAppContext();
 
   const videoRef = useRef(null);
   const playerRef = useRef(null);
@@ -629,6 +635,8 @@ export default function VideoDetails() {
   const [ldLoading, setLdLoading] = useState(false);
   const [fullDesc, setFullDesc] = useState(false);
   const [purchasing, setPurchasing] = useState(false);
+  const [purchaseError, setPurchaseError] = useState(null); // { text, needsMoney } shown in the unlock box
+  const purchaseInFlight = useRef(false); // blocks rapid double clicks before React re-renders
   const [fs, setFs] = useState(false);
   const [skipFb, setSkipFb] = useState(false);
   const [skipDir, setSkipDir] = useState(null);
@@ -885,10 +893,25 @@ export default function VideoDetails() {
 
   const handlePurchase = async () => {
     if (!user) { navigate("/login"); return; }
+    if (purchaseInFlight.current) return;
+    purchaseInFlight.current = true;
     setPurchasing(true);
-    try { await purchaseVideo(token, video._id); setAccess(true); addNotification({ type: "success", message: "Purchased!" }); }
-    catch (e) { addNotification({ type: "error", message: e.message || "Purchase failed" }); }
-    finally { setPurchasing(false); }
+    setPurchaseError(null);
+    try {
+      const res = await purchaseVideoWithWallet(token, video._id);
+      setAccess(true);
+      addNotification({ type: "success", message: `Purchased! New balance: ${formatMoney(res.newBalance, res.currency)}` });
+      if (updateUserData) Promise.resolve(updateUserData()).catch(() => {}); // keep the menu / account balance in step
+    } catch (e) {
+      const info = explainPurchaseError(e);
+      if (info.alreadyOwned) {
+        setAccess(true);
+        addNotification({ type: "success", message: info.text });
+      } else {
+        setPurchaseError(info);
+        addNotification({ type: "error", message: info.text });
+      }
+    } finally { purchaseInFlight.current = false; setPurchasing(false); }
   };
 
   const handlePlay = () => {
@@ -1083,9 +1106,14 @@ export default function VideoDetails() {
                   <div className="nd-po-box">
                     <div className="nd-po-label">Preview ended</div>
                     <h3>Unlock Full {isSeries ? "Series" : "Film"}</h3>
-                    <button className="nd-po-btn" onClick={handlePurchase} disabled={purchasing}>
-                      {purchasing ? "Processing..." : `Purchase — $${video.price}`}
-                    </button>
+                    <VideoPurchaseBox
+                      video={video}
+                      isSeries={isSeries}
+                      token={token}
+                      purchasing={purchasing}
+                      error={purchaseError}
+                      onPurchase={handlePurchase}
+                    />
                   </div>
                 </div>
               )}
@@ -1206,3 +1234,5 @@ export default function VideoDetails() {
     </div>
   );
 }
+
+// ═══ END OF FILE: frontend/src/pages/VideoDetails.jsx ═══

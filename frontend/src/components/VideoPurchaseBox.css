@@ -1,0 +1,41 @@
+/* File: frontend/src/components/VideoPurchaseBox.css
+ * Styles for the unlock box content (balance, shortfall note, error, Add money link).
+ * Designed for the dark purchase overlay; the Purchase button itself keeps the page's own
+ * .nd-po-btn style. Classes are prefixed "vpb".
+ */
+
+.vpb { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+.vpb-balance { margin: 0; font-size: 0.85rem; color: rgba(255, 255, 255, 0.75); }
+.vpb-balance strong { color: #fff; }
+
+.vpb-note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #fcd34d;
+  text-align: center;
+}
+
+.vpb-error {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  border-radius: 8px;
+  background: rgba(239, 68, 68, 0.12);
+  color: #fecaca;
+  font-size: 0.85rem;
+  text-align: center;
+  max-width: 320px;
+}
+
+.vpb-add {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.vpb-add:hover { opacity: 0.85; }
+.vpb-add:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px; }
+
+/* ═══ END OF FILE: frontend/src/components/VideoPurchaseBox.css ═══ */
