@@ -45,7 +45,10 @@
  *   WITHDRAW_REVIEW_FIRST        true     a user's first withdrawal waits for approval
  *   WITHDRAW_REVIEW_NEW_PHONE    true     a withdrawal to a phone number that has never
  *                                         been paid out before waits for approval
+ *                                         (also when another account was paid to that number)
  *   WITHDRAW_PASSWORD_COOLDOWN_HOURS 24   withdrawals paused after a password change
+ *   WITHDRAW_EARNINGS_HOLD_DAYS  0        days after a sale before its earnings can be
+ *                                         withdrawn (0 = no waiting period, maximum 60)
  */
 
 'use strict';
@@ -435,6 +438,9 @@ const getEarnings = async (userId) => {
 // RULES THAT PROTECT MONEY
 //   1. Only money EARNED from sales can be withdrawn. Top-ups cannot be cashed
 //      out (stops "top up with a stolen / reversible payment, then withdraw").
+//      With WITHDRAW_EARNINGS_HOLD_DAYS set, an earning also has to be that many
+//      days old ("clearing period"), which leaves time to spot self-dealing
+//      (buying from your own second account) or a disputed top-up.
 //   2. The wallet is debited first, atomically (`balance >= amount` in the
 //      update filter). The refund on failure happens at most once.
 //   3. We refund ONLY when we are certain the payout did not happen. A timeout,
@@ -444,7 +450,13 @@ const getEarnings = async (userId) => {
 //   5. First withdrawal, large withdrawals, and any withdrawal to a phone number
 //      that has never been paid out before wait for admin approval. The third
 //      rule is based on payout history, not on a profile field, so it holds no
-//      matter which code path changed the phone number.
+//      matter which code path changed the phone number. A number that ANOTHER
+//      account was paid to is flagged too ("shared_number"): several accounts
+//      cashing out to one phone is the usual shape of fraud rings.
+//   6. A result we cannot understand (no usable ResultCode) NEVER refunds: the
+//      payout may have gone through, so it is held for a human ("unclear_result").
+//   7. A banned / deactivated / deleted account's withdrawal cannot be approved
+//      or sent; it is held for a human ("account_blocked").
 
 const IDEMPOTENCY_KEY_RE = /^[A-Za-z0-9_-]{8,80}$/;
 const MPESA_RECEIPT_RE = /^[A-Z0-9]{8,20}$/;
@@ -469,6 +481,7 @@ const withdrawalConfig = () => {
     reviewFirst: process.env.WITHDRAW_REVIEW_FIRST !== 'false',
     reviewNewPhone: process.env.WITHDRAW_REVIEW_NEW_PHONE !== 'false',
     passwordCooldownHours: intEnv('WITHDRAW_PASSWORD_COOLDOWN_HOURS', 24, 0),
+    earningsHoldDays: Math.min(60, intEnv('WITHDRAW_EARNINGS_HOLD_DAYS', 0, 0)),
   };
 };
 
@@ -547,8 +560,14 @@ const acquireLock = async (userId) => {
 const releaseLock = (userId) => WithdrawalLock.updateOne({ user: userId }, { $set: { until: new Date(0) } });
 
 // ── what can be withdrawn ──────────────────────────────────────────────────
-/** Earnings that have not been withdrawn yet (refunded withdrawals count as not withdrawn). */
-const earnedNotWithdrawn = async (userId) => {
+/**
+ * Earnings that have not been withdrawn yet (refunded withdrawals count as not withdrawn).
+ *   all     = every such earning
+ *   matured = the part that has cleared: earnings at least `holdDays` days old
+ *             (with holdDays = 0 everything has cleared)
+ */
+const earningsSummary = async (userId, holdDays) => {
+  const cutoff = new Date(Date.now() - holdDays * DAY_MS);
   const agg = await WalletTransaction.aggregate([
     {
       $match: {
@@ -556,24 +575,56 @@ const earnedNotWithdrawn = async (userId) => {
         type: { $in: ['earning', 'withdrawal', 'withdrawal_refund'] },
       },
     },
-    { $group: { _id: null, total: { $sum: '$amount' } } },
+    {
+      $group: {
+        _id: null,
+        all: { $sum: '$amount' },
+        held: {
+          $sum: { $cond: [{ $and: [{ $eq: ['$type', 'earning'] }, { $gt: ['$createdAt', cutoff] }] }, '$amount', 0] },
+        },
+      },
+    },
   ]);
-  return Math.max(0, round2(agg[0]?.total || 0));
+  const all = Math.max(0, round2(agg[0]?.all || 0));
+  const held = Math.max(0, round2(agg[0]?.held || 0));
+  return { all, matured: Math.max(0, round2(all - held)) };
 };
 
+/**
+ * What the creator can withdraw right now, and what is still in the clearing period.
+ * (Spending wallet money on purchases is assumed to use cleared money first.)
+ */
 const getWithdrawable = async (userId) => {
-  const [{ balance }, earned] = await Promise.all([getBalance(userId), earnedNotWithdrawn(userId)]);
-  return { balance, withdrawable: Math.max(0, Math.floor(Math.min(balance, earned))), currency: ledgerCurrency() };
+  const cfg = withdrawalConfig();
+  const [{ balance }, e] = await Promise.all([getBalance(userId), earningsSummary(userId, cfg.earningsHoldDays)]);
+  const withdrawable = Math.max(0, Math.floor(Math.min(balance, e.matured)));
+  const reachable = Math.max(0, Math.floor(Math.min(balance, e.all)));
+  return { balance, withdrawable, clearing: Math.max(0, reachable - withdrawable), currency: ledgerCurrency() };
 };
 
 const getWithdrawalInfo = async (userId) => {
   const cfg = withdrawalConfig();
-  const { withdrawable } = await getWithdrawable(userId);
+  const { withdrawable, clearing } = await getWithdrawable(userId);
+
+  // When does the next earning clear?
+  let clearsAt = null;
+  if (cfg.earningsHoldDays > 0 && clearing > 0) {
+    const cutoff = new Date(Date.now() - cfg.earningsHoldDays * DAY_MS);
+    const next = await WalletTransaction.findOne({ user: userId, type: 'earning', createdAt: { $gt: cutoff } })
+      .sort({ createdAt: 1 })
+      .select('createdAt')
+      .lean();
+    if (next) clearsAt = new Date(new Date(next.createdAt).getTime() + cfg.earningsHoldDays * DAY_MS);
+  }
+
   return {
     enabled: withdrawalsEnabled(),
     method: 'mpesa',
     currency: 'KES',
     withdrawable,
+    clearing,
+    clearsAt,
+    holdDays: cfg.earningsHoldDays,
     min: cfg.min,
     max: cfg.max,
     fee: cfg.fee,
@@ -669,16 +720,23 @@ const requestWithdrawal = async ({ userId, amount, idempotencyKey, ip = '', user
       });
     }
 
-    // Only earned money can be withdrawn.
-    const earned = await earnedNotWithdrawn(userId);
-    const withdrawable = Math.max(0, Math.floor(Math.min(user.balance || 0, earned)));
+    // Only earned money that has cleared can be withdrawn.
+    const e = await earningsSummary(userId, cfg.earningsHoldDays);
+    const balanceNow = user.balance || 0;
+    const withdrawable = Math.max(0, Math.floor(Math.min(balanceNow, e.matured)));
     if (amount > withdrawable) {
-      const hasBalance = (user.balance || 0) >= amount;
+      const reachable = Math.max(0, Math.floor(Math.min(balanceNow, e.all)));
+      const stillClearing = cfg.earningsHoldDays > 0 && amount <= reachable;
+      const hasBalance = balanceNow >= amount;
       throw new WalletError(
         402,
-        hasBalance ? 'NOT_WITHDRAWABLE' : 'INSUFFICIENT_BALANCE',
-        hasBalance ? 'You can only withdraw money you have earned from sales.' : 'Insufficient balance',
-        { withdrawable, balance: user.balance || 0 }
+        stillClearing ? 'EARNINGS_CLEARING' : hasBalance ? 'NOT_WITHDRAWABLE' : 'INSUFFICIENT_BALANCE',
+        stillClearing
+          ? `Some of your earnings are still clearing (${cfg.earningsHoldDays} days after each sale). You can withdraw up to KES ${withdrawable.toLocaleString('en-US')} now.`
+          : hasBalance
+            ? 'You can only withdraw money you have earned from sales.'
+            : 'Insufficient balance',
+        { withdrawable, balance: balanceNow, clearing: Math.max(0, reachable - withdrawable) }
       );
     }
 
@@ -688,10 +746,22 @@ const requestWithdrawal = async ({ userId, amount, idempotencyKey, ip = '', user
     if (amount >= cfg.reviewThreshold) reasons.push('large_amount');
 
     const hasCompleted = await Withdrawal.exists({ user: userId, status: 'completed' });
+    const trustedByThisUser = hasCompleted ? await Withdrawal.exists({ user: userId, status: 'completed', phone }) : null;
     if (!hasCompleted) {
       if (cfg.reviewFirst) reasons.push('first_withdrawal');
-    } else if (cfg.reviewNewPhone && !(await Withdrawal.exists({ user: userId, status: 'completed', phone }))) {
+    } else if (cfg.reviewNewPhone && !trustedByThisUser) {
       reasons.push('new_phone_number');
+    }
+    // A number this creator has never been paid at, but ANOTHER account was / is being paid to:
+    // several accounts cashing out to one phone is the usual shape of fraud rings. (A number the
+    // creator was already paid at is not re-flagged, so families sharing a phone are not nagged.)
+    if (cfg.reviewNewPhone && !trustedByThisUser) {
+      const usedByOthers = await Withdrawal.exists({
+        phone,
+        user: { $ne: userId },
+        status: { $in: ['pending_review', 'processing', 'completed'] },
+      });
+      if (usedByOthers) reasons.push('shared_number');
     }
     const reviewReason = reasons.join(',');
 
@@ -871,6 +941,13 @@ const failWithdrawal = async ({ withdrawalId, status = 'failed', reason, resultC
   return outcome;
 };
 
+// ── account status ─────────────────────────────────────────────────────────
+/** True when the account is banned, deactivated or deleted (the User model hides deleted users, so they read as null). */
+const accountBlocked = async (userId) => {
+  const u = await User.findById(userId).select('isBanned isDeactivated').lean();
+  return !u || !!u.isBanned || !!u.isDeactivated;
+};
+
 // ── sending the payout ─────────────────────────────────────────────────────
 const flagForReview = (withdrawalId, reason) =>
   Withdrawal.updateOne({ _id: withdrawalId, status: 'processing' }, { $set: { reviewRequired: true, reviewReason: reason } });
@@ -888,6 +965,16 @@ const dispatchWithdrawal = async (withdrawalId) => {
     { returnDocument: 'after' }
   ).lean();
   if (!claimed) return { dispatched: false, reason: 'not_dispatchable' };
+
+  // Never pay out for an account that was banned / deactivated / deleted in the meantime.
+  if (await accountBlocked(claimed.user)) {
+    console.warn(`[Wallet] Withdrawal ${claimed._id} NOT sent: the account is banned, deactivated or deleted — flagged for review`);
+    await flagForReview(claimed._id, 'account_blocked').catch(() => {});
+    notify('notifyAdminsWithdrawalFlagged', [
+      { withdrawalId: claimed._id, amount: claimed.amount, reviewReason: 'account_blocked', ownerId: claimed.user },
+    ]);
+    return { dispatched: false, reason: 'account_blocked' };
+  }
 
   try {
     const sent = await mpesa.b2cPayment({
@@ -1003,6 +1090,17 @@ const handleB2CResult = async (cb) => {
     return { handled: false, reason: 'conversation_mismatch' };
   }
 
+  // Safaricom answered, but we cannot tell WHAT it said. Never refund on a guess: the money may
+  // have been sent. Hold it for a human, who checks the M-Pesa portal and settles it.
+  if (!Number.isFinite(cb.resultCode)) {
+    console.error(`[Wallet] B2C result for withdrawal ${w._id} has no usable ResultCode — flagged for review`);
+    await flagForReview(w._id, 'unclear_result').catch(() => {});
+    notify('notifyAdminsWithdrawalFlagged', [
+      { withdrawalId: w._id, amount: w.amount, reviewReason: 'unclear_result', ownerId: w.user },
+    ]);
+    return { handled: false, reason: 'unclear_result' };
+  }
+
   if (cb.resultCode === 0) return completeWithdrawal(w, cb);
 
   const r = await failWithdrawal({
@@ -1040,6 +1138,9 @@ const approveWithdrawal = async ({ withdrawalId, adminId, note = '' }) => {
   if (!w) throw new WalletError(404, 'NOT_FOUND', 'Withdrawal not found');
   if (String(w.user) === String(adminId)) {
     throw new WalletError(403, 'SELF_APPROVAL', 'You cannot approve your own withdrawal.');
+  }
+  if (await accountBlocked(w.user)) {
+    throw new WalletError(409, 'ACCOUNT_BLOCKED', 'This account is banned, deactivated or deleted. Decline the withdrawal, or reinstate the account first.');
   }
 
   const flipped = await Withdrawal.findOneAndUpdate(
