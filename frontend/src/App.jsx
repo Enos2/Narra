@@ -1,24 +1,15 @@
 /**
  * FILE: frontend/src/App.jsx
- * Main App component with routing configuration
- * ADDED: GuestProvider and GuestGuard for guest mode functionality
- * ADDED: AdminUserTrash route for managing deleted user videos
- * ADDED: AdminConversationDetail route for viewing individual conversations
- * ADDED: AdminUserProfileTest route for debugging
- * ADDED: AdminDetails route for viewing admin profile details
- * FIXED: Admin login route changed to /admin-login
- * ADDED: Dynamic page titles based on current route
- * FIXED: Added /messages/:conversationId route so opening a conversation doesn't fall through to the catch-all redirect
- * FIXED: Guests can now view Upload and Live Stream pages but see restricted message when interacting
- * ADDED: Wallet route (/wallet) for balance, withdrawals and wallet activity
- * ADDED: Admin withdrawal review queue route (/admin/withdrawals)
+ * Purpose: Main App component with routing configuration.
+ *   "/" shows the landing page to logged-out visitors and Home to signed-in
+ *   users. "/home" is always Home (used by "Browse as guest").
  */
 
 import React, { Suspense, lazy, useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
 import { ThemeProvider } from "./context/ThemeContext";
 import { MessageProvider } from "./context/MessageContext";
-import { AppProvider } from "./context/AppContext";
+import { AppProvider, useAppContext } from "./context/AppContext";
 import { AdminProvider } from "./context/AdminContext";
 import GuestProvider from "./context/GuestContext";
 import GuestGuard from "./components/GuestGuard";
@@ -29,6 +20,7 @@ import AdminLayout from "./components/AdminLayout";
 import "./App.css";
 
 // Lazy load pages for better performance
+const Landing = lazy(() => import("./pages/Landing"));
 const Home = lazy(() => import("./pages/Home"));
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
@@ -76,9 +68,6 @@ const MessageModeration = lazy(() => import("./pages/Admin/MessageModeration"));
 const VideoModeration = lazy(() => import("./pages/Admin/VideoModeration"));
 const AdminUserTrash = lazy(() => import("./pages/Admin/AdminUserTrash"));
 
-/**
- * Error Boundary Component
- */
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -109,10 +98,7 @@ class ErrorBoundary extends React.Component {
         }}>
           <h1 style={{ color: '#ff6b6b' }}>Something went wrong</h1>
           <p>Please refresh the page or try again later.</p>
-          <pre style={{ fontSize: '12px', color: '#ff6b6b', marginTop: '1rem' }}>
-            {this.state.error?.message}
-          </pre>
-          <button 
+          <button
             onClick={() => window.location.reload()}
             style={{
               padding: '0.75rem 1.5rem',
@@ -133,15 +119,14 @@ class ErrorBoundary extends React.Component {
   }
 }
 
-/**
- * Component that updates the page title based on current route
- */
+/** Updates the page title based on the current route. */
 function PageTitleUpdater() {
   const location = useLocation();
 
   useEffect(() => {
     const pageNames = {
       '/': 'Home',
+      '/home': 'Home',
       '/upload': 'Upload',
       '/dashboard': 'Dashboard',
       '/login': 'Login',
@@ -163,7 +148,6 @@ function PageTitleUpdater() {
     let pageName = 'Narra Sea';
     const currentPath = location.pathname;
 
-    // Check exact matches first
     for (const [path, name] of Object.entries(pageNames)) {
       if (currentPath === path) {
         pageName = `${name} - Narra Sea`;
@@ -171,7 +155,6 @@ function PageTitleUpdater() {
       }
     }
 
-    // Check for dynamic routes (like /video/:id)
     if (pageName === 'Narra Sea') {
       for (const [path, name] of Object.entries(pageNames)) {
         if (currentPath.startsWith(path) && path.length > 1) {
@@ -187,9 +170,13 @@ function PageTitleUpdater() {
   return null;
 }
 
-/**
- * Main App Component
- */
+/** Waits for the session check so signed-in users never flash the landing page. */
+function HomeEntry() {
+  const { user, isAuthReady } = useAppContext();
+  if (!isAuthReady) return <div className="loading-screen">Loading...</div>;
+  return user ? <Home /> : <Landing />;
+}
+
 function App() {
   return (
     <ErrorBoundary>
@@ -203,9 +190,9 @@ function App() {
                     <Suspense fallback={<div className="loading-screen">Loading...</div>}>
                       <PageTitleUpdater />
                       <Routes>
-                        {/* Admin Login - no layout - FIXED: changed to /admin-login */}
+                        {/* Admin Login - no layout */}
                         <Route path="/admin-login" element={<AdminLogin />} />
-                        
+
                         {/* Admin Routes - with AdminLayout */}
                         <Route path="/admin" element={
                           <ProtectedRoute requireAdmin>
@@ -244,10 +231,11 @@ function App() {
                           <Route path="message-moderation" element={<MessageModeration />} />
                           <Route path="*" element={<Navigate to="dashboard" replace />} />
                         </Route>
-                        
+
                         {/* Public Routes - with Navbar */}
                         <Route path="/" element={<><Navbar /><Outlet /></>}>
-                          <Route index element={<Home />} />
+                          <Route index element={<HomeEntry />} />
+                          <Route path="home" element={<Home />} />
                           <Route path="login" element={<Login />} />
                           <Route path="register" element={<Register />} />
                           <Route path="forgot-password" element={<ForgotPassword />} />
@@ -255,46 +243,36 @@ function App() {
                           <Route path="video/:id" element={<VideoDetails />} />
                           <Route path="profile/:userId?" element={<Profile />} />
                           <Route path="hub" element={<Hub />} />
-                          
-                          {/* Upload - Guests can VIEW the page but actions are restricted */}
+
+                          {/* Guests can VIEW these pages but actions are restricted */}
                           <Route path="upload" element={
                             <GuestGuard requireAuth={false} action="upload">
                               <Upload />
                             </GuestGuard>
                           } />
-                          
-                          {/* Live Stream - Guests can VIEW the page but actions are restricted */}
                           <Route path="live" element={
                             <GuestGuard requireAuth={false} action="live">
                               <LiveStream />
                             </GuestGuard>
                           } />
-                          
-                          {/* Live Watch - Guests can watch live streams */}
                           <Route path="live/:id" element={<LiveWatch />} />
-                          
-                          {/* Dashboard - Guests cannot access at all */}
+
+                          {/* Signed-in only */}
                           <Route path="dashboard" element={
                             <GuestGuard requireAuth={true} action="dashboard">
                               <ProtectedRoute><Dashboard /></ProtectedRoute>
                             </GuestGuard>
                           } />
-                          
-                          {/* Account - Guests cannot access at all */}
                           <Route path="account" element={
                             <GuestGuard requireAuth={true} action="account">
                               <ProtectedRoute><Account /></ProtectedRoute>
                             </GuestGuard>
                           } />
-                          
-                          {/* Wallet - Guests cannot access at all */}
                           <Route path="wallet" element={
                             <GuestGuard requireAuth={true} action="account">
                               <ProtectedRoute><Wallet /></ProtectedRoute>
                             </GuestGuard>
                           } />
-                          
-                          {/* Messages - Guests cannot access at all */}
                           <Route path="messages" element={
                             <GuestGuard requireAuth={true} action="messages">
                               <ProtectedRoute><Messages /></ProtectedRoute>
@@ -305,14 +283,12 @@ function App() {
                               <ProtectedRoute><Messages /></ProtectedRoute>
                             </GuestGuard>
                           } />
-                          
-                          {/* Notifications - Guests cannot access at all */}
                           <Route path="notifications" element={
                             <GuestGuard requireAuth={true} action="notifications">
                               <ProtectedRoute><Notifications /></ProtectedRoute>
                             </GuestGuard>
                           } />
-                          
+
                           <Route path="*" element={<Navigate to="/" replace />} />
                         </Route>
                       </Routes>

@@ -1,19 +1,16 @@
 /**
  * File: backend/routes/userRoutes.js
  * Purpose: User routes (mounted at /api/users): public profiles and search,
- *   own profile, follow system, and admin user management.
+ *   own profile, follow system, blocking, schedule, data export and admin
+ *   user management.
  *
- * CHANGES IN THIS VERSION
+ * NOTES
  *   - Public routes use `optionalAuth` so the profile's privacy settings can be
  *     applied to WHO is looking (follower / stranger / owner / admin).
- *   - FIX: `GET /search/public` was unreachable — `/:id/public` was declared
- *     first and swallowed it (id = "search"). It is now declared before it.
- *   - `:id` / `:userId` are validated as ids (400 instead of a 500 CastError).
- *   - Rate limits: search, follow / unfollow, and profile changes (which can
- *     change e-mail / password).
- *   - `/upload-status` now reports the real quota (same code as /uploads/status).
- *   - Admin hierarchy (a support admin cannot ban a super admin, nobody can act
- *     on themselves) is enforced in the controller, on top of these role guards.
+ *   - `GET /search/public` is declared before `/:id/public`.
+ *   - `:id` / `:userId` are validated as ids.
+ *   - Rate limits: search, follow / block, profile changes and data export.
+ *   - Admin hierarchy is enforced in the controller, on top of these role guards.
  */
 
 const express = require('express');
@@ -23,6 +20,8 @@ const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const userController = require('../controllers/userController');
 const { protect, requireRole } = require('../middleware/authMiddleware');
 const optionalAuth = require('../middleware/optionalAuth');
+const { blockGuard, blockUser, unblockUser, listBlocked } = require('../services/blockService');
+const { followingSchedule, exportMyData } = require('../services/accountService');
 
 const OBJECT_ID_RE = /^[a-f\d]{24}$/i;
 const validateId = (_req, res, next, value) =>
@@ -44,6 +43,7 @@ const limiter = (windowMs, limit, message) =>
 const searchLimiter = limiter(60 * 1000, 40, 'Too many searches. Please slow down.');
 const followLimiter = limiter(60 * 60 * 1000, 200, 'Too many follow actions. Please try again later.');
 const profileChangeLimiter = limiter(60 * 60 * 1000, 30, 'Too many profile changes. Please try again later.');
+const exportLimiter = limiter(24 * 60 * 60 * 1000, 3, 'You can export your data 3 times a day.');
 
 const ADMINS = ['superadmin', 'platformadmin', 'supportadmin'];
 const SENIOR = ['superadmin', 'platformadmin'];
@@ -74,6 +74,7 @@ router.use(protect);
 router.get('/me', userController.getProfile);
 router.put('/me', profileChangeLimiter, userController.updateProfile);
 router.delete('/me', profileChangeLimiter, userController.deleteUser);
+router.get('/me/export', exportLimiter, exportMyData);
 router.delete('/avatar', profileChangeLimiter, userController.deleteAvatar);
 router.get('/check-username', searchLimiter, userController.checkUsername);
 router.get('/upload-status', userController.getUploadStatus);
@@ -83,15 +84,28 @@ router.get('/upload-status', userController.getUploadStatus);
 // ================================
 router.get('/suggestions', userController.getFollowSuggestions);
 router.get('/following-content', userController.getFollowingContent);
+router.get('/following-schedule', followingSchedule);
 router.get('/search', searchLimiter, userController.searchUsers);
 
-router.post('/:userId/follow', followLimiter, userController.followUser);
+router.post(
+  '/:userId/follow',
+  followLimiter,
+  blockGuard((req) => req.params.userId),
+  userController.followUser
+);
 router.delete('/:userId/follow', followLimiter, userController.unfollowUser);
 router.get('/:userId/follow-status', userController.checkFollowStatus);
 
 router.get('/:userId/followers', userController.getFollowers);
 router.get('/:userId/following', userController.getFollowing);
 router.get('/:userId/twins', userController.getTwins);
+
+// ================================
+// BLOCKING ('/blocks' must stay above '/:id')
+// ================================
+router.get('/blocks', listBlocked);
+router.post('/:userId/block', followLimiter, blockUser);
+router.delete('/:userId/block', followLimiter, unblockUser);
 
 // ================================
 // GET USER BY ID (privacy rules / admin view applied in the controller)

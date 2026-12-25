@@ -1,18 +1,8 @@
 /**
  * File: backend/routes/authRoutes.js
- * Purpose: Authentication routes — register, login, admin login, logout,
- *   logout-all-devices, profile, deactivate / reactivate, password reset.
- *
- * CHANGES IN THIS VERSION
- *   - NEW  POST /logout-all            (the Account page already calls it)
- *   - NEW  POST /reactivate            (reactivate with password; public, rate limited)
- *   - FIX  PUT  /reactivate            (uses protectAllowDeactivated — a deactivated
- *                                       account was previously blocked by `protect`
- *                                       and could never reactivate)
- *   - NEW  aliases the existing frontend already uses:
- *            POST /forgot-password,  POST|PUT /reset-password/:token
- *          (ResetPassword.jsx posts to /reset-password/:token; the canonical
- *           /password/forgot and /password/reset/:token still work.)
+ * Purpose: Authentication routes: register, login, admin login, logout,
+ *   logout-all-devices, profile, deactivate / reactivate, password reset and
+ *   e-mail verification.
  *
  * Mounted at /api/auth (see server.js, where the global login / register /
  * password limiters are applied to the canonical paths).
@@ -23,6 +13,7 @@ const router = express.Router();
 const authController = require('../controllers/authController');
 const { protect, protectAllowDeactivated } = require('../middleware/authMiddleware');
 const { loginLimiter, passwordLimiter } = require('../middleware/rateLimiters');
+const emailVerify = require('../services/emailVerifyService');
 
 /*
 ========================================
@@ -30,10 +21,7 @@ PUBLIC ROUTES
 ========================================
 */
 
-// Register a new user
 router.post('/register', authController.register);
-
-// Normal user login
 router.post('/login', authController.login);
 
 // Admin login (audit logging is handled inside authController.adminLogin)
@@ -57,20 +45,18 @@ PROTECTED USER ROUTES
 ========================================
 */
 
-// Logout this device (audit logging for admins is handled in the controller)
 router.post('/logout', protect, authController.logout);
-
-// Logout every device (invalidates all existing tokens)
 router.post('/logout-all', protect, authController.logoutAll);
-
-// Get my profile
 router.get('/me', protect, authController.getMyProfile);
-
-// Deactivate account
 router.put('/deactivate', protect, authController.deactivateAccount);
 
 // Reactivate account while still signed in (deactivated accounts are allowed through)
 router.put('/reactivate', protectAllowDeactivated, authController.reactivateAccount);
+
+// E-mail verification
+router.get('/email/status', protect, emailVerify.status);
+router.post('/email/send-code', protect, passwordLimiter, emailVerify.requestCode);
+router.post('/email/verify', protect, loginLimiter, emailVerify.confirmCode);
 
 module.exports = router;
 

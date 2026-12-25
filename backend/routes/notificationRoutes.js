@@ -1,11 +1,13 @@
 /**
  * File: backend/routes/notificationRoutes.js
- * Description: Routes for notification management
+ * Purpose: Notifications, video appeals and site announcements
+ *   (mounted at /api/notifications).
  */
 
 const express = require('express');
 const router = express.Router();
 const { protect } = require('../middleware/authMiddleware');
+const { checkAdminLevel } = require('../middleware/adminMiddleware');
 const {
   getNotifications,
   markAsRead,
@@ -13,26 +15,34 @@ const {
   deleteNotification,
   getUnreadCount
 } = require('../controllers/notificationController');
+const appeals = require('../services/appealService');
+const announcements = require('../services/announcementService');
 
-// All routes require authentication
+// Public: visitors see announcements too
+router.get('/announcements', announcements.active);
+
+// Everything below requires authentication
 router.use(protect);
 
-// Get all notifications for current user (main endpoint)
 router.get('/', getNotifications);
-
-// Alias for /user for backward compatibility with frontend
-router.get('/user', getNotifications);
-
-// Get unread count only
+router.get('/user', getNotifications); // alias used by the frontend
 router.get('/unread-count', getUnreadCount);
-
-// Mark a specific notification as read
 router.put('/:notificationId/read', markAsRead);
-
-// Mark all notifications as read
 router.put('/read/all', markAllAsRead);
 
-// Delete a notification
+// Appeals
+router.post('/appeals', appeals.submitAppeal);
+router.get('/appeals/mine', appeals.myAppeals);
+router.get('/appeals/pending', checkAdminLevel('platformadmin'), appeals.pendingAppeals);
+router.put('/appeals/:appealId', checkAdminLevel('platformadmin'), appeals.reviewAppeal);
+
+// Announcements (admin)
+router.post('/announcements', checkAdminLevel('platformadmin'), announcements.publish);
+router.delete('/announcements/:announcementId', checkAdminLevel('platformadmin'), announcements.remove);
+
+// Keep last: this pattern matches any single path segment
 router.delete('/:notificationId', deleteNotification);
 
 module.exports = router;
+
+// ═══ END OF FILE: backend/routes/notificationRoutes.js ═══

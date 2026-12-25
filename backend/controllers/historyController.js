@@ -1,313 +1,209 @@
 /**
  * File: backend/controllers/historyController.js
- * Description: Handles watch history and resume playback
+ * Purpose: Watch history and resume playback. Input is validated, and videos
+ *   the viewer may no longer see are left out of every list.
  */
+
+'use strict';
 
 const History = require('../models/History');
 const Video = require('../models/Video');
+const { CREATOR_PUBLIC_FIELDS, evaluateVideoAccess, pickCreator } = require('../utils/videoAccess');
 
-/**
- * --------------------------
- * RECORD WATCH PROGRESS
- * Called periodically as user watches video
- * --------------------------
- */
-const recordWatchProgress = async (req, res) => {
+const ID_RE = /^[a-f\d]{24}$/i;
+const NEW_VIEW_GAP_MS = 30 * 60 * 1000;
+const MAX_SECONDS = 24 * 60 * 60;
+
+const isId = (v) => typeof v === 'string' && ID_RE.test(v);
+const fail = (res, status, message, extra = {}) => res.status(status).json({ success: false, message, ...extra });
+
+/** Whole number from 0 to 10000, otherwise null. Zero is a valid value. */
+const partNumber = (v) => {
+  if (v === undefined || v === null || v === '') return null;
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 0 && n <= 10000 ? n : null;
+};
+
+const toInt = (v, fallback, max) => {
+  const n = parseInt(v, 10);
+  return Number.isInteger(n) && n > 0 ? Math.min(n, max) : fallback;
+};
+
+const handle = (label, message, extra, work) => async (req, res) => {
   try {
-    const { 
-      videoId, 
-      progress,      // current position in seconds
-      duration,      // total video duration
-      seasonNumber, 
-      episodeNumber 
-    } = req.body;
-    
-    const userId = req.user._id;
-    
-    if (!videoId) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'Video ID is required' 
-      });
-    }
-    
-    // Calculate percent watched
-    const percentWatched = duration > 0 ? (progress / duration) * 100 : 0;
-    const completed = percentWatched >= 95; // Consider completed at 95%
-    
-    // Find or create history entry
-    let history = await History.findOne({
-      user: userId,
-      video: videoId,
-      seasonNumber: seasonNumber || null,
-      episodeNumber: episodeNumber || null,
-    });
-    
-    if (history) {
-      // Update existing entry
-      history.progress = progress;
-      history.duration = duration;
-      history.percentWatched = percentWatched;
-      history.completed = completed;
-      history.lastWatchedAt = new Date();
-      history.watchCount += 1;
-    } else {
-      // Create new entry
-      history = new History({
-        user: userId,
-        video: videoId,
-        seasonNumber: seasonNumber || null,
-        episodeNumber: episodeNumber || null,
-        progress,
-        duration,
-        percentWatched,
-        completed,
-        lastWatchedAt: new Date(),
-        watchCount: 1,
-      });
-    }
-    
-    await history.save();
-    
-    res.json({
-      success: true,
-      message: 'Progress recorded',
-      history: {
-        progress: history.progress,
-        percentWatched: history.percentWatched,
-        completed: history.completed,
-        shouldResume: history.shouldResume(),
-      },
-    });
+    await work(req, res);
   } catch (err) {
-    console.error('Record watch progress error:', err);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Failed to record progress',
-      error: process.env.NODE_ENV === 'development' ? err.message : undefined,
-    });
+    console.error(`${label} error:`, err.message);
+    fail(res, 500, message, extra);
   }
 };
 
-/**
- * --------------------------
- * GET RESUME POSITION
- * Called when user loads video to get where they left off
- * --------------------------
- */
-const getResumePosition = async (req, res) => {
-  try {
+/** Loads the videos for a set of history rows in one query, visible ones only. */
+const visibleVideos = async (rows, user) => {
+  const ids = rows.map((r) => r.video?._id || r.video).filter(Boolean);
+  const videos = await Video.find({ _id: { $in: ids } })
+    .select('title thumbnailUrl duration type creator status isDeleted isShadowBanned isPrivate ageRating isPaid releaseOption scheduledReleaseDate')
+    .populate('creator', CREATOR_PUBLIC_FIELDS)
+    .lean();
+  return new Map(
+    videos.filter((v) => evaluateVideoAccess(v, user).visible).map((v) => [String(v._id), v])
+  );
+};
+
+const card = (video) => ({
+  videoId: video._id,
+  title: video.title,
+  thumbnailUrl: video.thumbnailUrl,
+  duration: video.duration,
+  creator: pickCreator(video.creator),
+  type: video.type,
+});
+
+const recordWatchProgress = handle('Record progress', 'Failed to record progress', {}, async (req, res) => {
+  const body = req.body || {};
+  const { videoId } = body;
+  if (!isId(videoId)) return fail(res, 400, 'A valid video ID is required');
+
+  const rawProgress = Number(body.progress);
+  const rawDuration = Number(body.duration);
+  if (!Number.isFinite(rawProgress) || rawProgress < 0) return fail(res, 400, 'Invalid progress');
+
+  const duration = Number.isFinite(rawDuration) && rawDuration > 0 ? Math.min(rawDuration, MAX_SECONDS) : 0;
+  const progress = Math.min(rawProgress, duration || MAX_SECONDS);
+  const percentWatched = duration ? Math.min(100, (progress / duration) * 100) : 0;
+
+  const video = await Video.findById(videoId)
+    .select('creator status isDeleted isShadowBanned isPrivate ageRating isPaid releaseOption scheduledReleaseDate')
+    .lean();
+  if (!video || !evaluateVideoAccess(video, req.user).visible) return fail(res, 404, 'Video not found');
+
+  const key = {
+    user: req.user._id,
+    video: videoId,
+    seasonNumber: partNumber(body.seasonNumber),
+    episodeNumber: partNumber(body.episodeNumber),
+  };
+  const history = (await History.findOne(key)) || new History({ ...key, watchCount: 1 });
+
+  // Progress pings from one sitting are a single view.
+  if (!history.isNew && Date.now() - history.lastWatchedAt.getTime() > NEW_VIEW_GAP_MS) {
+    history.watchCount += 1;
+  }
+  Object.assign(history, {
+    progress,
+    duration,
+    percentWatched,
+    completed: percentWatched >= 95,
+    lastWatchedAt: new Date(),
+  });
+  await history.save();
+
+  return res.json({
+    success: true,
+    message: 'Progress recorded',
+    history: {
+      progress: history.progress,
+      percentWatched: history.percentWatched,
+      completed: history.completed,
+      shouldResume: history.shouldResume(),
+    },
+  });
+});
+
+const getResumePosition = handle(
+  'Resume position',
+  'Failed to get resume position',
+  { resumePosition: 0, shouldResume: false },
+  async (req, res) => {
     const { videoId, seasonNumber, episodeNumber } = req.params;
-    const userId = req.user._id;
-    
+    if (!isId(videoId)) return fail(res, 400, 'Invalid video ID', { resumePosition: 0, shouldResume: false });
+
     const history = await History.findOne({
-      user: userId,
+      user: req.user._id,
       video: videoId,
-      seasonNumber: seasonNumber || null,
-      episodeNumber: episodeNumber || null,
+      seasonNumber: partNumber(seasonNumber),
+      episodeNumber: partNumber(episodeNumber),
     });
-    
     if (!history) {
-      return res.json({
-        success: true,
-        hasHistory: false,
-        resumePosition: 0,
-        shouldResume: false,
-      });
+      return res.json({ success: true, hasHistory: false, resumePosition: 0, shouldResume: false });
     }
-    
-    const shouldResume = history.shouldResume();
-    
-    res.json({
+    return res.json({
       success: true,
       hasHistory: true,
       resumePosition: history.progress,
       percentWatched: history.percentWatched,
       completed: history.completed,
-      shouldResume,
+      shouldResume: history.shouldResume(),
       lastWatchedAt: history.lastWatchedAt,
     });
-  } catch (err) {
-    console.error('Get resume position error:', err);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Failed to get resume position',
-      resumePosition: 0,
-      shouldResume: false,
-    });
   }
-};
+);
 
-/**
- * --------------------------
- * GET CONTINUE WATCHING LIST
- * Returns videos user hasn't finished
- * --------------------------
- */
-const getContinueWatching = async (req, res) => {
-  try {
-    const { limit = 10 } = req.query;
-    const userId = req.user._id;
-    
-    const history = await History.getContinueWatching(userId, parseInt(limit));
-    
-    // Populate video details
-    const continueWatching = await Promise.all(
-      history.map(async (item) => {
-        const video = await Video.findById(item.video)
-          .populate('creator', 'name avatar')
-          .lean();
-        
-        if (!video) return null;
-        
-        return {
-          videoId: video._id,
-          title: video.title,
-          thumbnailUrl: video.thumbnailUrl,
-          duration: video.duration,
-          creator: video.creator,
-          progress: item.progress,
-          percentWatched: item.percentWatched,
-          resumePosition: item.progress,
-          lastWatchedAt: item.lastWatchedAt,
-          type: video.type,
-          seasonNumber: item.seasonNumber,
-          episodeNumber: item.episodeNumber,
-        };
-      })
-    );
-    
-    res.json({
-      success: true,
-      continueWatching: continueWatching.filter(item => item !== null),
+const getContinueWatching = handle(
+  'Continue watching',
+  'Failed to get continue watching list',
+  { continueWatching: [] },
+  async (req, res) => {
+    const rows = await History.getContinueWatching(req.user._id, toInt(req.query.limit, 10, 30));
+    const videos = await visibleVideos(rows, req.user);
+
+    const continueWatching = rows.flatMap((item) => {
+      const video = videos.get(String(item.video?._id));
+      if (!video) return [];
+      return [{
+        ...card(video),
+        progress: item.progress,
+        percentWatched: item.percentWatched,
+        resumePosition: item.progress,
+        lastWatchedAt: item.lastWatchedAt,
+        seasonNumber: item.seasonNumber,
+        episodeNumber: item.episodeNumber,
+      }];
     });
-  } catch (err) {
-    console.error('Get continue watching error:', err);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Failed to get continue watching list',
-      continueWatching: [],
-    });
+    return res.json({ success: true, continueWatching });
   }
-};
+);
 
-/**
- * --------------------------
- * GET WATCH HISTORY
- * Returns user's complete watch history
- * --------------------------
- */
-const getWatchHistory = async (req, res) => {
-  try {
-    const { page = 1, limit = 20 } = req.query;
-    const userId = req.user._id;
-    
+const getWatchHistory = handle(
+  'Watch history',
+  'Failed to get watch history',
+  { watchHistory: [] },
+  async (req, res) => {
+    const page = toInt(req.query.page, 1, 1000);
     const { history, total, totalPages } = await History.getWatchHistory(
-      userId, 
-      parseInt(page), 
-      parseInt(limit)
+      req.user._id,
+      page,
+      toInt(req.query.limit, 20, 50)
     );
-    
-    // Populate video details
-    const watchHistory = await Promise.all(
-      history.map(async (item) => {
-        const video = await Video.findById(item.video)
-          .populate('creator', 'name avatar')
-          .lean();
-        
-        if (!video) return null;
-        
-        return {
-          videoId: video._id,
-          title: video.title,
-          thumbnailUrl: video.thumbnailUrl,
-          duration: video.duration,
-          creator: video.creator,
-          progress: item.progress,
-          percentWatched: item.percentWatched,
-          completed: item.completed,
-          watchedAt: item.lastWatchedAt,
-          watchCount: item.watchCount,
-          type: video.type,
-        };
-      })
-    );
-    
-    res.json({
-      success: true,
-      watchHistory: watchHistory.filter(item => item !== null),
-      total,
-      page: parseInt(page),
-      totalPages,
-    });
-  } catch (err) {
-    console.error('Get watch history error:', err);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Failed to get watch history',
-      watchHistory: [],
-    });
-  }
-};
+    const videos = await visibleVideos(history, req.user);
 
-/**
- * --------------------------
- * CLEAR WATCH HISTORY
- * --------------------------
- */
-const clearWatchHistory = async (req, res) => {
-  try {
-    const userId = req.user._id;
-    
-    await History.deleteMany({ user: userId });
-    
-    res.json({
-      success: true,
-      message: 'Watch history cleared',
+    const watchHistory = history.flatMap((item) => {
+      const video = videos.get(String(item.video?._id));
+      if (!video) return [];
+      return [{
+        ...card(video),
+        progress: item.progress,
+        percentWatched: item.percentWatched,
+        completed: item.completed,
+        watchedAt: item.lastWatchedAt,
+        watchCount: item.watchCount,
+      }];
     });
-  } catch (err) {
-    console.error('Clear watch history error:', err);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Failed to clear watch history',
-    });
+    return res.json({ success: true, watchHistory, total, page, totalPages });
   }
-};
+);
 
-/**
- * --------------------------
- * DELETE SINGLE HISTORY ENTRY
- * --------------------------
- */
-const deleteHistoryEntry = async (req, res) => {
-  try {
-    const { historyId } = req.params;
-    const userId = req.user._id;
-    
-    const result = await History.findOneAndDelete({ 
-      _id: historyId, 
-      user: userId 
-    });
-    
-    if (!result) {
-      return res.status(404).json({ 
-        success: false, 
-        message: 'History entry not found' 
-      });
-    }
-    
-    res.json({
-      success: true,
-      message: 'History entry removed',
-    });
-  } catch (err) {
-    console.error('Delete history entry error:', err);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Failed to delete history entry',
-    });
-  }
-};
+const clearWatchHistory = handle('Clear history', 'Failed to clear watch history', {}, async (req, res) => {
+  await History.deleteMany({ user: req.user._id });
+  return res.json({ success: true, message: 'Watch history cleared' });
+});
+
+const deleteHistoryEntry = handle('Delete entry', 'Failed to delete history entry', {}, async (req, res) => {
+  if (!isId(req.params.historyId)) return fail(res, 400, 'Invalid ID');
+  const result = await History.findOneAndDelete({ _id: req.params.historyId, user: req.user._id });
+  if (!result) return fail(res, 404, 'History entry not found');
+  return res.json({ success: true, message: 'History entry removed' });
+});
 
 module.exports = {
   recordWatchProgress,
@@ -317,3 +213,5 @@ module.exports = {
   clearWatchHistory,
   deleteHistoryEntry,
 };
+
+// ═══ END OF FILE: backend/controllers/historyController.js ═══

@@ -1,363 +1,188 @@
 /**
  * File: backend/controllers/playlistController.js
- * Description: Handles user playlists (Save to Playlist feature)
+ * Purpose: User playlists ("Save to Playlist").
+ *
+ * SECURITY: video records are never returned raw. Lists contain whitelisted
+ *   card fields only (no video file links, buyers or moderation data).
  */
+
+'use strict';
 
 const Playlist = require('../models/Playlist');
 const Video = require('../models/Video');
+const {
+  CREATOR_PUBLIC_FIELDS,
+  evaluateVideoAccess,
+  serializeVideo,
+  sameId,
+} = require('../utils/videoAccess');
 
-/**
- * --------------------------
- * GET USER'S PLAYLISTS
- * --------------------------
- */
-const getUserPlaylists = async (req, res) => {
+const MAX_PLAYLISTS = 100;
+const MAX_VIDEOS = 500;
+const ID_RE = /^[a-f\d]{24}$/i;
+
+const isId = (v) => typeof v === 'string' && ID_RE.test(v);
+const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const fail = (res, status, message, extra = {}) => res.status(status).json({ success: false, message, ...extra });
+
+const handle = (label, message, work) => async (req, res) => {
   try {
-    const userId = req.user._id;
-    
-    const playlists = await Playlist.find({ user: userId })
-      .sort({ createdAt: -1 })
-      .lean();
-    
-    // Get video count for each playlist
-    const playlistsWithDetails = await Promise.all(
-      playlists.map(async (playlist) => {
-        // Get first 3 videos for thumbnail
-        const firstVideos = await Video.find({
-          _id: { $in: playlist.videos.slice(0, 3).map(v => v.video) }
-        }).select('thumbnailUrl').lean();
-        
-        return {
-          ...playlist,
-          thumbnailUrl: playlist.thumbnailUrl || firstVideos[0]?.thumbnailUrl || '',
-          videoCount: playlist.videos.length,
-        };
-      })
-    );
-    
-    res.json({
-      success: true,
-      playlists: playlistsWithDetails,
-    });
+    await work(req, res);
   } catch (err) {
-    console.error('Get user playlists error:', err);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Failed to fetch playlists',
-      playlists: [],
-    });
+    console.error(`${label} error:`, err.message);
+    fail(res, 500, message);
   }
 };
 
-/**
- * --------------------------
- * CREATE NEW PLAYLIST
- * --------------------------
- */
-const createPlaylist = async (req, res) => {
-  try {
-    const { name, description, isPublic } = req.body;
-    const userId = req.user._id;
-    
-    if (!name || name.trim() === '') {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'Playlist name is required' 
-      });
-    }
-    
-    const playlist = await Playlist.create({
-      name: name.trim(),
-      description: description || '',
-      user: userId,
-      isPublic: isPublic || false,
-    });
-    
-    res.status(201).json({
-      success: true,
-      message: 'Playlist created successfully',
-      playlist,
-    });
-  } catch (err) {
-    console.error('Create playlist error:', err);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Failed to create playlist',
-    });
-  }
-};
+const findOwn = (req, playlistId) =>
+  isId(playlistId) ? Playlist.findOne({ _id: playlistId, user: req.user._id }) : null;
 
-/**
- * --------------------------
- * UPDATE PLAYLIST
- * --------------------------
- */
-const updatePlaylist = async (req, res) => {
-  try {
-    const { playlistId } = req.params;
-    const { name, description, isPublic } = req.body;
-    const userId = req.user._id;
-    
-    const playlist = await Playlist.findOne({ _id: playlistId, user: userId });
-    
-    if (!playlist) {
-      return res.status(404).json({ 
-        success: false, 
-        message: 'Playlist not found' 
-      });
-    }
-    
-    if (name) playlist.name = name.trim();
-    if (description !== undefined) playlist.description = description;
-    if (isPublic !== undefined) playlist.isPublic = isPublic;
-    
-    await playlist.save();
-    
-    res.json({
-      success: true,
-      message: 'Playlist updated successfully',
-      playlist,
-    });
-  } catch (err) {
-    console.error('Update playlist error:', err);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Failed to update playlist',
-    });
-  }
-};
+const accessFor = (video, user) =>
+  evaluateVideoAccess(video, user, {
+    purchased: (video.purchases || []).some((p) => sameId(p.user, user._id)),
+  });
 
-/**
- * --------------------------
- * DELETE PLAYLIST
- * --------------------------
- */
-const deletePlaylist = async (req, res) => {
-  try {
-    const { playlistId } = req.params;
-    const userId = req.user._id;
-    
-    const playlist = await Playlist.findOneAndDelete({ _id: playlistId, user: userId });
-    
-    if (!playlist) {
-      return res.status(404).json({ 
-        success: false, 
-        message: 'Playlist not found' 
-      });
-    }
-    
-    res.json({
-      success: true,
-      message: 'Playlist deleted successfully',
-    });
-  } catch (err) {
-    console.error('Delete playlist error:', err);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Failed to delete playlist',
-    });
-  }
-};
+const summary = (p) => ({ _id: p._id, name: p.name, videoCount: p.videos.length });
 
-/**
- * --------------------------
- * ADD VIDEO TO PLAYLIST (SAVE)
- * --------------------------
- */
-const addVideoToPlaylist = async (req, res) => {
-  try {
-    const { playlistId, videoId, notes } = req.body;
-    const userId = req.user._id;
-    
-    // Check if video exists
-    const video = await Video.findById(videoId);
-    if (!video) {
-      return res.status(404).json({ 
-        success: false, 
-        message: 'Video not found' 
-      });
-    }
-    
-    // Get or create "Watch Later" playlist if playlistId not provided
-    let playlist;
-    if (!playlistId) {
-      playlist = await Playlist.getOrCreateWatchLater(userId);
-    } else {
-      playlist = await Playlist.findOne({ _id: playlistId, user: userId });
-    }
-    
-    if (!playlist) {
-      return res.status(404).json({ 
-        success: false, 
-        message: 'Playlist not found' 
-      });
-    }
-    
-    const added = playlist.addVideo(videoId, notes || '');
-    
-    if (!added) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'Video already in playlist' 
-      });
-    }
-    
-    // Update thumbnail if not set
-    if (!playlist.thumbnailUrl && video.thumbnailUrl) {
-      playlist.thumbnailUrl = video.thumbnailUrl;
-    }
-    
-    await playlist.save();
-    
-    res.json({
-      success: true,
-      message: 'Video saved to playlist',
-      playlist: {
-        _id: playlist._id,
-        name: playlist.name,
-        videoCount: playlist.videoCount,
-      },
-    });
-  } catch (err) {
-    console.error('Add video to playlist error:', err);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Failed to save video to playlist',
-    });
-  }
-};
+const getUserPlaylists = handle('Get playlists', 'Failed to fetch playlists', async (req, res) => {
+  const playlists = await Playlist.find({ user: req.user._id }).sort({ createdAt: -1 }).lean();
 
-/**
- * --------------------------
- * REMOVE VIDEO FROM PLAYLIST
- * --------------------------
- */
-const removeVideoFromPlaylist = async (req, res) => {
-  try {
-    const { playlistId, videoId } = req.params;
-    const userId = req.user._id;
-    
-    const playlist = await Playlist.findOne({ _id: playlistId, user: userId });
-    
-    if (!playlist) {
-      return res.status(404).json({ 
-        success: false, 
-        message: 'Playlist not found' 
-      });
-    }
-    
-    const removed = playlist.removeVideo(videoId);
-    
-    if (!removed) {
-      return res.status(404).json({ 
-        success: false, 
-        message: 'Video not found in playlist' 
-      });
-    }
-    
-    await playlist.save();
-    
-    res.json({
-      success: true,
-      message: 'Video removed from playlist',
-      playlist: {
-        _id: playlist._id,
-        name: playlist.name,
-        videoCount: playlist.videoCount,
-      },
-    });
-  } catch (err) {
-    console.error('Remove video from playlist error:', err);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Failed to remove video from playlist',
-    });
-  }
-};
+  const firstIds = playlists.map((p) => p.videos[0]?.video).filter(Boolean);
+  const thumbs = await Video.find({
+    _id: { $in: firstIds },
+    status: 'released',
+    isDeleted: false,
+    isShadowBanned: false,
+  })
+    .select('thumbnailUrl')
+    .lean();
+  const thumbById = new Map(thumbs.map((v) => [String(v._id), v.thumbnailUrl]));
 
-/**
- * --------------------------
- * CHECK IF VIDEO IS SAVED
- * Returns which playlists contain the video
- * --------------------------
- */
-const checkVideoSaved = async (req, res) => {
-  try {
-    const { videoId } = req.params;
-    const userId = req.user._id;
-    
-    const playlists = await Playlist.find({ 
-      user: userId,
-      'videos.video': videoId,
-    }).select('_id name').lean();
-    
-    res.json({
-      success: true,
-      saved: playlists.length > 0,
-      playlists: playlists.map(p => ({ _id: p._id, name: p.name })),
-    });
-  } catch (err) {
-    console.error('Check video saved error:', err);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Failed to check save status',
-      saved: false,
-      playlists: [],
-    });
-  }
-};
+  res.json({
+    success: true,
+    playlists: playlists.map((p) => ({
+      ...p,
+      thumbnailUrl: thumbById.get(String(p.videos[0]?.video)) || p.thumbnailUrl || '',
+      videoCount: p.videos.length,
+    })),
+  });
+});
 
-/**
- * --------------------------
- * GET PLAYLIST VIDEOS
- * --------------------------
- */
-const getPlaylistVideos = async (req, res) => {
-  try {
-    const { playlistId } = req.params;
-    const { page = 1, limit = 20 } = req.query;
-    const userId = req.user._id;
-    
-    const playlist = await Playlist.findOne({ _id: playlistId, user: userId });
-    
-    if (!playlist) {
-      return res.status(404).json({ 
-        success: false, 
-        message: 'Playlist not found' 
-      });
-    }
-    
-    const skip = (parseInt(page) - 1) * parseInt(limit);
-    const videoIds = playlist.videos.slice(skip, skip + parseInt(limit)).map(v => v.video);
-    
-    const videos = await Video.find({ _id: { $in: videoIds } })
-      .populate('creator', 'name avatar')
-      .lean();
-    
-    // Maintain order
-    const orderedVideos = videoIds.map(id => videos.find(v => v._id.toString() === id.toString())).filter(v => v);
-    
-    res.json({
-      success: true,
-      playlist: {
-        _id: playlist._id,
-        name: playlist.name,
-        description: playlist.description,
-        videoCount: playlist.videoCount,
-      },
-      videos: orderedVideos,
-      page: parseInt(page),
-      hasMore: skip + orderedVideos.length < playlist.videoCount,
-    });
-  } catch (err) {
-    console.error('Get playlist videos error:', err);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Failed to fetch playlist videos',
-      videos: [],
-    });
+const createPlaylist = handle('Create playlist', 'Failed to create playlist', async (req, res) => {
+  const body = req.body || {};
+  const name = text(body.name, 100);
+  if (!name) return fail(res, 400, 'Playlist name is required');
+  if ((await Playlist.countDocuments({ user: req.user._id })) >= MAX_PLAYLISTS) {
+    return fail(res, 400, 'You have reached the playlist limit');
   }
-};
+
+  const playlist = await Playlist.create({
+    name,
+    description: text(body.description, 500),
+    user: req.user._id,
+    isPublic: body.isPublic === true,
+  });
+  return res.status(201).json({ success: true, message: 'Playlist created successfully', playlist });
+});
+
+const updatePlaylist = handle('Update playlist', 'Failed to update playlist', async (req, res) => {
+  const playlist = await findOwn(req, req.params.playlistId);
+  if (!playlist) return fail(res, 404, 'Playlist not found');
+
+  const body = req.body || {};
+  if (text(body.name, 100)) playlist.name = text(body.name, 100);
+  if (typeof body.description === 'string') playlist.description = text(body.description, 500);
+  if (typeof body.isPublic === 'boolean') playlist.isPublic = body.isPublic;
+  await playlist.save();
+
+  return res.json({ success: true, message: 'Playlist updated successfully', playlist });
+});
+
+const deletePlaylist = handle('Delete playlist', 'Failed to delete playlist', async (req, res) => {
+  const playlist = await findOwn(req, req.params.playlistId);
+  if (!playlist) return fail(res, 404, 'Playlist not found');
+  await playlist.deleteOne();
+  return res.json({ success: true, message: 'Playlist deleted successfully' });
+});
+
+const addVideoToPlaylist = handle('Save video', 'Failed to save video to playlist', async (req, res) => {
+  const { playlistId, videoId, notes } = req.body || {};
+  if (!isId(videoId)) return fail(res, 400, 'Invalid video');
+
+  const video = await Video.findById(videoId).lean();
+  // Hidden, unreleased and private videos look the same as missing ones.
+  if (!video || !accessFor(video, req.user).visible) return fail(res, 404, 'Video not found');
+
+  const playlist = playlistId
+    ? await findOwn(req, playlistId)
+    : await Playlist.getOrCreateWatchLater(req.user._id);
+  if (!playlist) return fail(res, 404, 'Playlist not found');
+  if (playlist.videos.length >= MAX_VIDEOS) return fail(res, 400, 'This playlist is full');
+  if (!playlist.addVideo(videoId, text(notes, 200))) return fail(res, 400, 'Video already in playlist');
+
+  if (!playlist.thumbnailUrl && video.thumbnailUrl) playlist.thumbnailUrl = video.thumbnailUrl;
+  await playlist.save();
+
+  return res.json({ success: true, message: 'Video saved to playlist', playlist: summary(playlist) });
+});
+
+const removeVideoFromPlaylist = handle('Remove video', 'Failed to remove video from playlist', async (req, res) => {
+  const playlist = await findOwn(req, req.params.playlistId);
+  if (!playlist) return fail(res, 404, 'Playlist not found');
+  if (!isId(req.params.videoId) || !playlist.removeVideo(req.params.videoId)) {
+    return fail(res, 404, 'Video not found in playlist');
+  }
+  await playlist.save();
+  return res.json({ success: true, message: 'Video removed from playlist', playlist: summary(playlist) });
+});
+
+const checkVideoSaved = handle('Check saved', 'Failed to check save status', async (req, res) => {
+  if (!isId(req.params.videoId)) return fail(res, 400, 'Invalid video', { saved: false, playlists: [] });
+  const playlists = await Playlist.find({ user: req.user._id, 'videos.video': req.params.videoId })
+    .select('_id name')
+    .lean();
+  return res.json({
+    success: true,
+    saved: playlists.length > 0,
+    playlists: playlists.map((p) => ({ _id: p._id, name: p.name })),
+  });
+});
+
+const getPlaylistVideos = handle('Playlist videos', 'Failed to fetch playlist videos', async (req, res) => {
+  const playlist = await findOwn(req, req.params.playlistId);
+  if (!playlist) return fail(res, 404, 'Playlist not found', { videos: [] });
+
+  const page = Math.max(1, Math.min(1000, parseInt(req.query.page, 10) || 1));
+  const limit = Math.max(1, Math.min(50, parseInt(req.query.limit, 10) || 20));
+  const skip = (page - 1) * limit;
+  const ids = playlist.videos.slice(skip, skip + limit).map((v) => v.video);
+
+  const found = await Video.find({ _id: { $in: ids } })
+    .populate('creator', CREATOR_PUBLIC_FIELDS)
+    .lean();
+  const byId = new Map(found.map((v) => [String(v._id), v]));
+
+  const videos = [];
+  for (const id of ids) {
+    const video = byId.get(String(id));
+    if (!video) continue;
+    const access = accessFor(video, req.user);
+    if (access.visible) videos.push(serializeVideo(video, { ...access, includeStreamUrl: false }));
+  }
+
+  return res.json({
+    success: true,
+    playlist: {
+      _id: playlist._id,
+      name: playlist.name,
+      description: playlist.description,
+      videoCount: playlist.videos.length,
+    },
+    videos,
+    page,
+    hasMore: skip + ids.length < playlist.videos.length,
+  });
+});
 
 module.exports = {
   getUserPlaylists,
@@ -369,3 +194,5 @@ module.exports = {
   checkVideoSaved,
   getPlaylistVideos,
 };
+
+// ═══ END OF FILE: backend/controllers/playlistController.js ═══

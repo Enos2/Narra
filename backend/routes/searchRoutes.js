@@ -1,120 +1,132 @@
 /**
  * File: backend/routes/searchRoutes.js
- * Description: Unified search endpoint for videos and users
- * FIXED: Removed accidental code injection
+ * Purpose: Public unified search for videos and users (mounted at /api/search).
+ *
+ * Query params:
+ *   q      search text, 2 to 80 characters
+ *   type   all (default) | videos | users
+ *   sort   popular (default) | newest
+ *   page   1 to 50
+ *   limit  results per category, 1 to 20 (default 10)
  */
 
 const express = require('express');
+const { rateLimit } = require('express-rate-limit');
 const router = express.Router();
 const User = require('../models/User');
 const Video = require('../models/Video');
 
-/**
- * GET /api/search
- * Unified search for videos and users
- * Query params:
- *   q - search query (required, min 2 chars)
- *   limit - max results per category (default: 10)
- */
-router.get('/', async (req, res) => {
+const ADMIN_ROLES = ['superadmin', 'platformadmin', 'supportadmin'];
+
+const searchLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 60,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: (_req, res) =>
+    res.status(429).json({ success: false, message: 'Too many searches. Please slow down.' }),
+});
+
+// Treat every character the user types as plain text.
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const toInt = (value, fallback, max) => {
+  const n = Number(value);
+  return Number.isInteger(n) && n > 0 ? Math.min(n, max) : fallback;
+};
+
+const displayName = (u) =>
+  [u.firstName, u.lastName].filter(Boolean).join(' ') || u.username;
+
+router.get('/', searchLimiter, async (req, res) => {
   try {
-    const { q, limit = 10 } = req.query;
-    
-    // Validate search query
-    if (!q || q.trim().length < 2) {
-      return res.json({
-        success: true,
-        videos: [],
-        users: [],
-        total: 0
-      });
+    // A repeated ?q= arrives as an array, so only accept a string.
+    const term = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 80) : '';
+    const type = ['videos', 'users'].includes(req.query.type) ? req.query.type : 'all';
+    const newest = req.query.sort === 'newest';
+    const page = toInt(req.query.page, 1, 50);
+    const limit = toInt(req.query.limit, 10, 20);
+
+    if (term.length < 2) {
+      return res.json({ success: true, videos: [], users: [], total: 0, page: 1, hasMore: false });
     }
-    
-    const searchTerm = q.trim();
-    // Escape special regex characters to prevent injection
-    const escapedSearchTerm = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const searchRegex = new RegExp(escapedSearchTerm, 'i');
-    const maxLimit = Math.min(parseInt(limit), 20); // Cap at 20 per category
-    
-    // Search videos - only released, non-deleted videos
-    const videos = await Video.find({
+
+    const regex = new RegExp(escapeRegex(term), 'i');
+    const skip = (page - 1) * limit;
+
+    // Ask for one extra row to know whether another page exists.
+    const videoQuery = type === 'users' ? [] : Video.find({
       status: 'released',
       isDeleted: false,
       isShadowBanned: false,
-      $or: [
-        { title: searchRegex },
-        { description: searchRegex },
-        { tags: searchRegex },
-        { genre: searchRegex }
-      ]
+      $or: [{ title: regex }, { description: regex }, { tags: regex }, { genre: regex }],
     })
-    .populate('creator', 'firstName lastName username email avatar isVerified')
-    .sort({ views: -1, uploadedAt: -1 }) // Most viewed first, then newest
-    .limit(maxLimit)
-    .lean();
-    
-    // Search users - EXCLUDE ADMINS, only regular users
-    // Admin roles: superadmin, platformadmin, supportadmin
-    const users = await User.find({
+      .select('title thumbnailUrl type ageRating views creator status uploadedAt')
+      .populate('creator', 'firstName lastName username avatar isVerified')
+      .sort(newest ? { uploadedAt: -1, _id: -1 } : { views: -1, uploadedAt: -1, _id: -1 })
+      .skip(skip)
+      .limit(limit + 1)
+      .maxTimeMS(5000)
+      .lean();
+
+    // Never search by e-mail, and never list admins.
+    const userQuery = type === 'videos' ? [] : User.find({
       isDeleted: false,
       isBanned: false,
-      role: { $nin: ['superadmin', 'platformadmin', 'supportadmin'] }, // EXCLUDE ADMINS
-      $or: [
-        { firstName: searchRegex },
-        { lastName: searchRegex },
-        { username: searchRegex }
-        // DO NOT search by email - privacy concern
-      ]
+      isDeactivated: { $ne: true },
+      role: { $nin: ADMIN_ROLES },
+      $or: [{ firstName: regex }, { lastName: regex }, { username: regex }],
     })
-    .select('firstName lastName username avatar isVerified role followerCount')
-    .sort({ followerCount: -1, createdAt: -1 }) // Most followers first
-    .limit(maxLimit)
-    .lean();
-    
-    // Format video results
-    const formattedVideos = videos.map(video => ({
-      _id: video._id,
-      title: video.title,
-      thumbnailUrl: video.thumbnailUrl,
-      type: video.type,
-      ageRating: video.ageRating,
-      views: video.views || 0,
-      creator: video.creator ? {
-        _id: video.creator._id,
-        name: video.creator.fullName || video.creator.username,
-        avatar: video.creator.avatar,
-        isVerified: video.creator.isVerified
-      } : null,
-      status: video.status
+      .select('firstName lastName username avatar isVerified followerCount')
+      .sort(newest ? { createdAt: -1, _id: -1 } : { followerCount: -1, createdAt: -1, _id: -1 })
+      .skip(skip)
+      .limit(limit + 1)
+      .maxTimeMS(5000)
+      .lean();
+
+    const [videoRows, userRows] = await Promise.all([videoQuery, userQuery]);
+
+    const videos = videoRows.slice(0, limit).map((v) => ({
+      _id: v._id,
+      title: v.title,
+      thumbnailUrl: v.thumbnailUrl,
+      type: v.type,
+      ageRating: v.ageRating,
+      views: v.views || 0,
+      creator: v.creator
+        ? {
+            _id: v.creator._id,
+            name: displayName(v.creator),
+            avatar: v.creator.avatar,
+            isVerified: v.creator.isVerified,
+          }
+        : null,
+      status: v.status,
     }));
-    
-    // Format user results
-    const formattedUsers = users.map(user => ({
-      _id: user._id,
-      name: user.fullName || user.username,
-      username: user.username,
-      avatar: user.avatar,
-      isVerified: user.isVerified,
-      followerCount: user.followerCount || 0
+
+    const users = userRows.slice(0, limit).map((u) => ({
+      _id: u._id,
+      name: displayName(u),
+      username: u.username,
+      avatar: u.avatar,
+      isVerified: u.isVerified,
+      followerCount: u.followerCount || 0,
     }));
-    
-    res.json({
+
+    return res.json({
       success: true,
-      videos: formattedVideos,
-      users: formattedUsers,
-      total: formattedVideos.length + formattedUsers.length
+      videos,
+      users,
+      total: videos.length + users.length,
+      page,
+      hasMore: videoRows.length > limit || userRows.length > limit,
     });
-    
   } catch (err) {
-    console.error('Search error:', err);
-    res.status(500).json({
-      success: false,
-      message: 'Search failed',
-      videos: [],
-      users: [],
-      total: 0
-    });
+    console.error('Search error:', err.message);
+    return res.status(500).json({ success: false, message: 'Search failed', videos: [], users: [], total: 0 });
   }
 });
 
 module.exports = router;
+
+// ═══ END OF FILE: backend/routes/searchRoutes.js ═══

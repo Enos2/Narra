@@ -1,12 +1,11 @@
 /**
  * File: backend/routes/liveRoutes.js
- * Purpose: All HTTP routes for live streaming — public/guest, host, and admin.
+ * Purpose: All HTTP routes for live streaming: public/guest, host, admin and
+ *   stream reminders.
  *
- * CHANGES IN THIS VERSION
- *   - Public routes use `optionalAuth` so a logged-in host/viewer is recognised
- *     and joins no longer crash (they used to read req.user without any auth).
+ * NOTES
+ *   - Public routes use `optionalAuth` so a logged-in host/viewer is recognised.
  *   - `:id`, `:userId`, `:strikeId` params are validated as ObjectIds.
- *   - NEW: POST /:id/rotate-key (host replaces a leaked stream key).
  *
  * Mounted at /api/lives (see server.js).
  */
@@ -46,12 +45,11 @@ const {
 const { protect, requireRole } = require('../middleware/authMiddleware');
 const optionalAuth = require('../middleware/optionalAuth');
 const { guestAuth, guestRateLimiter } = require('../middleware/guestMiddleware');
+const { setReminder, cancelReminder } = require('../services/reminderService');
 
 const ADMIN = ['superadmin', 'platformadmin', 'supportadmin'];
 
-// ─────────────────────────────────────────────
-// PARAM VALIDATION (reject malformed ids with 400 instead of a 500 CastError)
-// ─────────────────────────────────────────────
+// PARAM VALIDATION
 const OBJECT_ID_RE = /^[a-f\d]{24}$/i;
 const validateObjectId = (_req, res, next, value) =>
   OBJECT_ID_RE.test(value) ? next() : res.status(400).json({ success: false, message: 'Invalid id.' });
@@ -60,25 +58,15 @@ router.param('id', validateObjectId);
 router.param('userId', validateObjectId);
 router.param('strikeId', validateObjectId);
 
-// ─────────────────────────────────────────────
-// PUBLIC — guests and logged-in users
-// ─────────────────────────────────────────────
-
-// Live feed
+// PUBLIC: guests and logged-in users
 router.get('/', optionalAuth, guestAuth, guestRateLimiter(60, 60000), getLiveFeed);
 
-// ─────────────────────────────────────────────
 // AUTHENTICATED USER ROUTES
-// ─────────────────────────────────────────────
-
 router.get('/check-qualification', protect, checkLiveQualification);
 router.get('/my', protect, getMyLives);
 router.post('/', protect, createLive);
 
-// ─────────────────────────────────────────────
 // ADMIN MANAGEMENT ROUTES (before :id param routes)
-// ─────────────────────────────────────────────
-
 router.get('/admin/all', protect, requireRole(...ADMIN), getAdminLiveStreams);
 router.post('/privileges', protect, requireRole(...ADMIN), setLivePrivilege);
 router.post('/strikes', protect, requireRole(...ADMIN), addLiveStrike);
@@ -86,32 +74,25 @@ router.delete('/strikes/:id/:strikeId', protect, requireRole(...ADMIN), removeSt
 router.get('/user/:userId', protect, requireRole(...ADMIN), getUserLiveDetails);
 router.post('/ban-streaming/:id', protect, requireRole(...ADMIN), banUserFromStreaming);
 
-// ─────────────────────────────────────────────
-// SPECIFIC STREAM ROUTES  (/lives/:id/...)
-// ─────────────────────────────────────────────
-
-// Stream details / status (guests allowed, rate limited)
+// SPECIFIC STREAM ROUTES
 router.get('/:id', optionalAuth, guestAuth, guestRateLimiter(30, 60000), getStreamStatus);
 router.get('/:id/status', optionalAuth, guestAuth, guestRateLimiter(30, 60000), getStreamStatus);
-
-// Join / watch (guests allowed, rate limited)
 router.post('/:id/join', optionalAuth, guestAuth, guestRateLimiter(20, 60000), joinLive);
-
-// Access check — age rating / region (guests allowed, rate limited)
 router.get('/:id/access', optionalAuth, guestAuth, guestRateLimiter(30, 60000), checkLiveAccess);
 
-// Purchase (no-op — all streams are free)
+// Purchase (no-op: all streams are free)
 router.post('/:id/purchase', protect, purchaseLive);
+
+// Reminders
+router.post('/:id/remind', protect, setReminder);
+router.delete('/:id/remind', protect, cancelReminder);
 
 // Host controls
 router.post('/:id/start', protect, startStream);
 router.post('/:id/stop', protect, stopStream);
 router.post('/:id/rotate-key', protect, rotateStreamKey);
 
-// ─────────────────────────────────────────────
 // ADMIN STREAM MODERATION
-// ─────────────────────────────────────────────
-
 router.patch('/:id/status', protect, requireRole(...ADMIN), updateLiveStatus);
 router.patch('/:id/shadow-ban', protect, requireRole(...ADMIN), shadowBanLive);
 router.post('/:id/apply-shadow-ban', protect, requireRole(...ADMIN), applyShadowBanToLive);

@@ -4,15 +4,14 @@
  *   exposes the video purchase handler at POST /api/videos/:id/purchase so the
  *   existing frontend keeps working).
  *
- * The previous router imported functions that did not exist and was never
- * mounted, so no payment route was reachable.
- *
- * Withdrawals: user routes need a signed-in user; /admin/withdrawals/* need an
- * admin (platformadmin or higher, resolve = superadmin only). Safaricom's two
- * payout callbacks are public but authenticated by the secret in their URL.
+ * Withdrawals: user routes need a signed-in user; /admin/* need an admin.
+ * Safaricom's callbacks are public but authenticated by the secret in the URL.
+ * Tips: POST /live/:id/tip. Insights: /creator/* and /live/:id/supporters.
+ * Admin finance: /admin/revenue (superadmin), /admin/risk (platformadmin+).
  */
 
 const express = require('express');
+const { rateLimit } = require('express-rate-limit');
 const router = express.Router();
 
 const { protect } = require('../middleware/authMiddleware');
@@ -42,6 +41,25 @@ const {
   adminRejectWithdrawal,
   adminResolveWithdrawal,
 } = require('../controllers/paymentController');
+const { tipLive } = require('../controllers/tipController');
+const {
+  getStreamSupporters,
+  getMySupporters,
+  getMyBreakdown,
+  getMyTips,
+} = require('../controllers/insightsController');
+const { revenue, risk } = require('../services/adminFinanceService');
+
+// Runs after `protect`, so req.user is always set.
+const tipLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: (req) => `u:${req.user._id}`,
+  handler: (_req, res) =>
+    res.status(429).json({ success: false, message: 'You are tipping too fast. Please wait a moment.' }),
+});
 
 const OBJECT_ID_RE = /^[a-f\d]{24}$/i;
 router.param('id', (_req, res, next, value) =>
@@ -79,9 +97,22 @@ router.post('/admin/withdrawals/:withdrawalId/approve', protect, checkAdminLevel
 router.post('/admin/withdrawals/:withdrawalId/reject', protect, checkAdminLevel('platformadmin'), adminRejectWithdrawal);
 router.post('/admin/withdrawals/:withdrawalId/resolve', protect, checkAdminLevel('superadmin'), adminResolveWithdrawal);
 
+// Admin finance
+router.get('/admin/revenue', protect, checkAdminLevel('superadmin'), revenue);
+router.get('/admin/risk', protect, checkAdminLevel('platformadmin'), risk);
+
 // Purchases
 router.post('/video/:id', protect, purchaseLimiter, purchaseVideo);
 router.post('/live/:id', protect, purchaseLive);
+
+// Tips
+router.post('/live/:id/tip', protect, tipLimiter, tipLive);
+
+// Insights
+router.get('/live/:id/supporters', getStreamSupporters);
+router.get('/creator/supporters', protect, getMySupporters);
+router.get('/creator/earnings', protect, getMyBreakdown);
+router.get('/creator/tips', protect, getMyTips);
 
 module.exports = router;
 

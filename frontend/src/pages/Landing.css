@@ -1,0 +1,134 @@
+/**
+ * File: frontend/src/pages/Landing.css
+ * Purpose: Styles for the landing page. All classes use the "lp" prefix.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600&display=swap');
+
+.lp {
+  --lp-gold: #e0b35a;
+  --lp-text: #f4f1ea;
+  --lp-muted: #a7a19a;
+  --lp-line: rgba(255, 255, 255, 0.09);
+  min-height: 100vh;
+  background: var(--theme-bg, #030303);
+  color: var(--lp-text);
+  overflow-x: hidden;
+}
+
+.lp, .lp p, .lp a { font-family: 'Outfit', system-ui, sans-serif !important; }
+.lp h1, .lp h2, .lp h3 {
+  font-family: 'Bebas Neue', sans-serif !important;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+.lp-hero {
+  min-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 7rem 6vw 4rem;
+  background:
+    radial-gradient(ellipse at 85% 20%, rgba(var(--theme-accent-rgb, 139, 0, 0), 0.55), transparent 55%),
+    radial-gradient(ellipse at 60% 110%, rgba(224, 179, 90, 0.18), transparent 50%);
+  border-bottom: 1px solid var(--lp-line);
+}
+
+.lp-eyebrow {
+  color: var(--lp-gold);
+  text-transform: uppercase;
+  letter-spacing: 0.4em;
+  font-size: 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.lp h1 { font-size: clamp(3.4rem, 11vw, 9rem); line-height: 0.92; }
+.lp h1 span { color: var(--lp-gold); }
+.lp-lead {
+  max-width: 34rem;
+  color: var(--lp-muted);
+  font-size: 1.1rem;
+  line-height: 1.7;
+  margin: 1.5rem 0 2rem;
+}
+
+.lp-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+.lp-btn {
+  display: inline-block;
+  padding: 0.95rem 1.8rem;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.2s, background 0.2s, border-color 0.2s;
+}
+.lp-btn:hover { transform: translateY(-2px); }
+.lp-btn-primary { background: var(--lp-gold); color: #17120a; }
+.lp-btn-ghost { border: 1px solid var(--lp-line); color: var(--lp-text); background: rgba(255, 255, 255, 0.04); }
+.lp-btn-ghost:hover { border-color: var(--lp-gold); }
+
+.lp-section { padding: 4rem 6vw 0; }
+.lp h2 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 1.5rem; }
+.lp-note { color: var(--lp-muted); }
+
+.lp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 1.4rem;
+}
+
+.lp-card { color: inherit; text-decoration: none; min-width: 0; }
+.lp-thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--lp-line);
+  background: linear-gradient(135deg, #191512, #0a0a0a);
+}
+.lp-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s; }
+.lp-card:hover img { transform: scale(1.06); }
+.lp-card h3 { font-size: 1.4rem; margin-top: 0.7rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lp-card p { color: var(--lp-muted); font-size: 0.85rem; margin: 0.15rem 0 0; }
+
+.lp-badge {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  background: #d61f2c;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.lp-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 1.4rem;
+}
+.lp-features article {
+  padding: 2rem;
+  border: 1px solid var(--lp-line);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.025);
+}
+.lp-features h3 { font-size: 2rem; color: var(--lp-gold); }
+.lp-features p { color: var(--lp-muted); line-height: 1.6; margin: 0.5rem 0 0; }
+
+.lp-cta {
+  margin: 5rem 6vw 0;
+  padding: 4rem 1.5rem;
+  text-align: center;
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(var(--theme-accent-rgb, 139, 0, 0), 0.45), rgba(224, 179, 90, 0.12));
+}
+.lp-footer { padding: 3rem 6vw; text-align: center; color: var(--lp-muted); font-size: 0.85rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-btn, .lp-thumb img { transition: none; }
+}
+
+/* ═══ END OF FILE: frontend/src/pages/Landing.css ═══ */
