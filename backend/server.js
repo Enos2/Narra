@@ -120,6 +120,7 @@ app.disable('x-powered-by');
 // CORS ORIGINS (shared by REST and WebSocket)
 // ─────────────────────────────────────────────
 const allowedOrigins = [
+  ...(process.env.RENDER ? [] : ['http://localhost:5173', 'http://127.0.0.1:5173']),
   process.env.FRONTEND_URL || 'http://localhost:5173',
   'https://narrasea.onrender.com',
   'https://narraplay.onrender.com',
