@@ -1,7 +1,12 @@
 /**
  * File: frontend/src/components/Navbar.jsx
- * Purpose: Top navigation: main links, guest mode, account menu, mobile drawer
- *   and unread badges.
+ * Project: Narra
+ * STATUS: Brand refresh — navigation and emblem
+ * PURPOSE: Provide a compact, responsive navigation with Narra's new
+ * storytelling-inspired emblem and wordmark.
+ * DETAILED EXPLANATION:
+ * Existing route links, guest mode, account menu, notification counts,
+ * message counts and authentication actions are retained.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -9,7 +14,6 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
 import { useMessages } from "../context/MessageContext";
 import { useGuest } from "../context/GuestContext";
-import logo from "../assets/narra-logo.png";
 import "./Navbar.css";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
@@ -21,6 +25,17 @@ const avatarUrl = (path) => {
 };
 
 const badge = (count) => (count > 0 ? <span className="nv-badge">{count > 99 ? "99+" : count}</span> : null);
+
+function BrandMark() {
+  return (
+    <svg className="nv-emblem" viewBox="0 0 44 44" role="img" aria-label="Narra">
+      <path d="M22 4.5C12.34 4.5 4.5 12.34 4.5 22S12.34 39.5 22 39.5" />
+      <path d="M22 4.5c9.66 0 17.5 7.84 17.5 17.5S31.66 39.5 22 39.5" />
+      <path d="M17 14.5v15l13-7.5-13-7.5Z" />
+      <path d="M9 12.5 13 9M35 31.5 31 35" />
+    </svg>
+  );
+}
 
 function Avatar({ user, name }) {
   const [failed, setFailed] = useState(null);
@@ -44,7 +59,7 @@ export default function Navbar() {
   const navigate = useNavigate();
   const ref = useRef(null);
 
-  const [open, setOpen] = useState(null); // "drawer" | "account" | null
+  const [open, setOpen] = useState(null);
   const [scrolled, setScrolled] = useState(false);
   const [notifications, setNotifications] = useState(0);
 
@@ -98,7 +113,7 @@ export default function Navbar() {
   const mainLinks = [
     { to: "/", label: "Home" },
     ...(!user ? [{ to: "/home", label: "Browse" }] : []),
-    { to: "/hub", label: "What’s on" },
+    { to: "/hub", label: "What's on" },
     ...(user || isGuest
       ? [
           { to: "/upload", label: "Upload" },
@@ -117,10 +132,10 @@ export default function Navbar() {
   ];
 
   const renderLinks = (links) =>
-    links.map((l) => (
-      <NavLink key={l.to} to={l.to} end className="nv-link" onClick={close}>
-        {l.label}
-        {badge(l.count)}
+    links.map((item) => (
+      <NavLink key={item.to} to={item.to} end className="nv-link" onClick={close}>
+        {item.label}
+        {badge(item.count)}
       </NavLink>
     ));
 
@@ -131,15 +146,23 @@ export default function Navbar() {
   };
 
   const guestButton = (
-    <button type="button" className="nv-btn" onClick={() => { (isGuest ? disableGuestMode : enableGuestMode)(); close(); }}>
+    <button
+      type="button"
+      className="nv-btn"
+      onClick={() => {
+        (isGuest ? disableGuestMode : enableGuestMode)();
+        close();
+      }}
+    >
       {isGuest ? "Exit guest" : "Guest mode"}
     </button>
   );
 
   return (
     <nav ref={ref} className={`nv ${scrolled || pathname !== "/" || open ? "nv-solid" : ""}`}>
-      <Link to="/" className="nv-logo" onClick={close}>
-        <img src={logo} alt="Narra home" />
+      <Link to="/" className="nv-logo" onClick={close} aria-label="Narra home">
+        <BrandMark />
+        <span className="nv-wordmark">narra<span>.</span></span>
       </Link>
 
       <div className="nv-main">{renderLinks(mainLinks)}</div>
@@ -164,7 +187,7 @@ export default function Navbar() {
           <div className="nv-auth">
             {guestButton}
             <Link to="/login" className="nv-btn" onClick={close}>Log in</Link>
-            <Link to="/register" className="nv-btn nv-btn-gold" onClick={close}>Join free</Link>
+            <Link to="/register" className="nv-btn nv-btn-orange" onClick={close}>Join free <span>↗</span></Link>
           </div>
         )}
 
@@ -201,4 +224,4 @@ export default function Navbar() {
   );
 }
 
-// ═══ END OF FILE: frontend/src/components/Navbar.jsx ═══
+// End of file
