@@ -40,6 +40,7 @@ const Wallet = lazy(() => import("./pages/Wallet"));
 
 // Admin pages
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
+const AdminInsights = lazy(() => import("./pages/Admin/AdminInsights"));
 const SuperAdminDashboard = lazy(() => import("./pages/Admin/SuperAdminDashboard"));
 const PlatformAdminDashboard = lazy(() => import("./pages/Admin/PlatformAdminDashboard"));
 const SupportAdminDashboard = lazy(() => import("./pages/Admin/SupportAdminDashboard"));
@@ -201,6 +202,7 @@ function App() {
                         }>
                           <Route index element={<Navigate to="dashboard" replace />} />
                           <Route path="dashboard" element={<AdminDashboardRouter />} />
+                          <Route path="insights" element={<AdminInsights />} />
                           <Route path="super-admin" element={<SuperAdminDashboard />} />
                           <Route path="platform-admin" element={<PlatformAdminDashboard />} />
                           <Route path="support-admin" element={<SupportAdminDashboard />} />

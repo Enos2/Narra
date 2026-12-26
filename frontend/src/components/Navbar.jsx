@@ -38,7 +38,7 @@ function Avatar({ user, name }) {
 
 export default function Navbar() {
   const { user, logout } = useAppContext();
-  const { unreadCount } = useMessages();
+  const { totalUnread } = useMessages();
   const { isGuest, enableGuestMode, disableGuestMode } = useGuest();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -58,7 +58,9 @@ export default function Navbar() {
         const res = await fetch(`${API_BASE}/api/notifications/unread-count`, {
           headers: { Authorization: `Bearer ${user.token}` },
         });
-        if (res.ok) setNotifications((await res.json()).count || 0);
+        if (!res.ok) return;
+        const data = await res.json();
+        setNotifications(data.count ?? data.unreadCount ?? 0);
       } catch (err) {
         console.error("Error fetching notification count:", err);
       }
@@ -66,7 +68,7 @@ export default function Navbar() {
     load();
     const timer = setInterval(load, 30000);
     return () => clearInterval(timer);
-  }, [user]);
+  }, [user, pathname]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -90,22 +92,24 @@ export default function Navbar() {
   }, [open]);
 
   const name = user?.username || user?.name || "User";
-  const messages = user ? unreadCount || 0 : 0;
+  const messages = user ? totalUnread || 0 : 0;
   const alerts = user ? notifications : 0;
 
   const mainLinks = [
     { to: "/", label: "Home" },
     ...(!user ? [{ to: "/home", label: "Browse" }] : []),
+    { to: "/hub", label: "What’s on" },
     ...(user || isGuest
       ? [
           { to: "/upload", label: "Upload" },
           { to: "/live", label: "Live" },
-          { to: "/dashboard", label: "Dashboard" },
+          { to: "/dashboard", label: "Studio" },
         ]
       : []),
   ];
 
   const accountLinks = [
+    ...(user?._id || user?.id ? [{ to: `/profile/${user._id || user.id}`, label: "My profile" }] : []),
     { to: "/account", label: "Account settings" },
     { to: "/wallet", label: "Wallet" },
     { to: "/messages", label: "Messages", count: messages },

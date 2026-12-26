@@ -1,0 +1,11 @@
+/**
+ * File: frontend/src/components/AnnouncementBanner.css
+ * Purpose: Announcement banner styles.
+ */
+
+.an { position: fixed; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 1200; display: flex; align-items: center; gap: 0.8rem; width: min(92vw, 620px); box-sizing: border-box; padding: 0.8rem 1.1rem; border: 1px solid #e0b35a; border-radius: 16px; background: #17130e; color: #f4f1ea; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6); }
+.an span { flex: 1; overflow-wrap: anywhere; }
+.an button { border: 0; background: none; color: inherit; cursor: pointer; }
+.an-warning { border-color: #d61f2c; background: #240f11; }
+
+/* ═══ END OF FILE: frontend/src/components/AnnouncementBanner.css ═══ */

@@ -1,93 +1,40 @@
-/* eslint-disable no-unused-vars */
-// File: src/components/ReleaseModal.jsx
-import React, { useState } from 'react';
+/**
+ * File: frontend/src/components/ReleaseModal.jsx
+ * Purpose: Choose free or paid (KES, the wallet currency) and release a video.
+ */
 
-const ReleaseModal = ({ video, onClose, onConfirm, isSeries }) => {
-  const [price, setPrice] = useState(video?.price || 0);
-  const [currency, setCurrency] = useState(video?.currency || 'USD');
-  const [releaseAllEpisodes, setReleaseAllEpisodes] = useState(false);
+import { useState } from "react";
 
-  if (!video) return null;
+export default function ReleaseModal({ video, onClose, onConfirm, isSeries }) {
+  const [paid, setPaid] = useState(false);
+  const [price, setPrice] = useState("");
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const submit = (e) => {
     e.preventDefault();
-    onConfirm({ price, currency, releaseAllEpisodes });
+    const amount = paid ? Number(price) : 0;
+    if (paid && (!Number.isInteger(amount) || amount < 1 || amount > 1000000)) {
+      return setError("Enter a whole price in shillings.");
+    }
+    onConfirm({ price: amount, currency: "KES", releaseAllEpisodes: false });
   };
 
   return (
-    <>
-      <div className="dash-reason-header" style={{ borderBottom: '1px solid rgba(204,85,0,0.4)' }}>
-        <h3>Release "{video.title}"</h3>
-        <button className="dash-reason-close" onClick={onClose}>×</button>
+    <form className="db-release" onSubmit={submit}>
+      <h3>Release {isSeries ? "series" : "video"}</h3>
+      <p>{video.title}</p>
+      <label><input type="radio" checked={!paid} onChange={() => setPaid(false)} /> Free</label>
+      <label><input type="radio" checked={paid} onChange={() => setPaid(true)} /> Paid</label>
+      {paid && (
+        <input type="number" min="1" step="1" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price in KES" aria-label="Price in KES" autoFocus />
+      )}
+      {error && <p role="alert">{error}</p>}
+      <div className="db-row">
+        <button type="button" onClick={onClose}>Cancel</button>
+        <button type="submit" className="db-gold">Release</button>
       </div>
-      
-      <form onSubmit={handleSubmit}>
-        <div className="dash-reason-body">
-          <div style={{ marginBottom: '1rem' }}>
-            <label style={{ display: 'block', marginBottom: '0.5rem', color: '#ccc', fontSize: '0.85rem' }}>Price (USD)</label>
-            <input
-              type="number"
-              step="0.01"
-              min="0"
-              value={price}
-              onChange={(e) => setPrice(parseFloat(e.target.value))}
-              placeholder="0.00"
-              style={{
-                width: '100%',
-                padding: '0.7rem',
-                background: '#030303',
-                border: '1px solid #333',
-                borderRadius: '8px',
-                color: '#fff',
-                fontSize: '0.85rem'
-              }}
-            />
-            <small style={{ color: '#777', fontSize: '0.7rem' }}>Set 0 for free content</small>
-          </div>
-
-          <div style={{ marginBottom: '1rem' }}>
-            <label style={{ display: 'block', marginBottom: '0.5rem', color: '#ccc', fontSize: '0.85rem' }}>Currency</label>
-            <select 
-              value={currency} 
-              onChange={(e) => setCurrency(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '0.7rem',
-                background: '#030303',
-                border: '1px solid #333',
-                borderRadius: '8px',
-                color: '#fff',
-                fontSize: '0.85rem'
-              }}
-            >
-              <option value="USD">USD - US Dollar</option>
-              <option value="EUR">EUR - Euro</option>
-              <option value="GBP">GBP - British Pound</option>
-              <option value="KES">KES - Kenyan Shilling</option>
-            </select>
-          </div>
-
-          {isSeries && (
-            <div style={{ marginBottom: '1rem' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#ccc', cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  checked={releaseAllEpisodes}
-                  onChange={(e) => setReleaseAllEpisodes(e.target.checked)}
-                />
-                Release all episodes at once
-              </label>
-            </div>
-          )}
-        </div>
-
-        <div className="dash-reason-actions">
-          <button type="button" className="dash-reason-cancel" onClick={onClose}>Cancel</button>
-          <button type="submit" className="dash-reason-submit">Confirm Release</button>
-        </div>
-      </form>
-    </>
+    </form>
   );
-};
+}
 
-export default ReleaseModal;
+// ═══ END OF FILE: frontend/src/components/ReleaseModal.jsx ═══

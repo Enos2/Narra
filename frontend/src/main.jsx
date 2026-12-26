@@ -4,9 +4,13 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import './theme.css'
 import App from './App.jsx'
+import AnnouncementBanner from './components/AnnouncementBanner.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />
+    <AnnouncementBanner />
   </StrictMode>,
 )
+
+// ═══ END OF FILE: frontend/src/main.jsx ═══

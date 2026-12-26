@@ -1,232 +1,156 @@
-/* eslint-disable no-unused-vars */
-import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+/**
+ * File: frontend/src/pages/Hub.jsx
+ * Purpose: "What's on": live streams, upcoming streams with reminders and the
+ *   video library.
+ */
+
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
-import axios from "axios";
 import "./Hub.css";
 
-export default function Hub() {
-  const { isAuthReady } = useAppContext();
-  const [videos, setVideos] = useState([]);
-  const [liveStreams, setLiveStreams] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const today = new Date();
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const FILTERS = [["all", "All"], ["movie", "Movies"], ["series", "Series"]];
 
-  useEffect(() => {
-    const fetchContent = async () => {
-      setLoading(true);
-      setError("");
+const fullUrl = (url) => (!url ? "" : url.startsWith("http") ? url : `${API_BASE}${url.startsWith("/") ? "" : "/"}${url}`);
 
-      try {
-        const token = localStorage.getItem("narraToken");
+const when = (date) =>
+  date
+    ? new Date(date).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+    : "Soon";
 
-        const videoRes = await axios.get("/api/videos", {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        });
-
-        const liveRes = await axios.get("/api/live/streams", {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        });
-
-        setVideos(videoRes.data.videos || []);
-        setLiveStreams(liveRes.data.streams || []);
-      } catch (err) {
-        console.error(err);
-        setError("Failed to load hub content.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (isAuthReady) fetchContent();
-  }, [isAuthReady]);
-
-  if (!isAuthReady || loading) {
-    return (
-      <div className="hub-container">
-        <div className="hub-claw-background">
-          <div className="claw claw-1"></div><div className="claw claw-2"></div><div className="claw claw-3"></div>
-          <div className="claw claw-4"></div><div className="claw claw-5"></div><div className="claw claw-6"></div>
-          <div className="claw claw-7"></div><div className="claw claw-8"></div><div className="claw claw-9"></div>
-          <div className="claw claw-10"></div><div className="claw claw-11"></div><div className="claw claw-12"></div>
-          <div className="scar-diagonal scar-diag-1"></div><div className="scar-diagonal scar-diag-2"></div>
-          <div className="scar-diagonal scar-diag-3"></div><div className="scar-diagonal scar-diag-4"></div>
-          <div className="scratch-horizontal scratch-h-1"></div><div className="scratch-horizontal scratch-h-2"></div>
-          <div className="scratch-horizontal scratch-h-3"></div><div className="scratch-horizontal scratch-h-4"></div>
-          <div className="scratch-horizontal scratch-h-5"></div>
-          <div className="scratch-vertical scratch-v-1"></div><div className="scratch-vertical scratch-v-2"></div>
-          <div className="scratch-vertical scratch-v-3"></div><div className="scratch-vertical scratch-v-4"></div>
-          <div className="triple-claw triple-1"><span></span><span></span><span></span></div>
-          <div className="triple-claw triple-2"><span></span><span></span><span></span></div>
-          <div className="triple-claw triple-3"><span></span><span></span><span></span></div>
-          <div className="triple-claw triple-4"><span></span><span></span><span></span></div>
-          <div className="scar-x scar-x-1"></div><div className="scar-x scar-x-2"></div>
-          <div className="scar-x scar-x-3"></div><div className="scar-x scar-x-4"></div>
-        </div>
-        <div className="blood-stroke top"></div>
-        <div className="blood-stroke bottom"></div>
-        <div className="loading-state">
-          <div className="loading-spinner"></div>
-          <p className="loading-text">Loading Hub content...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="hub-container">
-        <div className="hub-claw-background">
-          <div className="claw claw-1"></div><div className="claw claw-2"></div><div className="claw claw-3"></div>
-          <div className="claw claw-4"></div><div className="claw claw-5"></div><div className="claw claw-6"></div>
-          <div className="claw claw-7"></div><div className="claw claw-8"></div><div className="claw claw-9"></div>
-          <div className="claw claw-10"></div><div className="claw claw-11"></div><div className="claw claw-12"></div>
-          <div className="scar-diagonal scar-diag-1"></div><div className="scar-diagonal scar-diag-2"></div>
-          <div className="scar-diagonal scar-diag-3"></div><div className="scar-diagonal scar-diag-4"></div>
-          <div className="scratch-horizontal scratch-h-1"></div><div className="scratch-horizontal scratch-h-2"></div>
-          <div className="scratch-horizontal scratch-h-3"></div><div className="scratch-horizontal scratch-h-4"></div>
-          <div className="scratch-horizontal scratch-h-5"></div>
-          <div className="scratch-vertical scratch-v-1"></div><div className="scratch-vertical scratch-v-2"></div>
-          <div className="scratch-vertical scratch-v-3"></div><div className="scratch-vertical scratch-v-4"></div>
-          <div className="triple-claw triple-1"><span></span><span></span><span></span></div>
-          <div className="triple-claw triple-2"><span></span><span></span><span></span></div>
-          <div className="triple-claw triple-3"><span></span><span></span><span></span></div>
-          <div className="triple-claw triple-4"><span></span><span></span><span></span></div>
-          <div className="scar-x scar-x-1"></div><div className="scar-x scar-x-2"></div>
-          <div className="scar-x scar-x-3"></div><div className="scar-x scar-x-4"></div>
-        </div>
-        <div className="blood-stroke top"></div>
-        <div className="blood-stroke bottom"></div>
-        <div className="error-state">
-          <p className="error-text">{error}</p>
-        </div>
-      </div>
-    );
-  }
-
+function Poster({ item, live }) {
   return (
-    <div className="hub-container">
-      {/* Distributed Claw Mark Background */}
-      <div className="hub-claw-background">
-        <div className="claw claw-1"></div><div className="claw claw-2"></div><div className="claw claw-3"></div>
-        <div className="claw claw-4"></div><div className="claw claw-5"></div><div className="claw claw-6"></div>
-        <div className="claw claw-7"></div><div className="claw claw-8"></div><div className="claw claw-9"></div>
-        <div className="claw claw-10"></div><div className="claw claw-11"></div><div className="claw claw-12"></div>
-        <div className="claw claw-13"></div><div className="claw claw-14"></div><div className="claw claw-15"></div>
-        <div className="claw claw-16"></div><div className="claw claw-17"></div><div className="claw claw-18"></div>
-        <div className="claw claw-19"></div><div className="claw claw-20"></div>
-        
-        <div className="scar-diagonal scar-diag-1"></div><div className="scar-diagonal scar-diag-2"></div>
-        <div className="scar-diagonal scar-diag-3"></div><div className="scar-diagonal scar-diag-4"></div>
-        <div className="scar-diagonal scar-diag-5"></div><div className="scar-diagonal scar-diag-6"></div>
-        <div className="scar-diagonal scar-diag-7"></div><div className="scar-diagonal scar-diag-8"></div>
-        <div className="scar-diagonal scar-diag-9"></div><div className="scar-diagonal scar-diag-10"></div>
-        
-        <div className="scratch-horizontal scratch-h-1"></div><div className="scratch-horizontal scratch-h-2"></div>
-        <div className="scratch-horizontal scratch-h-3"></div><div className="scratch-horizontal scratch-h-4"></div>
-        <div className="scratch-horizontal scratch-h-5"></div><div className="scratch-horizontal scratch-h-6"></div>
-        <div className="scratch-horizontal scratch-h-7"></div><div className="scratch-horizontal scratch-h-8"></div>
-        <div className="scratch-horizontal scratch-h-9"></div><div className="scratch-horizontal scratch-h-10"></div>
-        
-        <div className="scratch-vertical scratch-v-1"></div><div className="scratch-vertical scratch-v-2"></div>
-        <div className="scratch-vertical scratch-v-3"></div><div className="scratch-vertical scratch-v-4"></div>
-        <div className="scratch-vertical scratch-v-5"></div><div className="scratch-vertical scratch-v-6"></div>
-        <div className="scratch-vertical scratch-v-7"></div><div className="scratch-vertical scratch-v-8"></div>
-        <div className="scratch-vertical scratch-v-9"></div><div className="scratch-vertical scratch-v-10"></div>
-        
-        <div className="triple-claw triple-1"><span></span><span></span><span></span></div>
-        <div className="triple-claw triple-2"><span></span><span></span><span></span></div>
-        <div className="triple-claw triple-3"><span></span><span></span><span></span></div>
-        <div className="triple-claw triple-4"><span></span><span></span><span></span></div>
-        <div className="triple-claw triple-5"><span></span><span></span><span></span></div>
-        <div className="triple-claw triple-6"><span></span><span></span><span></span></div>
-        <div className="triple-claw triple-7"><span></span><span></span><span></span></div>
-        <div className="triple-claw triple-8"><span></span><span></span><span></span></div>
-        
-        <div className="scar-x scar-x-1"></div><div className="scar-x scar-x-2"></div>
-        <div className="scar-x scar-x-3"></div><div className="scar-x scar-x-4"></div>
-        <div className="scar-x scar-x-5"></div><div className="scar-x scar-x-6"></div>
-        <div className="scar-x scar-x-7"></div><div className="scar-x scar-x-8"></div>
-      </div>
-
-      <div className="blood-stroke top"></div>
-      <div className="blood-stroke bottom"></div>
-
-      <div className="hub-content">
-        <h1>Narra Hub</h1>
-        
-        <div className="hub-grid">
-          {/* Live Streams */}
-          {liveStreams.map((stream) => (
-            <Link
-              key={`live-${stream.id}`}
-              to={`/live/${stream.id}`}
-              className="hub-card"
-            >
-              <div className="hub-thumbnail">
-                {stream.thumbnail && (
-                  <img
-                    src={stream.thumbnail}
-                    alt={stream.title}
-                    className="hub-thumb-img"
-                  />
-                )}
-                <span className="hub-live-badge">LIVE</span>
-              </div>
-              <div className="hub-title">
-                {stream.title}
-              </div>
-            </Link>
-          ))}
-
-          {/* Regular Videos */}
-          {videos.map((video) => {
-            const isSeries = video.type === "series";
-
-            return (
-              <Link key={video.id} to={`/video/${video.id}`} className="hub-card">
-                <div className="hub-thumbnail">
-                  {video.thumbnail ? (
-                    <img
-                      src={video.thumbnail}
-                      alt={video.title}
-                      className="hub-thumb-img"
-                    />
-                  ) : (
-                    <div className="hub-no-thumbnail">
-                      No Thumbnail
-                    </div>
-                  )}
-
-                  {isSeries && video.episodes && (
-                    <div className="hub-episodes">
-                      <span>{video.episodes.length} Episodes</span>
-                      {video.episodes.map((ep) => {
-                        const release = new Date(ep.releaseDate);
-                        if (release > today) {
-                          const daysUntil = Math.ceil(
-                            (release - today) / (1000 * 60 * 60 * 24)
-                          );
-                          return (
-                            <span key={ep.id} className="hub-coming-soon">
-                              {daysUntil}d
-                            </span>
-                          );
-                        }
-                        return null;
-                      })}
-                    </div>
-                  )}
-                </div>
-                <div className="hub-title">
-                  {video.title}
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-    </div>
+    <span className="hub-thumb">
+      {item.thumbnailUrl && <img src={fullUrl(item.thumbnailUrl)} alt="" loading="lazy" />}
+      {live && <em>Live · {item.viewerCount || 0}</em>}
+    </span>
   );
 }
+
+export default function Hub() {
+  const { isAuthReady, token } = useAppContext();
+  const navigate = useNavigate();
+  const [videos, setVideos] = useState([]);
+  const [lives, setLives] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [reload, setReload] = useState(0);
+  const [filter, setFilter] = useState("all");
+  const [reminders, setReminders] = useState({});
+
+  const headers = useMemo(() => (token ? { Authorization: `Bearer ${token}` } : {}), [token]);
+
+  useEffect(() => {
+    if (!isAuthReady) return undefined;
+    const controller = new AbortController();
+    const get = async (path) => {
+      const res = await fetch(`${API_BASE}${path}`, { headers, signal: controller.signal });
+      if (!res.ok) throw new Error(`Request failed (${res.status})`);
+      return res.json();
+    };
+    const load = async () => {
+      setLoading(true);
+      const [v, l] = await Promise.allSettled([get("/api/videos?limit=40"), get("/api/lives")]);
+      if (controller.signal.aborted) return;
+      setVideos(v.status === "fulfilled" ? v.value.videos || [] : []);
+      setLives(l.status === "fulfilled" ? l.value.lives || [] : []);
+      setError([v, l].some((r) => r.status === "rejected") ? "Some content could not be loaded." : "");
+      setLoading(false);
+    };
+    load();
+    return () => controller.abort();
+  }, [isAuthReady, headers, reload]);
+
+  const toggleReminder = async (id) => {
+    if (!token) return navigate("/login");
+    const on = reminders[id] === true;
+    try {
+      const res = await fetch(`${API_BASE}/api/lives/${id}/remind`, { method: on ? "DELETE" : "POST", headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || "Reminders are not available yet.");
+      setReminders((r) => ({ ...r, [id]: !on }));
+      setError("");
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const liveNow = lives.filter((l) => l.status === "live");
+  const upcoming = lives
+    .filter((l) => l.status === "scheduled")
+    .sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt));
+  const shown = videos.filter((v) => filter === "all" || v.type === filter);
+
+  return (
+    <main className="hub">
+      <h1>What’s on</h1>
+      {error && (
+        <p className="hub-error" role="alert">
+          {error} <button type="button" onClick={() => setReload((n) => n + 1)}>Reload</button>
+        </p>
+      )}
+      {loading && <p className="hub-muted">Loading…</p>}
+
+      {liveNow.length > 0 && (
+        <section>
+          <h2>Live now</h2>
+          <div className="hub-grid">
+            {liveNow.map((l) => (
+              <Link key={l._id} to={`/live/${l._id}`} className="hub-card">
+                <Poster item={l} live />
+                <strong>{l.title}</strong>
+                <small>{l.host?.username || "Streamer"}</small>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {upcoming.length > 0 && (
+        <section>
+          <h2>Coming up</h2>
+          <ul className="hub-schedule">
+            {upcoming.map((l) => (
+              <li key={l._id}>
+                <time dateTime={l.scheduledAt}>{when(l.scheduledAt)}</time>
+                <div>
+                  <strong>{l.title}</strong>
+                  <small>{l.host?.username || "Streamer"}</small>
+                </div>
+                <button type="button" className={reminders[l._id] ? "on" : ""} onClick={() => toggleReminder(l._id)}>
+                  {reminders[l._id] ? "Reminder set" : "Remind me"}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {!loading && (
+        <section>
+          <h2>Library</h2>
+          <div className="hub-filters">
+            {FILTERS.map(([key, label]) => (
+              <button type="button" key={key} className={filter === key ? "on" : ""} onClick={() => setFilter(key)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          {shown.length === 0 && <p className="hub-muted">Nothing here yet.</p>}
+          <div className="hub-grid">
+            {shown.map((v) => (
+              <Link key={v._id} to={`/video/${v._id}`} className="hub-card">
+                <Poster item={v} />
+                <strong>{v.title}</strong>
+                <small>{(v.views || 0).toLocaleString()} views</small>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+    </main>
+  );
+}
+
+// ═══ END OF FILE: frontend/src/pages/Hub.jsx ═══

@@ -78,19 +78,18 @@ PlaylistSchema.index({ user: 1, createdAt: -1 });
 // Index for public playlists
 PlaylistSchema.index({ isPublic: 1, createdAt: -1 });
 
-// Pre-save middleware to update videoCount
-PlaylistSchema.pre('save', function(next) {
+// Pre-save middleware to update videoCount (no `next` in Mongoose 9)
+PlaylistSchema.pre('save', function () {
   this.videoCount = this.videos.length;
-  next();
 });
 
 // Method to check if video exists in playlist
-PlaylistSchema.methods.hasVideo = function(videoId) {
-  return this.videos.some(v => v.video.toString() === videoId.toString());
+PlaylistSchema.methods.hasVideo = function (videoId) {
+  return this.videos.some((v) => v.video.toString() === videoId.toString());
 };
 
 // Method to add video to playlist
-PlaylistSchema.methods.addVideo = function(videoId, notes = '') {
+PlaylistSchema.methods.addVideo = function (videoId, notes = '') {
   if (!this.hasVideo(videoId)) {
     this.videos.push({ video: videoId, notes, addedAt: new Date() });
     this.videoCount = this.videos.length;
@@ -100,20 +99,20 @@ PlaylistSchema.methods.addVideo = function(videoId, notes = '') {
 };
 
 // Method to remove video from playlist
-PlaylistSchema.methods.removeVideo = function(videoId) {
+PlaylistSchema.methods.removeVideo = function (videoId) {
   const initialLength = this.videos.length;
-  this.videos = this.videos.filter(v => v.video.toString() !== videoId.toString());
+  this.videos = this.videos.filter((v) => v.video.toString() !== videoId.toString());
   this.videoCount = this.videos.length;
   return initialLength !== this.videos.length;
 };
 
 // Static method to get user's default "Watch Later" playlist
-PlaylistSchema.statics.getOrCreateWatchLater = async function(userId) {
-  let watchLater = await this.findOne({ 
-    user: userId, 
-    name: { $regex: /^Watch Later$/i } 
+PlaylistSchema.statics.getOrCreateWatchLater = async function (userId) {
+  let watchLater = await this.findOne({
+    user: userId,
+    name: { $regex: /^Watch Later$/i },
   });
-  
+
   if (!watchLater) {
     watchLater = await this.create({
       name: 'Watch Later',
@@ -122,8 +121,10 @@ PlaylistSchema.statics.getOrCreateWatchLater = async function(userId) {
       isPublic: false,
     });
   }
-  
+
   return watchLater;
 };
 
 module.exports = mongoose.model('Playlist', PlaylistSchema);
+
+// ═══ END OF FILE: backend/models/Playlist.js ═══

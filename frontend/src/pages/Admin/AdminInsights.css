@@ -1,0 +1,22 @@
+/**
+ * File: frontend/src/pages/Admin/AdminInsights.css
+ * Purpose: Admin insights styles. Classes use the "ai" prefix.
+ */
+
+.ai { padding: 1.5rem; color: #f4f1ea; }
+.ai h1 { margin: 0 0 1rem; }
+.ai a { color: #e0b35a; }
+.ai-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
+.ai-card { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.6rem; padding: 1rem; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px; }
+.ai-card strong { font-size: 1.2rem; }
+.ai small { color: #a7a19a; }
+.ai button, .ai input, .ai select { padding: 0.45rem 0.9rem; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; background: #15120f; color: inherit; font: inherit; }
+.ai button { cursor: pointer; }
+.ai button.ai-on { background: #e0b35a; color: #17120a; }
+.ai form input:first-child { flex: 1 1 260px; }
+.ai table { width: 100%; border-collapse: collapse; }
+.ai th, .ai td { padding: 0.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); text-align: left; }
+.ai li { margin-bottom: 0.5rem; overflow-wrap: anywhere; }
+.ai-error { padding: 0.8rem 1rem; border-radius: 12px; background: rgba(214, 31, 44, 0.18); }
+
+/* ═══ END OF FILE: frontend/src/pages/Admin/AdminInsights.css ═══ */

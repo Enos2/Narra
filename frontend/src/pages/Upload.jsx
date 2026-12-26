@@ -1,522 +1,268 @@
-/* eslint-disable no-unused-vars */
 /**
  * File: frontend/src/pages/Upload.jsx
- * CLAW MARK THEME - now reads accent from ThemeContext
- * Movie mode = green tint label, Series mode = purple tint label
- * All claw/scar/blood decorations inherit from global --theme-accent
- * FIXED: isPaid defaults to false
- * FIXED: onProgress callback
- * FIXED: price field only appended when isPaid AND price is non-empty
- * FIXED: language field consistently included
+ * Purpose: Submit a movie or a series for review. Prices are in KES, the
+ *   wallet currency.
  */
 
-import React, { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
-import { useTheme } from "../context/ThemeContext";
 import "./Upload.css";
 
-const MOVIE_TYPES = [
-  "Drama", "Romance", "Comedy", "Thriller", "Horror",
-  "Action", "Sci-Fi", "Fantasy", "Crime", "Mystery",
-  "Adventure", "Documentary", "Animation"
-];
+const GENRES = ["Drama", "Romance", "Comedy", "Thriller", "Horror", "Action", "Sci-Fi", "Fantasy", "Crime", "Mystery", "Adventure", "Documentary", "Animation"];
+const RATINGS = ["G", "PG", "13+", "16+", "18+"];
 
-const AGE_RATINGS = ["G", "PG", "13+", "16+", "18+"];
+const EMPTY = {
+  type: "movie", title: "", description: "", genres: [], ageRating: "", tags: "", language: "English",
+  subtitles: "", extra: "none", extraText: "", releaseOption: "immediate", releaseDate: "",
+  isPaid: false, price: "", commentsDisabled: false, isPrivate: false,
+  thumbnail: null, video: null, trailer: null, seasons: [],
+};
 
-export default function Upload() {
-  const { user, uploadVideo, addNotification, canUpload, token } = useAppContext();
-  const { theme } = useTheme();
+const newEpisode = () => ({ id: crypto.randomUUID(), title: "", description: "", video: null, trailer: null });
+const newSeason = () => ({ id: crypto.randomUUID(), title: "", description: "", trailer: null, episodes: [newEpisode()] });
+const list = (text) => JSON.stringify(text.split(",").map((t) => t.trim()).filter(Boolean));
 
-  const [mode, setMode] = useState(() => {
-    const savedMode = localStorage.getItem('uploadMode');
-    return savedMode === 'movie' || savedMode === 'series' ? savedMode : 'movie';
-  });
+const problemWith = (f) => {
+  if (!f.title.trim() || !f.description.trim()) return "Add a title and a description.";
+  if (!f.genres.length) return "Pick at least one genre.";
+  if (!f.ageRating) return "Choose an age rating.";
+  if (f.extra !== "none" && !f.extraText.trim()) return "Explain the sponsorship or fundraiser.";
+  if (f.releaseOption === "schedule" && !(new Date(f.releaseDate) > new Date())) return "Choose a future release date.";
+  if (f.isPaid && !(Number.isInteger(Number(f.price)) && Number(f.price) > 0)) return "Enter a whole price in shillings.";
+  if (!f.thumbnail) return "Add a poster image.";
+  if (f.type === "movie") return f.video ? "" : "Add the video file.";
+  if (!f.seasons.length) return "Add at least one season.";
+  const complete = f.seasons.every((s) => s.episodes.length && s.episodes.every((e) => e.title.trim() && e.video));
+  return complete ? "" : "Every season needs episodes, each with a title and a video.";
+};
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState({});
-  const [dragOver, setDragOver] = useState({});
-  const [isSwitching, setIsSwitching] = useState(false);
-  const [titleKey, setTitleKey] = useState(0);
-
-  useEffect(() => {
-    localStorage.setItem('uploadMode', mode);
-  }, [mode]);
-
-  // Use the global theme accent for both modes.
-  // Mode label colors are just text indicators, not overriding the background theme.
-  const modeLabel = {
-    movie:  { title: "FOREST CINEMA",  sub: "Plant your story in the digital jungle" },
-    series: { title: "SHADOW SAGA",    sub: "Weave your epic into the shadows" },
-  };
-
-  const baseState = {
-    title: "", description: "", movieTypes: [], ageRating: "", tags: "",
-    playlist: "", trailer: null, thumbnail: null, video: null,
-    isSponsored: false, sponsorDescription: "", isFundraiser: false,
-    fundraiserDescription: "", releaseOption: "immediate", releaseDate: "",
-    status: "pending", isPaid: false, price: "", currency: "USD",
-    seasons: [], language: "English", subtitles: "",
-    commentsDisabled: false, isPrivate: false,
-  };
-
-  const [movie, setMovie] = useState({ ...baseState });
-  const [series, setSeries] = useState({ ...baseState });
-
-  const data = mode === "movie" ? movie : series;
-  const setData = mode === "movie" ? setMovie : setSeries;
-
-  const handleModeSwitch = (newMode) => {
-    if (newMode === mode) return;
-    setIsSwitching(true);
-    setTimeout(() => {
-      setMode(newMode);
-      setTitleKey(prev => prev + 1);
-      setTimeout(() => setIsSwitching(false), 80);
-    }, 10);
-  };
-
-  const addSeason = () => {
-    setSeries(prev => ({
-      ...prev,
-      seasons: [...prev.seasons, { title: "", description: "", trailer: null, episodes: [] }]
-    }));
-  };
-
-  const removeSeason = (sIndex) => {
-    if (window.confirm("Remove this season from the saga?")) {
-      const copy = [...series.seasons];
-      copy.splice(sIndex, 1);
-      setSeries({ ...series, seasons: copy });
-    }
-  };
-
-  const addEpisode = (sIndex) => {
-    const copy = [...series.seasons];
-    copy[sIndex].episodes.push({ title: "", description: "", trailer: null, video: null, thumbnail: null });
-    setSeries({ ...series, seasons: copy });
-  };
-
-  const removeEpisode = (sIndex, eIndex) => {
-    if (window.confirm("Remove this episode?")) {
-      const copy = [...series.seasons];
-      copy[sIndex].episodes.splice(eIndex, 1);
-      setSeries({ ...series, seasons: copy });
-    }
-  };
-
-  const updateSeason = (sIndex, field, value) => {
-    const copy = [...series.seasons];
-    copy[sIndex][field] = value;
-    setSeries({ ...series, seasons: copy });
-  };
-
-  const updateEpisode = (sIndex, eIndex, field, value) => {
-    const copy = [...series.seasons];
-    copy[sIndex].episodes[eIndex][field] = value;
-    setSeries({ ...series, seasons: copy });
-  };
-
-  const handleDragEnter = (key) => setDragOver(prev => ({ ...prev, [key]: true }));
-  const handleDragLeave = (key) => setDragOver(prev => ({ ...prev, [key]: false }));
-  const handleDrop = (e, key, setter) => {
-    e.preventDefault();
-    const file = e.dataTransfer.files[0];
-    if (file) {
-      setter(prev => ({ ...prev, [key]: file }));
-      setDragOver(prev => ({ ...prev, [key]: false }));
-    }
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!user) { alert("You must be logged in to upload"); return; }
-    if (!canUpload) { alert("Your account cannot upload videos"); return; }
-    if (!data.title?.trim()) { alert("Title is required"); return; }
-    if (!data.description?.trim()) { alert("Description is required"); return; }
-    if (!data.movieTypes.length) { alert("Select at least one genre"); return; }
-    if (!data.ageRating) { alert("Age rating is required"); return; }
-    if (data.isSponsored && !data.sponsorDescription.trim()) { alert("Sponsor explanation required"); return; }
-    if (data.isFundraiser && !data.fundraiserDescription.trim()) { alert("Fundraiser explanation required"); return; }
-    if (data.isPaid && (!data.price || isNaN(parseFloat(data.price)) || parseFloat(data.price) <= 0)) {
-      alert("A valid price is required for paid content"); return;
-    }
-    if (mode === "movie" && !data.video) { alert("Movie video file is required"); return; }
-    if (mode === "movie" && !data.thumbnail) { alert("Thumbnail is required"); return; }
-    if (mode === "series" && !data.seasons.length) { alert("Add at least one season"); return; }
-    if (mode === "series") {
-      if (!data.thumbnail) { alert("Series thumbnail (Saga Cover Art) is required"); return; }
-      for (let s of data.seasons) {
-        for (let ep of s.episodes) {
-          if (!ep.title?.trim()) { alert("All episodes must have a title"); return; }
-          if (!ep.video) { alert("All episodes must have a video file"); return; }
-        }
-      }
-    }
-
-    setIsSubmitting(true);
-    setUploadProgress({});
-
-    try {
-      const formData = new FormData();
-      formData.append("type", mode);
-      formData.append("title", data.title.trim());
-      formData.append("description", data.description.trim());
-      formData.append("genre", JSON.stringify(data.movieTypes));
-      formData.append("ageRating", data.ageRating);
-
-      const tagsArray = data.tags ? data.tags.split(",").map(t => t.trim()).filter(Boolean) : [];
-      formData.append("tags", JSON.stringify(tagsArray));
-      formData.append("language", data.language || "English");
-
-      const subtitlesArray = data.subtitles ? data.subtitles.split(",").map(s => s.trim()).filter(Boolean) : [];
-      formData.append("subtitles", JSON.stringify(subtitlesArray));
-
-      formData.append("isSponsored", data.isSponsored ? "true" : "false");
-      if (data.isSponsored && data.sponsorDescription) formData.append("sponsorDescription", data.sponsorDescription.trim());
-
-      formData.append("isFundraiser", data.isFundraiser ? "true" : "false");
-      if (data.isFundraiser && data.fundraiserDescription) formData.append("fundraiserDescription", data.fundraiserDescription.trim());
-
-      formData.append("isPaid", data.isPaid ? "true" : "false");
-      if (data.isPaid && data.price && parseFloat(data.price) > 0) {
-        formData.append("price", parseFloat(data.price).toString());
-        formData.append("currency", data.currency || "USD");
-      }
-
-      formData.append("releaseOption", data.releaseOption);
-      if (data.releaseOption === "schedule" && data.releaseDate) formData.append("releaseDate", data.releaseDate);
-
-      formData.append("commentsDisabled", data.commentsDisabled ? "true" : "false");
-      formData.append("isPrivate", data.isPrivate ? "true" : "false");
-      formData.append("contentFlags", JSON.stringify({ violence: false, sex: false, language: false, graphic: false }));
-
-      if (data.thumbnail) formData.append("thumbnail", data.thumbnail);
-      else { alert("Thumbnail required"); setIsSubmitting(false); return; }
-
-      if (mode === "movie") {
-        if (data.video) formData.append("video", data.video);
-        if (data.trailer) formData.append("trailer", data.trailer);
-      }
-
-      if (mode === "series") {
-        const seasonsPayload = data.seasons.map((season, sIndex) => ({
-          seasonNumber: sIndex + 1,
-          title: season.title || `Season ${sIndex + 1}`,
-          description: season.description || "",
-          episodes: season.episodes.map((episode, eIndex) => ({
-            episodeNumber: eIndex + 1, title: episode.title, description: episode.description || ""
-          }))
-        }));
-        formData.append("seasons", JSON.stringify(seasonsPayload));
-
-        data.seasons.forEach((season, sIndex) => {
-          if (season.trailer) formData.append(`season-${sIndex}-trailer`, season.trailer);
-        });
-
-        data.seasons.forEach((season, sIndex) => {
-          season.episodes.forEach((episode, eIndex) => {
-            if (episode.video) formData.append(`season-${sIndex}-episode-${eIndex}-video`, episode.video);
-            if (episode.trailer) formData.append(`season-${sIndex}-episode-${eIndex}-trailer`, episode.trailer);
-          });
-        });
-      }
-
-      const result = await uploadVideo(formData, (percent) => {
-        setUploadProgress({ main: percent });
-      });
-
-      if (result && result.success) {
-        addNotification({ type: "system", text: `${mode === "movie" ? "Movie" : "Series"} "${data.title}" submitted for review` });
-        alert(`✅ ${mode === "movie" ? "Movie" : "Series"} submitted for review`);
-        setMovie({ ...baseState });
-        setSeries({ ...baseState });
-        setUploadProgress({});
-      } else {
-        throw new Error(result?.message || 'Upload failed');
-      }
-    } catch (err) {
-      console.error('Upload error:', err);
-      alert("Upload failed: " + (err.message || "Unknown error"));
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  if (!user) return <div className="upload-wrapper"><p>Loading...</p></div>;
-
-  if (!canUpload) {
-    return (
-      <div className="upload-wrapper restricted">
-        <div className="upload-restricted">
-          <div className="claw-mark-icon"></div>
-          <h2>ACCESS DENIED</h2>
-          <p>Your account cannot upload content to the jungle.</p>
-          <p>Contact support if you believe this is an error.</p>
-        </div>
-      </div>
-    );
+const toFormData = (f) => {
+  const data = new FormData();
+  const add = (key, value) => data.append(key, value);
+  add("type", f.type);
+  add("title", f.title.trim());
+  add("description", f.description.trim());
+  add("genre", JSON.stringify(f.genres));
+  add("ageRating", f.ageRating);
+  add("tags", list(f.tags));
+  add("language", f.language.trim() || "English");
+  add("subtitles", list(f.subtitles));
+  add("isSponsored", String(f.extra === "sponsor"));
+  add("isFundraiser", String(f.extra === "fundraiser"));
+  if (f.extra === "sponsor") add("sponsorDescription", f.extraText.trim());
+  if (f.extra === "fundraiser") add("fundraiserDescription", f.extraText.trim());
+  add("isPaid", String(f.isPaid));
+  if (f.isPaid) {
+    add("price", String(Number(f.price)));
+    add("currency", "KES");
   }
+  add("releaseOption", f.releaseOption);
+  if (f.releaseOption === "schedule") add("releaseDate", f.releaseDate);
+  add("commentsDisabled", String(f.commentsDisabled));
+  add("isPrivate", String(f.isPrivate));
+  add("contentFlags", JSON.stringify({ violence: false, sex: false, language: false, graphic: false }));
+  add("thumbnail", f.thumbnail);
 
-  // Use global theme accent for borders/highlights
-  const accent = theme.accent;
-  const accentLight = theme.accentLight || theme.accent;
+  if (f.type === "movie") {
+    add("video", f.video);
+    if (f.trailer) add("trailer", f.trailer);
+    return data;
+  }
+  add("seasons", JSON.stringify(f.seasons.map((s, si) => ({
+    seasonNumber: si + 1,
+    title: s.title.trim() || `Season ${si + 1}`,
+    description: s.description,
+    episodes: s.episodes.map((e, ei) => ({ episodeNumber: ei + 1, title: e.title.trim(), description: e.description })),
+  }))));
+  f.seasons.forEach((s, si) => {
+    if (s.trailer) add(`season-${si}-trailer`, s.trailer);
+    s.episodes.forEach((e, ei) => {
+      add(`season-${si}-episode-${ei}-video`, e.video);
+      if (e.trailer) add(`season-${si}-episode-${ei}-trailer`, e.trailer);
+    });
+  });
+  return data;
+};
 
+function FileField({ label, accept, file, onPick }) {
   return (
-    <div className={`upload-wrapper ${mode} ${isSwitching ? 'switching' : ''}`}>
-      {/* CLAW MARK BACKGROUND — inherits --theme-accent from :root via theme.css */}
-      <div className="claw-background">
-        <div className="claw claw-1"></div><div className="claw claw-2"></div>
-        <div className="claw claw-3"></div><div className="claw claw-4"></div>
-        <div className="claw claw-5"></div><div className="claw claw-6"></div>
-        <div className="claw claw-7"></div><div className="claw claw-8"></div>
-        <div className="claw claw-9"></div><div className="claw claw-10"></div>
-        <div className="claw claw-11"></div><div className="claw claw-12"></div>
-        <div className="scar-diagonal scar-diag-1"></div><div className="scar-diagonal scar-diag-2"></div>
-        <div className="scar-diagonal scar-diag-3"></div><div className="scar-diagonal scar-diag-4"></div>
-        <div className="scratch-horizontal scratch-h-1"></div><div className="scratch-horizontal scratch-h-2"></div>
-        <div className="scratch-horizontal scratch-h-3"></div><div className="scratch-horizontal scratch-h-4"></div>
-        <div className="scratch-horizontal scratch-h-5"></div>
-        <div className="scratch-vertical scratch-v-1"></div><div className="scratch-vertical scratch-v-2"></div>
-        <div className="scratch-vertical scratch-v-3"></div><div className="scratch-vertical scratch-v-4"></div>
-        <div className="triple-claw triple-1"><span></span><span></span><span></span></div>
-        <div className="triple-claw triple-2"><span></span><span></span><span></span></div>
-        <div className="triple-claw triple-3"><span></span><span></span><span></span></div>
-        <div className="triple-claw triple-4"><span></span><span></span><span></span></div>
-        <div className="scar-x scar-x-1"></div><div className="scar-x scar-x-2"></div><div className="scar-x scar-x-3"></div>
-      </div>
-
-      <div className="blood-stroke top"></div>
-      <div className="blood-stroke bottom"></div>
-
-      <form className="upload-page" onSubmit={handleSubmit}>
-        <header className="upload-header">
-          <div className="header-scar" style={{ background: accent }}></div>
-          <h1 key={titleKey} className="upload-title" style={{
-            background: `linear-gradient(135deg, #fff, ${accent})`,
-            WebkitBackgroundClip: 'text',
-            backgroundClip: 'text',
-            color: 'transparent',
-            display: 'inline-block',
-            width: 'auto'
-          }}>
-            {modeLabel[mode].title}
-          </h1>
-          <p>{modeLabel[mode].sub}</p>
-        </header>
-
-        {/* Tab Switcher */}
-        <div className="mode-switch">
-          <button
-            type="button"
-            className={`mode-btn movie ${mode === "movie" ? "active" : ""}`}
-            onClick={() => handleModeSwitch("movie")}
-            style={mode === "movie" ? { color: accent } : {}}
-          >
-            FOREST CINEMA
-          </button>
-          <button
-            type="button"
-            className={`mode-btn series ${mode === "series" ? "active" : ""}`}
-            onClick={() => handleModeSwitch("series")}
-            style={mode === "series" ? { color: accent } : {}}
-          >
-            SHADOW SAGA
-          </button>
-        </div>
-
-        {/* BASIC INFO */}
-        <section className="upload-section" style={{ borderColor: accent }}>
-          <h2><span className="section-icon" style={{ color: accent }}>▸</span>{mode === "movie" ? "THE STORY" : "THE EPIC"}</h2>
-          <input placeholder="Title of your creation *" value={data.title} onChange={e => setData({ ...data, title: e.target.value })} style={{ borderColor: accent }} required />
-          <textarea placeholder="Describe your vision... *" value={data.description} onChange={e => setData({ ...data, description: e.target.value })} style={{ borderColor: accent }} rows="4" required />
-          <input placeholder="Collection / Playlist (optional)" value={data.playlist} onChange={e => setData({ ...data, playlist: e.target.value })} style={{ borderColor: accent }} />
-        </section>
-
-        {/* CLASSIFICATION */}
-        <section className="upload-section" style={{ borderColor: accent }}>
-          <h2><span className="section-icon" style={{ color: accent }}>▸</span>CLASSIFICATION</h2>
-          <select className="genre-select" multiple value={data.movieTypes} onChange={e => {
-            const options = Array.from(e.target.selectedOptions).map(o => o.value);
-            setData({ ...data, movieTypes: options });
-          }} style={{ borderColor: accent }} required>
-            {MOVIE_TYPES.map(g => <option key={g} value={g}>{g}</option>)}
-          </select>
-          <select value={data.ageRating} onChange={e => setData({ ...data, ageRating: e.target.value })} style={{ borderColor: accent }} required>
-            <option value="">Select Age Rating *</option>
-            {AGE_RATINGS.map(a => <option key={a} value={a}>{a}</option>)}
-          </select>
-          <input placeholder="Tags (comma separated)" value={data.tags} onChange={e => setData({ ...data, tags: e.target.value })} style={{ borderColor: accent }} />
-          <input placeholder="Subtitles (comma separated languages)" value={data.subtitles} onChange={e => setData({ ...data, subtitles: e.target.value })} style={{ borderColor: accent }} />
-        </section>
-
-        {/* SPECIAL FLAGS */}
-        <section className="upload-section" style={{ borderColor: accent }}>
-          <h2><span className="section-icon" style={{ color: accent }}>▸</span>SPECIAL MARKS</h2>
-          <label className="checkbox-label">
-            <input type="checkbox" checked={data.isSponsored} onChange={e => setData({ ...data, isSponsored: e.target.checked, isFundraiser: false })} style={{ accentColor: accent }} />
-            <span>Sponsored Content</span>
-          </label>
-          {data.isSponsored && <textarea placeholder="Sponsor explanation *" value={data.sponsorDescription} onChange={e => setData({ ...data, sponsorDescription: e.target.value })} style={{ borderColor: accent }} required />}
-
-          <label className="checkbox-label">
-            <input type="checkbox" checked={data.isFundraiser} onChange={e => setData({ ...data, isFundraiser: e.target.checked, isSponsored: false })} style={{ accentColor: accent }} />
-            <span>Fundraiser Campaign</span>
-          </label>
-          {data.isFundraiser && <textarea placeholder="Fundraiser explanation *" value={data.fundraiserDescription} onChange={e => setData({ ...data, fundraiserDescription: e.target.value })} style={{ borderColor: accent }} required />}
-
-          <div className="release-group">
-            <label>Release Strategy:</label>
-            <select value={data.releaseOption} onChange={e => setData({ ...data, releaseOption: e.target.value })} style={{ borderColor: accent }}>
-              <option value="immediate">Launch after approval</option>
-              <option value="schedule">Schedule for later</option>
-            </select>
-          </div>
-          {data.releaseOption === "schedule" && (
-            <input type="datetime-local" value={data.releaseDate} onChange={e => setData({ ...data, releaseDate: e.target.value })} style={{ borderColor: accent }} />
-          )}
-        </section>
-
-        {/* MONETIZE */}
-        <section className="upload-section" style={{ borderColor: accent }}>
-          <h2><span className="section-icon" style={{ color: accent }}>▸</span>VALUE</h2>
-          <label className="checkbox-label">
-            <input type="checkbox" checked={data.isPaid} onChange={e => setData({ ...data, isPaid: e.target.checked, price: e.target.checked ? data.price : "" })} style={{ accentColor: accent }} />
-            <span>Paid Content</span>
-          </label>
-          {data.isPaid ? (
-            <input type="number" placeholder="Price (USD) *" min="0.01" step="0.01" value={data.price} onChange={e => setData({ ...data, price: e.target.value })} style={{ borderColor: accent }} required />
-          ) : (
-            <small>This content will be free to all viewers</small>
-          )}
-        </section>
-
-        {/* SETTINGS */}
-        <section className="upload-section" style={{ borderColor: accent }}>
-          <h2><span className="section-icon" style={{ color: accent }}>▸</span>GUARDIAN SETTINGS</h2>
-          <label className="checkbox-label">
-            <input type="checkbox" checked={data.commentsDisabled} onChange={e => setData({ ...data, commentsDisabled: e.target.checked })} style={{ accentColor: accent }} />
-            <span>Silence the Voices (Disable Comments)</span>
-          </label>
-          <label className="checkbox-label">
-            <input type="checkbox" checked={data.isPrivate} onChange={e => setData({ ...data, isPrivate: e.target.checked })} style={{ accentColor: accent }} />
-            <span>Veil of Secrecy (Private until release)</span>
-          </label>
-        </section>
-
-        {/* MOVIE MEDIA */}
-        {mode === "movie" && (
-          <section className="upload-section movie-media" style={{ borderColor: accent }}>
-            <h2><span className="section-icon" style={{ color: accent }}>▸</span>THE VISION</h2>
-            {["thumbnail", "video", "trailer"].map(key => (
-              <div
-                key={key}
-                className={`file-input-wrapper ${dragOver[key] ? "drag-over" : ""} ${!data[key] && key !== 'trailer' ? 'required' : ''}`}
-                onDragOver={e => e.preventDefault()}
-                onDragEnter={() => handleDragEnter(key)}
-                onDragLeave={() => handleDragLeave(key)}
-                onDrop={e => handleDrop(e, key, file => setMovie(prev => ({ ...prev, [key]: file })))}
-                style={dragOver[key] ? { borderColor: accent } : {}}
-              >
-                <label>{key === "thumbnail" ? "Poster Image" : key === "video" ? "The Film" : "Teaser Trailer"}{key !== 'trailer' ? ' *' : ''}</label>
-                <input type="file" accept={key === "thumbnail" ? "image/*" : "video/*"} onChange={e => setMovie({ ...movie, [key]: e.target.files[0] })} required={key !== 'trailer'} />
-                {key === "thumbnail" && movie.thumbnail && <img className="preview-img" src={URL.createObjectURL(movie.thumbnail)} alt="Preview" />}
-                {["video", "trailer"].includes(key) && movie[key] && <video className="preview-video" controls src={URL.createObjectURL(movie[key])} />}
-              </div>
-            ))}
-          </section>
-        )}
-
-        {/* SERIES */}
-        {mode === "series" && (
-          <section className="upload-section series-structure" style={{ borderColor: accent }}>
-            <h2><span className="section-icon" style={{ color: accent }}>▸</span>THE SAGA</h2>
-
-            <div
-              className={`file-input-wrapper ${dragOver['series-thumbnail'] ? "drag-over" : ""} ${!series.thumbnail ? 'required' : ''}`}
-              onDragOver={e => e.preventDefault()}
-              onDragEnter={() => handleDragEnter('series-thumbnail')}
-              onDragLeave={() => handleDragLeave('series-thumbnail')}
-              onDrop={e => handleDrop(e, 'series-thumbnail', file => setSeries(prev => ({ ...prev, thumbnail: file })))}
-            >
-              <label>Saga Cover Art *</label>
-              <input type="file" accept="image/*" onChange={e => setSeries({ ...series, thumbnail: e.target.files[0] })} required />
-              {series.thumbnail && <img className="preview-img" src={URL.createObjectURL(series.thumbnail)} alt="Preview" />}
-            </div>
-
-            {series.seasons.map((s, sIdx) => (
-              <div key={sIdx} className="season-block" style={{ borderColor: `${accent}55` }}>
-                <h3>CHAPTER {sIdx + 1}</h3>
-                <input placeholder={`Chapter ${sIdx + 1} Title *`} value={s.title} onChange={e => updateSeason(sIdx, "title", e.target.value)} style={{ borderColor: accent }} required />
-                <textarea placeholder={`Chapter ${sIdx + 1} Summary`} value={s.description} onChange={e => updateSeason(sIdx, "description", e.target.value)} style={{ borderColor: accent }} />
-                <div className="season-actions">
-                  <button type="button" className="add-episode" style={{ borderColor: accent, color: accent }} onClick={() => addEpisode(sIdx)}>+ Add Episode</button>
-                  <button type="button" className="danger" onClick={() => removeSeason(sIdx)}>Remove Chapter</button>
-                </div>
-                <div
-                  className={`file-input-wrapper ${dragOver[`season-${sIdx}-trailer`] ? "drag-over" : ""}`}
-                  onDragOver={e => e.preventDefault()}
-                  onDragEnter={() => handleDragEnter(`season-${sIdx}-trailer`)}
-                  onDragLeave={() => handleDragLeave(`season-${sIdx}-trailer`)}
-                  onDrop={e => handleDrop(e, `season-${sIdx}-trailer`, file => updateSeason(sIdx, "trailer", file))}
-                >
-                  <label>Chapter Trailer (optional)</label>
-                  <input type="file" accept="video/*" onChange={e => updateSeason(sIdx, "trailer", e.target.files[0])} />
-                  {s.trailer && <video className="preview-video" controls src={URL.createObjectURL(s.trailer)} />}
-                </div>
-
-                {s.episodes.map((ep, eIdx) => (
-                  <div key={eIdx} className="episode-block">
-                    <h4>EPISODE {eIdx + 1}</h4>
-                    <input placeholder={`Episode ${eIdx + 1} Title *`} value={ep.title} onChange={e => updateEpisode(sIdx, eIdx, "title", e.target.value)} style={{ borderColor: accent }} required />
-                    <textarea placeholder={`Episode ${eIdx + 1} Description`} value={ep.description} onChange={e => updateEpisode(sIdx, eIdx, "description", e.target.value)} style={{ borderColor: accent }} />
-                    <div className="episode-actions">
-                      <button type="button" className="danger" onClick={() => removeEpisode(sIdx, eIdx)}>Remove Episode</button>
-                    </div>
-                    {["video", "trailer"].map(key => (
-                      <div
-                        key={key}
-                        className={`file-input-wrapper ${dragOver[`season-${sIdx}-episode-${eIdx}-${key}`] ? "drag-over" : ""} ${key === 'video' ? 'required' : ''}`}
-                        onDragOver={e => e.preventDefault()}
-                        onDragEnter={() => handleDragEnter(`season-${sIdx}-episode-${eIdx}-${key}`)}
-                        onDragLeave={() => handleDragLeave(`season-${sIdx}-episode-${eIdx}-${key}`)}
-                        onDrop={e => handleDrop(e, `season-${sIdx}-episode-${eIdx}-${key}`, file => updateEpisode(sIdx, eIdx, key, file))}
-                      >
-                        <label>{key === "video" ? "Episode Video *" : "Episode Trailer"}</label>
-                        <input type="file" accept="video/*" onChange={e => updateEpisode(sIdx, eIdx, key, e.target.files[0])} required={key === 'video'} />
-                        {ep[key] && <video className="preview-video" controls src={URL.createObjectURL(ep[key])} />}
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            ))}
-            <button type="button" className="add-season" style={{ borderColor: accent, color: accent }} onClick={addSeason}>+ Add New Chapter</button>
-          </section>
-        )}
-
-        {uploadProgress.main !== undefined && (
-          <div className="upload-progress">
-            <div className="upload-progress-bar" style={{ width: `${uploadProgress.main}%`, background: accent }} />
-            <span>{uploadProgress.main}%</span>
-          </div>
-        )}
-
-        <div className="upload-actions">
-          <button
-            type="submit"
-            className="primary"
-            disabled={isSubmitting}
-            style={{ background: data.title && data.description ? accent : "#333", borderColor: accent }}
-          >
-            {isSubmitting ? `SUBMITTING... ${uploadProgress.main || 0}%` : mode === "movie" ? "PLANT THE SEED" : "WEAVE THE SHADOW"}
-          </button>
-        </div>
-
-        <div className="upload-note">
-          <small>* After approval, you can release this from your dashboard</small>
-        </div>
-      </form>
-    </div>
+    <label className="up-file">
+      {label}
+      <input type="file" accept={accept} onChange={(e) => onPick(e.target.files[0] || null)} />
+      {file && <small>{file.name} · {(file.size / 1048576).toFixed(1)} MB</small>}
+    </label>
   );
 }
+
+function Poster({ file }) {
+  const image = useRef(null);
+  useEffect(() => {
+    const url = URL.createObjectURL(file);
+    image.current.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  return <img ref={image} className="up-poster" alt="Poster preview" />;
+}
+
+export default function Upload() {
+  const { user, uploadVideo, canUpload } = useAppContext();
+  const [form, setForm] = useState(EMPTY);
+  const [formKey, setFormKey] = useState(0);
+  const [progress, setProgress] = useState(null);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState("");
+  const busy = progress !== null;
+
+  useEffect(() => {
+    if (!busy) return undefined;
+    const warn = (e) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [busy]);
+
+  const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+  const setSeason = (id, change) =>
+    setForm((f) => ({ ...f, seasons: f.seasons.map((s) => (s.id === id ? change(s) : s)) }));
+  const setEpisode = (seasonId, id, key, value) =>
+    setSeason(seasonId, (s) => ({ ...s, episodes: s.episodes.map((e) => (e.id === id ? { ...e, [key]: value } : e)) }));
+
+  const input = (key, label, props = {}) => (
+    <label>{label}<input value={form[key]} onChange={(e) => set(key, e.target.value)} {...props} /></label>
+  );
+  const check = (key, label) => (
+    <label className="up-check"><input type="checkbox" checked={form[key]} onChange={(e) => set(key, e.target.checked)} /> {label}</label>
+  );
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    setDone("");
+    const problem = problemWith(form);
+    setError(problem);
+    if (problem) return;
+    setProgress(0);
+    try {
+      const result = await uploadVideo(toFormData(form), setProgress);
+      if (!result?.success) throw new Error(result?.message || "Upload failed");
+      setDone(`"${form.title.trim()}" was submitted for review.`);
+      setForm({ ...EMPTY, type: form.type });
+      setFormKey((k) => k + 1);
+    } catch (err) {
+      setError(err.message || "Upload failed");
+    } finally {
+      setProgress(null);
+    }
+  };
+
+  if (!user) return <main className="up"><Link to="/login">Sign in to upload</Link></main>;
+  if (!canUpload) return <main className="up"><p>Your account cannot upload videos. Contact support if this is a mistake.</p></main>;
+
+  return (
+    <main className="up">
+      <form key={formKey} onSubmit={submit} noValidate>
+        <h1>Upload</h1>
+        <div className="up-row">
+          {["movie", "series"].map((t) => (
+            <button type="button" key={t} className={form.type === t ? "up-gold" : ""} disabled={busy} onClick={() => set("type", t)}>
+              {t === "movie" ? "Movie" : "Series"}
+            </button>
+          ))}
+        </div>
+
+        <fieldset disabled={busy}>
+          <legend>Details</legend>
+          {input("title", "Title", { maxLength: 150 })}
+          <label>Description<textarea rows="4" value={form.description} onChange={(e) => set("description", e.target.value)} /></label>
+          <div className="up-row">
+            {GENRES.map((g) => (
+              <button type="button" key={g} className={form.genres.includes(g) ? "up-gold" : ""} aria-pressed={form.genres.includes(g)}
+                onClick={() => set("genres", form.genres.includes(g) ? form.genres.filter((x) => x !== g) : [...form.genres, g])}>
+                {g}
+              </button>
+            ))}
+          </div>
+          <label>
+            Age rating
+            <select value={form.ageRating} onChange={(e) => set("ageRating", e.target.value)}>
+              <option value="">Select</option>
+              {RATINGS.map((r) => <option key={r}>{r}</option>)}
+            </select>
+          </label>
+          {input("tags", "Tags (comma separated)")}
+          {input("language", "Language")}
+          {input("subtitles", "Subtitle languages (comma separated)")}
+        </fieldset>
+
+        <fieldset disabled={busy}>
+          <legend>Files</legend>
+          <FileField label="Poster image" accept="image/*" file={form.thumbnail} onPick={(f) => set("thumbnail", f)} />
+          {form.thumbnail && <Poster file={form.thumbnail} />}
+          {form.type === "movie" && (
+            <>
+              <FileField label="Video" accept="video/*" file={form.video} onPick={(f) => set("video", f)} />
+              <FileField label="Trailer (optional)" accept="video/*" file={form.trailer} onPick={(f) => set("trailer", f)} />
+            </>
+          )}
+
+          {form.type === "series" && form.seasons.map((s, si) => (
+            <div className="up-box" key={s.id}>
+              <div className="up-row">
+                <strong>Season {si + 1}</strong>
+                <button type="button" onClick={() => set("seasons", form.seasons.filter((x) => x.id !== s.id))}>Remove season</button>
+              </div>
+              <label>Season title<input value={s.title} onChange={(e) => setSeason(s.id, (x) => ({ ...x, title: e.target.value }))} /></label>
+              <FileField label="Season trailer (optional)" accept="video/*" file={s.trailer} onPick={(f) => setSeason(s.id, (x) => ({ ...x, trailer: f }))} />
+              {s.episodes.map((ep, ei) => (
+                <div className="up-box" key={ep.id}>
+                  <div className="up-row">
+                    <strong>Episode {ei + 1}</strong>
+                    <button type="button" onClick={() => setSeason(s.id, (x) => ({ ...x, episodes: x.episodes.filter((y) => y.id !== ep.id) }))}>Remove</button>
+                  </div>
+                  <label>Title<input value={ep.title} onChange={(e) => setEpisode(s.id, ep.id, "title", e.target.value)} /></label>
+                  <label>Description<textarea value={ep.description} onChange={(e) => setEpisode(s.id, ep.id, "description", e.target.value)} /></label>
+                  <FileField label="Video" accept="video/*" file={ep.video} onPick={(f) => setEpisode(s.id, ep.id, "video", f)} />
+                  <FileField label="Trailer (optional)" accept="video/*" file={ep.trailer} onPick={(f) => setEpisode(s.id, ep.id, "trailer", f)} />
+                </div>
+              ))}
+              <button type="button" onClick={() => setSeason(s.id, (x) => ({ ...x, episodes: [...x.episodes, newEpisode()] }))}>Add episode</button>
+            </div>
+          ))}
+          {form.type === "series" && <button type="button" onClick={() => set("seasons", [...form.seasons, newSeason()])}>Add season</button>}
+        </fieldset>
+
+        <fieldset disabled={busy}>
+          <legend>Release</legend>
+          {check("isPaid", "Paid content")}
+          {form.isPaid && input("price", "Price (KES)", { type: "number", min: 1, step: 1 })}
+          <label>
+            When
+            <select value={form.releaseOption} onChange={(e) => set("releaseOption", e.target.value)}>
+              <option value="immediate">After approval</option>
+              <option value="schedule">Scheduled</option>
+            </select>
+          </label>
+          {form.releaseOption === "schedule" && input("releaseDate", "Release date", { type: "datetime-local" })}
+          <label>
+            Sponsorship
+            <select value={form.extra} onChange={(e) => set("extra", e.target.value)}>
+              <option value="none">None</option>
+              <option value="sponsor">Sponsored</option>
+              <option value="fundraiser">Fundraiser</option>
+            </select>
+          </label>
+          {form.extra !== "none" && <label>Explain<textarea value={form.extraText} onChange={(e) => set("extraText", e.target.value)} /></label>}
+          {check("commentsDisabled", "Turn off comments")}
+          {check("isPrivate", "Keep private")}
+        </fieldset>
+
+        {error && <p className="up-error" role="alert">{error}</p>}
+        {done && <p className="up-done" role="status">{done} <Link to="/dashboard">Open studio</Link></p>}
+        {busy && <progress max="100" value={progress} />}
+        <button type="submit" className="up-gold" disabled={busy}>{busy ? `Uploading ${progress}%` : "Submit for review"}</button>
+      </form>
+    </main>
+  );
+}
+
+// ═══ END OF FILE: frontend/src/pages/Upload.jsx ═══

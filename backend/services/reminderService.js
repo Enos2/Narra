@@ -76,7 +76,7 @@ const sendDueReminders = async () => {
         type: 'live',
         title: 'A stream you were waiting for is live',
         message: `"${String(live.title).slice(0, 100)}" has started.`,
-        link: `/live/${live._id}`,
+        link: { url: `/live/${live._id}`, text: 'Watch' },
       });
     }
   }
