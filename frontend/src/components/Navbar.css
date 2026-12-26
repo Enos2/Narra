@@ -1,147 +1,153 @@
 /**
  * File: frontend/src/components/Navbar.css
- * Purpose: Navbar styles. All classes use the "nv" prefix.
+ * Project: Narra
+ * STATUS: Brand refresh — responsive navigation
+ * PURPOSE: Style the new Narra emblem, wordmark and navigation in the
+ * charcoal / electric-orange visual system.
+ * DETAILED EXPLANATION:
+ * Keeps the existing desktop links, mobile drawer, account dropdown and
+ * notification indicators while improving spacing, contrast and focus states.
  */
 
 .nv {
   position: fixed;
   inset: 0 0 auto;
-  height: 60px;
   z-index: 1000;
   display: flex;
+  height: 76px;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0 4vw;
+  gap: 24px;
+  padding: 0 clamp(20px, 5.5vw, 88px);
   border-bottom: 1px solid transparent;
-  color: #f4f1ea;
+  color: #f3f0e9;
+  transition: background .25s ease, border-color .25s ease;
 }
-/* The blur sits on a pseudo-element so it does not trap the fixed drawer. */
 .nv::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(rgba(0, 0, 0, 0.75), transparent);
+  background: linear-gradient(180deg, rgba(10,10,9,.76), transparent);
+  pointer-events: none;
 }
-.nv-solid { border-bottom-color: rgba(255, 255, 255, 0.09); }
-.nv-solid::before { background: rgba(8, 7, 7, 0.88); backdrop-filter: blur(14px); }
+.nv-solid { border-bottom-color: rgba(243,240,233,.1); }
+.nv-solid::before { background: rgba(17,17,16,.94); backdrop-filter: blur(18px); }
 
-.nv-logo img { display: block; height: 42px; width: auto; }
-.nv-main, .nv-right, .nv-auth { display: flex; align-items: center; gap: 0.5rem; }
+.nv-logo { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 10px; color: #f3f0e9; text-decoration: none; }
+.nv-emblem { display: block; width: 37px; height: 37px; fill: none; stroke: #ff5a1f; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.6; }
+.nv-emblem path:nth-child(3) { fill: #ff5a1f; stroke: #ff5a1f; }
+.nv-wordmark { font-family: 'Manrope', 'DM Sans', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -.075em; }
+.nv-wordmark span { color: #ff5a1f; }
 
+.nv-main, .nv-right, .nv-auth { display: flex; align-items: center; gap: 7px; }
 .nv-link {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.55rem 0.9rem;
+  gap: 8px;
+  padding: 10px 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 3px;
   background: none;
-  color: #a7a19a;
+  color: rgba(243,240,233,.64);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 11px;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
+  transition: color .2s ease, background .2s ease;
 }
-.nv-link:hover { color: #f4f1ea; background: rgba(255, 255, 255, 0.05); }
-.nv-link.active { color: #e0b35a; }
+.nv-link:hover { background: rgba(255,255,255,.055); color: #f3f0e9; }
+.nv-link.active { color: #ff7445; }
+.nv-link.active::after { position: absolute; right: 12px; bottom: 3px; left: 12px; height: 1px; background: #ff5a1f; content: ""; }
 
 .nv-btn {
-  padding: 0.45rem 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  color: #f4f1ea;
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 14px;
+  border: 1px solid rgba(243,240,233,.2);
+  border-radius: 3px;
+  background: rgba(255,255,255,.025);
+  color: #f3f0e9;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 10px;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
 }
-.nv-btn:hover { border-color: #e0b35a; }
-.nv-btn-gold { background: #e0b35a; border-color: #e0b35a; color: #17120a; font-weight: 600; }
+.nv-btn:hover { border-color: #ff5a1f; transform: translateY(-1px); }
+.nv-btn-orange { border-color: #ff5a1f; background: #ff5a1f; color: #171310; }
+.nv-btn-orange:hover { border-color: #ff7545; background: #ff7545; }
+.nv-btn-orange span { font-size: 14px; }
 
 .nv-account { position: relative; }
 .nv-user {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.25rem 0.5rem 0.25rem 0.25rem;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  background: none;
+  gap: 9px;
+  padding: 4px 9px 4px 4px;
+  border: 1px solid rgba(243,240,233,.16);
+  border-radius: 30px;
+  background: transparent;
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
-.nv-avatar {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--theme-accent, #8b0000);
-  font-weight: 600;
-}
+.nv-avatar { display: grid; width: 31px; height: 31px; place-items: center; overflow: hidden; border-radius: 50%; background: #ff5a1f; color: #171310; font-size: 12px; font-weight: 800; }
 .nv-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.nv-name { max-width: 9rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.85rem; }
-
-.nv-badge {
-  min-width: 18px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: #d61f2c;
-  color: #fff;
-  font-size: 0.68rem;
-  line-height: 18px;
-  text-align: center;
-}
+.nv-name { max-width: 9rem; overflow: hidden; color: #f3f0e9; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.nv-badge { min-width: 18px; padding: 0 5px; border-radius: 20px; background: #ff5a1f; color: #171310; font-size: 9px; font-weight: 800; line-height: 18px; text-align: center; }
 
 .nv-dropdown {
   position: absolute;
+  top: calc(100% + 12px);
   right: 0;
-  top: calc(100% + 0.6rem);
-  width: 240px;
-  padding: 0.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 16px;
-  background: #100e0d;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  width: 245px;
+  padding: 9px;
+  border: 1px solid rgba(243,240,233,.12);
+  border-radius: 5px;
+  background: #191918;
+  box-shadow: 0 22px 65px rgba(0,0,0,.48);
 }
 .nv-dropdown .nv-link { width: 100%; justify-content: space-between; }
-.nv-email { margin: 0; padding: 0.5rem 0.9rem; color: #a7a19a; font-size: 0.78rem; overflow: hidden; text-overflow: ellipsis; }
+.nv-email { overflow: hidden; margin: 0; padding: 9px 12px 12px; border-bottom: 1px solid rgba(243,240,233,.1); color: #9f9b94; font-size: 10px; text-overflow: ellipsis; }
 
-.nv-burger {
-  display: none;
-  align-items: center;
-  gap: 0.3rem;
-  border: 0;
-  background: none;
-  color: inherit;
-  font-size: 1.4rem;
-  cursor: pointer;
-}
+.nv-burger { display: none; align-items: center; gap: 8px; border: 0; background: none; color: #f3f0e9; font-size: 22px; cursor: pointer; }
 .nv-drawer {
   position: fixed;
-  inset: 60px 0 0;
-  overflow-y: auto;
+  inset: 76px 0 0;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  padding: 1rem 6vw 3rem;
-  background: #0a0908;
+  gap: 5px;
+  overflow-y: auto;
+  padding: 18px 24px 40px;
+  border-top: 1px solid rgba(243,240,233,.1);
+  background: #111110;
 }
-.nv-drawer .nv-link { justify-content: space-between; padding: 0.9rem; font-size: 1.05rem; }
-.nv-drawer hr { width: 100%; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.09); }
+.nv-drawer .nv-link { justify-content: space-between; padding: 15px 12px; font-size: 13px; }
+.nv-drawer .nv-link.active::after { display: none; }
+.nv-drawer hr { width: 100%; margin: 9px 0; border: 0; border-top: 1px solid rgba(243,240,233,.1); }
+.nv-drawer .nv-btn { margin-top: 8px; min-height: 46px; }
 
-@media (max-width: 900px) {
+.nv button:focus-visible, .nv a:focus-visible { outline: 2px solid #ff5a1f; outline-offset: 3px; }
+
+@media (max-width: 980px) {
+  .nv { height: 68px; padding-inline: 22px; }
   .nv-main, .nv-auth, .nv-account { display: none; }
   .nv-burger { display: flex; }
+  .nv-drawer { inset-block-start: 68px; }
 }
-@media (min-width: 901px) {
-  .nv-drawer { display: none; }
+@media (min-width: 981px) { .nv-drawer { display: none; } }
+@media (max-width: 420px) {
+  .nv { padding-inline: 17px; }
+  .nv-emblem { width: 33px; height: 33px; }
+  .nv-wordmark { font-size: 20px; }
 }
 
-/* ═══ END OF FILE: frontend/src/components/Navbar.css ═══ */
+/* End of file */
