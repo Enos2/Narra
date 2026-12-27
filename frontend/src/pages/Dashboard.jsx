@@ -4,6 +4,7 @@
  *   and restore, earnings, plus moderation actions for admins.
  */
 
+import { NARRA_API } from "../apiBase";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
@@ -16,7 +17,7 @@ import VideoPreviewModal from "../components/VideoPreviewModal";
 import ReleaseModal from "../components/ReleaseModal";
 import "./Dashboard.css";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_BASE = NARRA_API;
 const TABS = [["pending", "Pending"], ["approved", "Ready"], ["released", "Released"], ["rejected", "Rejected"], ["trash", "Trash"]];
 const ADMINS = ["superadmin", "platformadmin", "supportadmin"];
 

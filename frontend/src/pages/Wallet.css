@@ -6,7 +6,7 @@
  */
 
 .wlt-page {
-  --wlt-gold: #e0b35a;
+  --wlt-gold: #ff5a1f;
   --wlt-line: rgba(255, 255, 255, 0.09);
   --wlt-dim: #a7a19a;
   min-height: 100vh;
@@ -29,7 +29,7 @@
 
 .wlt-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
 .wlt-stat { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; padding: 1.1rem; }
-.wlt-stat-primary { border-color: var(--wlt-gold); background: rgba(224, 179, 90, 0.1); }
+.wlt-stat-primary { border-color: var(--wlt-gold); background: rgba(255, 90, 31, 0.1); }
 .wlt-stat-label { color: var(--wlt-dim); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; }
 .wlt-stat-value { font-size: 1.45rem; overflow-wrap: anywhere; }
 .wlt-stat-primary .wlt-stat-value { color: var(--wlt-gold); }
@@ -55,7 +55,7 @@
 .wlt-quick-btn { padding: 0.4rem 0.9rem; font-size: 0.85rem; }
 .wlt-btn:hover:not(:disabled), .wlt-quick-btn:hover:not(:disabled) { border-color: var(--wlt-gold); }
 .wlt-btn:disabled, .wlt-quick-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.wlt-btn-primary { margin-top: 0.5rem; background: var(--wlt-gold); border-color: var(--wlt-gold); color: #17120a; }
+.wlt-btn-primary { margin-top: 0.5rem; background: var(--wlt-gold); border-color: var(--wlt-gold); color: #111110; }
 .wlt-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 0.8rem; }
 .wlt-actions .wlt-btn-primary { margin-top: 0; }
 .wlt-link-btn { border: 0; background: none; color: var(--wlt-gold); padding: 0.3rem 0 0; font: inherit; font-size: 0.82rem; text-decoration: underline; cursor: pointer; }
@@ -67,7 +67,7 @@
 .wlt-review > div:last-child { border-bottom: 0; }
 .wlt-review dt { color: var(--wlt-dim); }
 .wlt-review dd { margin: 0; font-weight: 600; text-align: right; }
-.wlt-review-total { background: rgba(224, 179, 90, 0.12); }
+.wlt-review-total { background: rgba(255, 90, 31, 0.12); }
 
 .wlt-alert { margin: 0.7rem 0; padding: 0.8rem 1rem; border: 1px solid; border-radius: 14px; font-size: 0.9rem; line-height: 1.5; }
 .wlt-alert p { margin: 0.25rem 0; }

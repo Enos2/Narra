@@ -32,10 +32,10 @@ export default function LiveApprovalCard({
   const getThemeColor = () => {
     if (themeColor) return themeColor;
     switch(adminUser?.role) {
-      case 'superadmin': return '#FFD700';
-      case 'platformadmin': return '#3B82F6';
+      case 'superadmin': return '#ff5a1f';
+      case 'platformadmin': return '#ff5a1f';
       case 'supportadmin': return '#22c55e';
-      default: return '#FFD700';
+      default: return '#ff5a1f';
     }
   };
 
@@ -171,7 +171,7 @@ export default function LiveApprovalCard({
               <button
                 onClick={onGrantPrivilege}
                 className="lac-btn lac-btn-grant"
-                style={{ background: accentColor, color: '#000000' }}
+                style={{ background: accentColor, color: '#111110' }}
                 disabled={actionLoading}
               >
                 Grant Privileges

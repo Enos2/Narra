@@ -5,12 +5,12 @@
 
 /* ── Variables ── */
 .al-page {
-  --accent: #FFD700;
-  --bg: #000000;
-  --surface: #000000;
-  --border: rgba(255,215,0,0.15);
+  --accent: #ff5a1f;
+  --bg: #111110;
+  --surface: #111110;
+  --border: rgba(255, 90, 31, 0.15);
   --text: #FFFFFF;
-  --text-muted: rgba(255,215,0,0.5);
+  --text-muted: rgba(255, 90, 31, 0.5);
   --radius: 10px;
   --radius-lg: 16px;
   --font-d: 'Bebas Neue', sans-serif;
@@ -20,15 +20,15 @@
   position: relative;
   min-height: 100vh;
   padding: 2.5rem 2rem 5rem;
-  background: #000000;
+  background: #111110;
   color: #FFFFFF;
   font-family: var(--font-b);
   overflow-x: hidden;
 }
 
 /* Role accent overrides */
-.al-role-superadmin    { --accent: #FFD700; --border: rgba(255,215,0,0.15); --text-muted: rgba(255,215,0,0.5); }
-.al-role-platformadmin { --accent: #3B82F6; --border: rgba(59,130,246,0.15); --text-muted: rgba(59,130,246,0.5); }
+.al-role-superadmin    { --accent: #ff5a1f; --border: rgba(255, 90, 31, 0.15); --text-muted: rgba(255, 90, 31, 0.5); }
+.al-role-platformadmin { --accent: #ff5a1f; --border: rgba(255, 90, 31, 0.15); --text-muted: rgba(255, 90, 31, 0.5); }
 .al-role-supportadmin  { --accent: #22c55e; --border: rgba(34,197,94,0.15); --text-muted: rgba(34,197,94,0.5); }
 
 /* ── Background SVG layer ── */
@@ -158,7 +158,7 @@
 }
 .al-toggle-btn.active {
   background: var(--accent);
-  color: #000000;
+  color: #111110;
   border-color: var(--accent);
 }
 
@@ -264,7 +264,7 @@
 .al-table {
   width: 100%;
   border-collapse: collapse;
-  background: #000000;
+  background: #111110;
   min-width: 800px;
 }
 .al-table thead {
@@ -314,7 +314,7 @@
   justify-content: center;
   font-size: 1rem;
   font-weight: 600;
-  color: #000000;
+  color: #111110;
   font-family: var(--font-d);
   /* REMOVED border: 2px solid var(--accent); */
 }
@@ -394,15 +394,15 @@
 }
 
 .role-superadmin {
-  background: rgba(255,215,0,0.15);
-  color: #FFD700;
-  border: 1px solid rgba(255,215,0,0.3);
+  background: rgba(255, 90, 31, 0.15);
+  color: #ff5a1f;
+  border: 1px solid rgba(255, 90, 31, 0.3);
 }
 
 .role-platformadmin {
-  background: rgba(59,130,246,0.15);
-  color: #3B82F6;
-  border: 1px solid rgba(59,130,246,0.3);
+  background: rgba(255, 90, 31, 0.15);
+  color: #ff5a1f;
+  border: 1px solid rgba(255, 90, 31, 0.3);
   white-space: nowrap;
 }
 
@@ -461,14 +461,14 @@
 }
 .al-action-reactivate:hover:not(:disabled) {
   background: var(--accent);
-  color: #000000;
+  color: #111110;
 }
 .al-action-promote {
-  border-color: #a855f7;
-  color: #a855f7;
+  border-color: #ff5a1f;
+  color: #ff5a1f;
 }
 .al-action-promote:hover:not(:disabled) {
-  background: #a855f7;
+  background: #ff5a1f;
   color: #ffffff;
 }
 .al-action-demote {
@@ -477,7 +477,7 @@
 }
 .al-action-demote:hover:not(:disabled) {
   background: #f59e0b;
-  color: #000000;
+  color: #111110;
 }
 .al-action-delete {
   border-color: #ef4444;

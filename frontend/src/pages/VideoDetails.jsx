@@ -4,6 +4,7 @@
  *   reactions, follow, share, save, comments and recommendations.
  */
 
+import { NARRA_API } from "../apiBase";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
@@ -19,7 +20,7 @@ import VideoComments from "../components/VideoComments";
 import VideoPlayer from "../components/VideoPlayer";
 import "./VideoDetails.css";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_BASE = NARRA_API;
 const fullUrl = (url) => (!url ? "" : url.startsWith("http") ? url : `${API_BASE}${url.startsWith("/") ? "" : "/"}${url}`);
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 

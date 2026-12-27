@@ -4,6 +4,7 @@
  *   purchases and theme.
  */
 
+import { NARRA_API } from "../apiBase";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
@@ -14,7 +15,7 @@ import AccountSocial from "../components/AccountSocial";
 import { Purchases, Uploads } from "../components/AccountContent";
 import "./Account.css";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_BASE = NARRA_API;
 const FORM_TABS = ["Profile", "Security", "Privacy"];
 const TABS = [...FORM_TABS, "People", "Content", "Purchases", "Theme"];
 const LANGUAGES = [["en", "English"], ["es", "Spanish"], ["fr", "French"], ["de", "German"], ["ja", "Japanese"]];

@@ -7,9 +7,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400&display=swap');
 
 .cc-page {
-  --accent:       #FFD700;
-  --border:       rgba(255,215,0,0.15);
-  --text-muted:   rgba(255,215,0,0.5);
+  --accent:       #ff5a1f;
+  --border:       rgba(255, 90, 31, 0.15);
+  --text-muted:   rgba(255, 90, 31, 0.5);
   --font-d: 'Bebas Neue', sans-serif;
   --font-b: 'DM Sans', sans-serif;
   --font-m: 'DM Mono', monospace;
@@ -19,14 +19,14 @@
   position: relative;
   min-height: 100vh;
   padding: 2.5rem 2rem 5rem;
-  background: #000000;
+  background: #111110;
   color: #FFFFFF;
   font-family: var(--font-b);
   overflow-x: hidden;
 }
 
-.cc-role-superadmin    { --accent: #FFD700; --border: rgba(255,215,0,0.15);  --text-muted: rgba(255,215,0,0.45); }
-.cc-role-platformadmin { --accent: #4f6ef7; --border: rgba(79,110,247,0.18); --text-muted: rgba(79,110,247,0.55); }
+.cc-role-superadmin    { --accent: #ff5a1f; --border: rgba(255, 90, 31, 0.15);  --text-muted: rgba(255, 90, 31, 0.45); }
+.cc-role-platformadmin { --accent: #ff5a1f; --border: rgba(255, 90, 31, 0.18); --text-muted: rgba(255, 90, 31, 0.55); }
 .cc-role-supportadmin  { --accent: #22c55e; --border: rgba(34,197,94,0.15);  --text-muted: rgba(34,197,94,0.5); }
 
 .cc-bg {
@@ -89,7 +89,7 @@
   box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 .cc-step.done .cc-step-num {
-  background: var(--accent); border-color: var(--accent); color: #000000; font-weight: 700;
+  background: var(--accent); border-color: var(--accent); color: #111110; font-weight: 700;
 }
 .cc-step-label {
   font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.08em;
@@ -108,7 +108,7 @@
 .cc-form-wrap { max-width: 760px; margin: 0 auto; }
 
 .cc-section {
-  background: #000000;
+  background: #111110;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 2rem;
@@ -150,7 +150,7 @@
 .cc-input::placeholder, .cc-textarea::placeholder { color: rgba(255,255,255,0.25); }
 .cc-input--error { border-color: #ef4444; }
 .cc-select { cursor: pointer; appearance: none; -webkit-appearance: none; }
-.cc-select option { background: #111; color: #fff; }
+.cc-select option { background: #191918; color: #fff; }
 .cc-textarea { resize: vertical; line-height: 1.5; }
 
 .cc-error-msg { font-size: 0.72rem; color: #ef4444; margin-top: 0.2rem; }
@@ -264,7 +264,7 @@
   transform: translate(-50%, -50%);
   width: 16px; height: 2px; background: var(--text-muted); border-radius: 2px;
 }
-.cc-preview-media { width: 100%; max-height: 240px; object-fit: contain; border-radius: var(--radius); background: #000; }
+.cc-preview-media { width: 100%; max-height: 240px; object-fit: contain; border-radius: var(--radius); background: #111110; }
 .cc-preview-thumb { max-height: 80px; object-fit: contain; border-radius: var(--radius); }
 
 /* ── Block summary ── */
@@ -302,7 +302,7 @@
 .cc-review-row:last-child { border-bottom: none; }
 .cc-review-row span:first-child { color: var(--text-muted); white-space: nowrap; }
 .cc-review-row span:last-child { color: #FFFFFF; text-align: right; }
-.cc-preview-media-review { width: 100%; max-height: 200px; object-fit: contain; border-radius: var(--radius); background: #000; }
+.cc-preview-media-review { width: 100%; max-height: 200px; object-fit: contain; border-radius: var(--radius); background: #111110; }
 
 /* ── Submit error / progress ── */
 .cc-submit-error {
@@ -336,7 +336,7 @@
 }
 .cc-btn:hover:not(:disabled) { opacity: 0.85; transform: translateY(-1px); }
 .cc-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.cc-btn--primary { background: var(--accent); color: #000000; }
+.cc-btn--primary { background: var(--accent); color: #111110; }
 .cc-btn--ghost {
   background: rgba(255,255,255,0.04);
   border: 1px solid var(--border); color: rgba(255,255,255,0.7);

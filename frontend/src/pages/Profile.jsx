@@ -4,12 +4,13 @@
  *   videos and follower / following / twin lists.
  */
 
+import { NARRA_API } from "../apiBase";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
 import "./Profile.css";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_BASE = NARRA_API;
 const LISTS = [["followers", "followerCount"], ["following", "followingCount"], ["twins", "twinCount"]];
 
 const fullUrl = (url) => (!url ? "" : url.startsWith("http") ? url : `${API_BASE}${url.startsWith("/") ? "" : "/"}${url}`);

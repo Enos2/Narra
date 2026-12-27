@@ -7,7 +7,7 @@
 .lw-center { display: grid; place-content: center; gap: 1rem; text-align: center; }
 .lw-page button { padding: 0.45rem 0.9rem; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; background: rgba(255, 255, 255, 0.05); color: #f4f1ea; font: inherit; font-size: 0.82rem; cursor: pointer; }
 .lw-page button:disabled { opacity: 0.5; cursor: wait; }
-.lw-page .lw-gold, .lw-page .lw-amounts button.on { background: #e0b35a; border-color: #e0b35a; color: #17120a; font-weight: 600; }
+.lw-page .lw-gold, .lw-page .lw-amounts button.on { background: #ff5a1f; border-color: #ff5a1f; color: #111110; font-weight: 600; }
 .lw-page .lw-danger { background: #a3121d; }
 
 .lw-stage { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--theme-bg, #030303); }
@@ -37,7 +37,7 @@
 .lw-tips h3 { margin: 0 0 0.7rem; font-size: 1rem; }
 .lw-amounts, .lw-tip-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.7rem; }
 .lw-tip-row input { flex: 1 1 200px; min-width: 0; padding: 0.6rem 1rem; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 999px; background: rgba(255, 255, 255, 0.04); color: inherit; font: inherit; }
-.lw-tips a { color: #e0b35a; }
+.lw-tips a { color: #ff5a1f; }
 .lw-tips ol { margin: 0; padding-left: 1.2rem; }
 .lw-tips li span { margin-right: 0.8rem; }
 .lw-obs code { overflow-wrap: anywhere; }

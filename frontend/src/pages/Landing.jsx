@@ -9,11 +9,12 @@
  * not playback, authentication, purchase, or creator workflows.
  */
 
+import { NARRA_API } from "../apiBase";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import "./Landing.css";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_BASE = NARRA_API;
 
 const fullUrl = (url) => {
   if (!url) return "";

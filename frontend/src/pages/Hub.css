@@ -7,7 +7,7 @@
 .hub h1 { margin: 0 0 1.5rem; font-size: clamp(2rem, 5vw, 3.4rem); }
 .hub h2 { margin: 2.2rem 0 1rem; font-size: 1.3rem; }
 .hub button { padding: 0.5rem 1.1rem; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; background: rgba(255, 255, 255, 0.04); color: inherit; font: inherit; font-size: 0.85rem; cursor: pointer; }
-.hub button.on { background: #e0b35a; border-color: #e0b35a; color: #17120a; font-weight: 600; }
+.hub button.on { background: #ff5a1f; border-color: #ff5a1f; color: #111110; font-weight: 600; }
 .hub small, .hub-muted { color: #a7a19a; }
 .hub-error { padding: 0.8rem 1rem; border-radius: 12px; background: rgba(214, 31, 44, 0.18); }
 
@@ -20,7 +20,7 @@
 .hub-filters { display: flex; gap: 0.4rem; margin-bottom: 1.2rem; }
 .hub-schedule { margin: 0; padding: 0; list-style: none; }
 .hub-schedule li { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 0.9rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-.hub-schedule time { width: 11rem; color: #e0b35a; font-size: 0.85rem; }
+.hub-schedule time { width: 11rem; color: #ff5a1f; font-size: 0.85rem; }
 .hub-schedule div { display: flex; flex: 1; flex-direction: column; min-width: 10rem; }
 
 /* ═══ END OF FILE: frontend/src/pages/Hub.css ═══ */

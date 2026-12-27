@@ -3,6 +3,7 @@
 /* eslint-disable no-unused-vars */
 // FILE: frontend/src/pages/admin/PlatformAdminDashboard.jsx
 /* eslint-disable react-hooks/exhaustive-deps */
+import { NARRA_API } from "../../apiBase";
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { Link, Navigate } from "react-router-dom";
 import axios from "axios";
@@ -30,11 +31,11 @@ function PlatformBg() {
     <svg className="pd-bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <pattern id="pd-grid" width="36" height="36" patternUnits="userSpaceOnUse">
-          <path d="M36,0 L0,0 0,36" fill="none" stroke="#3B82F6" strokeOpacity="0.04" strokeWidth="0.5"/>
+          <path d="M36,0 L0,0 0,36" fill="none" stroke="#ff5a1f" strokeOpacity="0.04" strokeWidth="0.5"/>
         </pattern>
         <radialGradient id="pd-glow" cx="50%" cy="50%" r="55%">
-          <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.06"/>
-          <stop offset="100%" stopColor="#3B82F6" stopOpacity="0"/>
+          <stop offset="0%" stopColor="#ff5a1f" stopOpacity="0.06"/>
+          <stop offset="100%" stopColor="#ff5a1f" stopOpacity="0"/>
         </radialGradient>
         <filter id="pd-blur"><feGaussianBlur stdDeviation="2"/></filter>
       </defs>
@@ -45,28 +46,28 @@ function PlatformBg() {
         <animate attributeName="x" values="0;36" dur="8s" repeatCount="indefinite"/>
       </rect>
       {traces.map((d, i) => (
-        <path key={i} d={d} fill="none" stroke="#3B82F6" strokeOpacity="0.07" strokeWidth="1.5" filter="url(#pd-blur)">
+        <path key={i} d={d} fill="none" stroke="#ff5a1f" strokeOpacity="0.07" strokeWidth="1.5" filter="url(#pd-blur)">
           <animate attributeName="stroke-opacity" values="0.07;0.18;0.07"
             dur={`${3 + i * 0.6}s`} begin={`${i * 0.4}s`} repeatCount="indefinite"/>
         </path>
       ))}
       {nodes.map(([x, y], i) => (
         <g key={i}>
-          <circle cx={x} cy={y} r="4" fill="#3B82F6" fillOpacity="0.5">
+          <circle cx={x} cy={y} r="4" fill="#ff5a1f" fillOpacity="0.5">
             <animate attributeName="r" values="4;9;4" dur={`${2 + i * 0.3}s`} begin={`${i * 0.5}s`} repeatCount="indefinite"/>
             <animate attributeName="fill-opacity" values="0.5;0;0.5" dur={`${2 + i * 0.3}s`} begin={`${i * 0.5}s`} repeatCount="indefinite"/>
           </circle>
-          <circle cx={x} cy={y} r="2" fill="#3B82F6" fillOpacity="0.8"/>
+          <circle cx={x} cy={y} r="2" fill="#ff5a1f" fillOpacity="0.8"/>
         </g>
       ))}
       {/* Moving data packets */}
-      <circle r="3.5" fill="#3B82F6" fillOpacity="0.9">
+      <circle r="3.5" fill="#ff5a1f" fillOpacity="0.9">
         <animateMotion dur="9s" repeatCount="indefinite" path="M0,170 H260 V120 H540 V170 H840 V80 H1440"/>
       </circle>
-      <circle r="3.5" fill="#60a5fa" fillOpacity="0.9">
+      <circle r="3.5" fill="#ff5a1f" fillOpacity="0.9">
         <animateMotion dur="12s" repeatCount="indefinite" begin="3s" path="M0,570 H360 V520 H660 V620 H960 V570 H1440"/>
       </circle>
-      <circle r="2.5" fill="#93c5fd" fillOpacity="0.7">
+      <circle r="2.5" fill="#ff8a5e" fillOpacity="0.7">
         <animateMotion dur="7s" repeatCount="indefinite" begin="1.5s" path="M210,0 V170 H300 V480 H250 V900"/>
       </circle>
     </svg>
@@ -110,7 +111,7 @@ export default function PlatformAdminDashboard() {
     try {
       setLoading(true); setError(null);
       const headers = { Authorization: `Bearer ${token}` };
-      const base = "http://localhost:5000";
+      const base = NARRA_API;
 
       const [usersRes, approvedRes, pendingRes, livesRes, pendingLivesRes, adStats] = await Promise.allSettled([
         axios.get(`${base}/api/admin/users`, { headers }),

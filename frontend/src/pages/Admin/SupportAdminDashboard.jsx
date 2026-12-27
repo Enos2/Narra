@@ -2,6 +2,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 /* eslint-disable no-unused-vars */
 // FILE: frontend/src/pages/admin/SupportAdminDashboard.jsx
+import { NARRA_API } from "../../apiBase";
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { Link, Navigate } from "react-router-dom";
 import axios from "axios";
@@ -127,7 +128,7 @@ export default function SupportAdminDashboard() {
       setLoading(true); 
       setError(null);
       const headers = { Authorization: `Bearer ${token}` };
-      const base = "http://localhost:5000";
+      const base = NARRA_API;
 
       const [usersRes, approvedRes, pendingRes, livesRes, adStats] = await Promise.allSettled([
         axios.get(`${base}/api/admin/users`, { headers }),
@@ -212,7 +213,7 @@ export default function SupportAdminDashboard() {
       {/* ── Header ── */}
       <header className="spd-header">
         <div className="spd-header__logo-wrap">
-          <img src={SUPPORT_LOGO} alt="Support Admin" className="spd-header__logo" />
+          <img src="/narra-mark.svg" alt="Support Admin" className="spd-header__logo" />
           <div className="spd-header__logo-ring" />
         </div>
         <div className="spd-header__text">

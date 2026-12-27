@@ -112,7 +112,7 @@ const toRgb = (hex) => {
   return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
 };
 
-const ROLE_ACCENT = { superadmin: "#FFD700", platformadmin: "#3B82F6" };
+const ROLE_ACCENT = { superadmin: "#ff5a1f", platformadmin: "#ff5a1f" };
 
 /** Plain-language help for an API error. `refresh` = the list is probably out of date. */
 const explainError = (err) => {

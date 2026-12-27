@@ -4,6 +4,7 @@
  *   preview for signed-in users and a sign-in prompt for guests.
  */
 
+import { NARRA_API } from "../apiBase";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
@@ -12,7 +13,7 @@ import UserVideoPreview from "../components/UserVideoPreview";
 import SpotlightBanner from "../components/SpotlightBanner";
 import "./Home.css";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_BASE = NARRA_API;
 const TABS = [
   ["all", "All"],
   ["movie", "Movies"],

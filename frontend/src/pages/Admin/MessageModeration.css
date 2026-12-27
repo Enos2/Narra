@@ -3,10 +3,10 @@
 
 /* ── Root ── */
 .mm-root {
-  --accent: #FFD700;
-  --border: rgba(255, 215, 0, 0.15);
-  --text-muted: rgba(255, 215, 0, 0.5);
-  --surface-tint: rgba(255, 215, 0, 0.04);
+  --accent: #ff5a1f;
+  --border: rgba(255, 90, 31, 0.15);
+  --text-muted: rgba(255, 90, 31, 0.5);
+  --surface-tint: rgba(255, 90, 31, 0.04);
   --font-d: 'Bebas Neue', sans-serif;
   --font-b: 'DM Sans', sans-serif;
   --font-m: 'DM Mono', monospace;
@@ -16,7 +16,7 @@
   position: relative;
   min-height: 100vh;
   padding: 2.5rem 2rem 5rem;
-  background: #000000;
+  background: #111110;
   color: #ffffff;
   font-family: var(--font-b);
   overflow-x: hidden;
@@ -25,17 +25,17 @@
 /* Role accent overrides — driven by data-role on parent */
 .mm-root[data-role='superadmin'],
 .mm-root[data-role='super_admin'] {
-  --accent: #FFD700;
-  --border: rgba(255, 215, 0, 0.15);
-  --text-muted: rgba(255, 215, 0, 0.45);
-  --surface-tint: rgba(255, 215, 0, 0.04);
+  --accent: #ff5a1f;
+  --border: rgba(255, 90, 31, 0.15);
+  --text-muted: rgba(255, 90, 31, 0.45);
+  --surface-tint: rgba(255, 90, 31, 0.04);
 }
 .mm-root[data-role='platformadmin'],
 .mm-root[data-role='platform_admin'] {
-  --accent: #3B82F6;
-  --border: rgba(59, 130, 246, 0.18);
-  --text-muted: rgba(59, 130, 246, 0.55);
-  --surface-tint: rgba(59, 130, 246, 0.04);
+  --accent: #ff5a1f;
+  --border: rgba(255, 90, 31, 0.18);
+  --text-muted: rgba(255, 90, 31, 0.55);
+  --surface-tint: rgba(255, 90, 31, 0.04);
 }
 .mm-root[data-role='supportadmin'],
 .mm-root[data-role='support_admin'] {
@@ -183,7 +183,7 @@
   grid-template-columns: 2fr 2.5fr 1fr 0.7fr 0.5fr;
   gap: 0;
   padding: 0.65rem 1rem;
-  background: color-mix(in srgb, var(--accent) 7%, #000000);
+  background: color-mix(in srgb, var(--accent) 7%, #111110);
   border: 1px solid var(--border);
   border-bottom: 2px solid var(--accent);
   border-radius: var(--radius) var(--radius) 0 0;
@@ -200,7 +200,7 @@
   border-radius: 0 0 var(--radius) var(--radius);
   overflow: hidden;
   margin-bottom: 1.5rem;
-  background: #000000;
+  background: #111110;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 6%, transparent);
 }
 
@@ -248,19 +248,19 @@
   letter-spacing: 0.06em;
 }
 .mm-role-tag--admin {
-  background: rgba(255, 215, 0, 0.12);
-  color: #FFD700;
-  border: 1px solid rgba(255, 215, 0, 0.3);
+  background: rgba(255, 90, 31, 0.12);
+  color: #ff5a1f;
+  border: 1px solid rgba(255, 90, 31, 0.3);
 }
 .mm-role-tag--superadmin {
-  background: rgba(255, 215, 0, 0.15);
-  color: #FFD700;
-  border: 1px solid rgba(255, 215, 0, 0.35);
+  background: rgba(255, 90, 31, 0.15);
+  color: #ff5a1f;
+  border: 1px solid rgba(255, 90, 31, 0.35);
 }
 .mm-role-tag--platformadmin {
-  background: rgba(59, 130, 246, 0.15);
-  color: #3B82F6;
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  background: rgba(255, 90, 31, 0.15);
+  color: #ff5a1f;
+  border: 1px solid rgba(255, 90, 31, 0.3);
 }
 .mm-role-tag--supportadmin {
   background: rgba(34, 197, 94, 0.15);

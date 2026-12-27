@@ -9,10 +9,11 @@
  * Targeting is handled server-side. This component just fetches and renders.
  * No emojis anywhere in this file.
  */
+import { NARRA_API } from "../apiBase";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import "./SpotlightBanner.css";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_BASE = NARRA_API;
 
 /* ─────────────────────────────────────────────
    Track impression (fire and forget)

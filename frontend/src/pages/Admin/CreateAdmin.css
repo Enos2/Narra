@@ -4,9 +4,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400&display=swap');
 
 .ca-page {
-  --accent: #FFD700;
-  --bg: #000000;
-  --border: rgba(255,215,0,0.25);
+  --accent: #ff5a1f;
+  --bg: #111110;
+  --border: rgba(255, 90, 31, 0.25);
   --radius: 10px;
   --radius-lg: 16px;
   --font-d: 'Bebas Neue', sans-serif;
@@ -16,14 +16,14 @@
   position: relative;
   min-height: 100vh;
   padding: 2.5rem 2rem 5rem;
-  background: #000000;
+  background: #111110;
   color: #FFFFFF;
   font-family: var(--font-b);
   overflow-x: hidden;
 }
 
-.ca-role-superadmin    { --accent: #FFD700; --border: rgba(255,215,0,0.25); }
-.ca-role-platformadmin { --accent: #3B82F6; --border: rgba(59,130,246,0.25); }
+.ca-role-superadmin    { --accent: #ff5a1f; --border: rgba(255, 90, 31, 0.25); }
+.ca-role-platformadmin { --accent: #ff5a1f; --border: rgba(255, 90, 31, 0.25); }
 .ca-role-supportadmin  { --accent: #22c55e; --border: rgba(34,197,94,0.25); }
 
 .ca-bg {
@@ -77,7 +77,7 @@
   display: flex;
   gap: 0.75rem;
   padding: 1rem;
-  background: #050505;
+  background: #111110;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   margin-bottom: 1.5rem;
@@ -109,13 +109,13 @@
 }
 
 .ca-alert-success {
-  background: #051005;
+  background: #191918;
   border: 1px solid rgba(34,197,94,0.3);
   color: #22c55e;
 }
 
 .ca-alert-error {
-  background: #100505;
+  background: #191918;
   border: 1px solid rgba(239,68,68,0.3);
   color: #ef4444;
 }
@@ -130,7 +130,7 @@
 }
 
 .ca-form {
-  background: #050505;
+  background: #111110;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 2rem;
@@ -154,7 +154,7 @@
 .ca-form-group select {
   width: 100%;
   padding: 0.85rem 1rem;
-  background: #000000 !important;
+  background: #111110 !important;
   border: 1px solid var(--border);
   border-radius: 8px;
   color: #FFFFFF !important;
@@ -170,10 +170,10 @@
 .ca-form-group input:-webkit-autofill:hover,
 .ca-form-group input:-webkit-autofill:focus,
 .ca-form-group input:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 1000px #000000 inset !important;
+  -webkit-box-shadow: 0 0 0 1000px #111110 inset !important;
   -webkit-text-fill-color: #FFFFFF !important;
-  background-color: #000000 !important;
-  background: #000000 !important;
+  background-color: #111110 !important;
+  background: #111110 !important;
   border-color: var(--accent);
 }
 
@@ -202,11 +202,11 @@
   background-repeat: no-repeat;
   background-position: right 1rem center;
   background-size: 14px;
-  background-color: #000000 !important;
+  background-color: #111110 !important;
 }
 
 .ca-form-group select option {
-  background: #000000 !important;
+  background: #111110 !important;
   color: #FFFFFF !important;
   padding: 0.5rem;
 }
@@ -214,7 +214,7 @@
 /* Date input dark styling */
 input[type="date"] {
   color-scheme: dark;
-  background-color: #000000 !important;
+  background-color: #111110 !important;
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator {
@@ -240,7 +240,7 @@ input[type="date"]::-webkit-datetime-edit-month-field:focus,
 input[type="date"]::-webkit-datetime-edit-day-field:focus,
 input[type="date"]::-webkit-datetime-edit-year-field:focus {
   background-color: var(--accent);
-  color: #000000;
+  color: #111110;
 }
 
 .ca-form-hint {
@@ -262,7 +262,7 @@ input[type="date"]::-webkit-datetime-edit-year-field:focus {
 
 .ca-password-btn {
   padding: 0 0.85rem;
-  background: #000000;
+  background: #111110;
   border: 1px solid var(--border);
   border-radius: 8px;
   cursor: pointer;
@@ -276,7 +276,7 @@ input[type="date"]::-webkit-datetime-edit-year-field:focus {
 .ca-password-btn:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent);
-  background: #0a0a0a;
+  background: #111110;
 }
 
 .ca-password-btn:disabled {
@@ -296,7 +296,7 @@ input[type="date"]::-webkit-datetime-edit-year-field:focus {
   align-items: center;
   gap: 0.5rem;
   padding: 0.35rem 0.85rem;
-  background: #000000;
+  background: #111110;
   border: 1px solid var(--border);
   border-radius: 6px;
   color: var(--accent);
@@ -307,7 +307,7 @@ input[type="date"]::-webkit-datetime-edit-year-field:focus {
 }
 
 .ca-generate-btn:hover:not(:disabled) {
-  background: #0a0a0a;
+  background: #111110;
   border-color: var(--accent);
 }
 
@@ -333,7 +333,7 @@ input[type="date"]::-webkit-datetime-edit-year-field:focus {
   cursor: pointer;
   transition: all 0.2s;
   background: var(--accent);
-  color: #000000;
+  color: #111110;
 }
 
 .ca-submit-btn:hover:not(:disabled) {
@@ -349,7 +349,7 @@ input[type="date"]::-webkit-datetime-edit-year-field:focus {
 .ca-cancel-btn {
   flex: 1;
   padding: 0.85rem;
-  background: #000000;
+  background: #111110;
   border: 1px solid var(--border);
   border-radius: 8px;
   color: #FFFFFF;
@@ -360,7 +360,7 @@ input[type="date"]::-webkit-datetime-edit-year-field:focus {
 }
 
 .ca-cancel-btn:hover {
-  background: #0a0a0a;
+  background: #111110;
   border-color: var(--accent);
 }
 
@@ -371,7 +371,7 @@ input[type="date"]::-webkit-datetime-edit-year-field:focus {
   gap: 0.5rem;
   margin-top: 1rem;
   padding: 0.75rem;
-  background: #0a0a0a;
+  background: #111110;
   border: 1px solid rgba(239,68,68,0.3);
   border-radius: 8px;
   font-size: 0.8rem;
@@ -387,7 +387,7 @@ input[type="date"]::-webkit-datetime-edit-year-field:focus {
 
 /* Ensure all text inputs are black background */
 input, textarea, select {
-  background-color: #000000 !important;
+  background-color: #111110 !important;
   color: #FFFFFF !important;
 }
 
@@ -396,11 +396,11 @@ input:autofill,
 input:autofill:hover,
 input:autofill:focus,
 input:autofill:active {
-  background-color: #000000 !important;
+  background-color: #111110 !important;
   background-image: none !important;
   color: #FFFFFF !important;
-  -webkit-box-shadow: 0 0 0 1000px #000000 inset !important;
-  box-shadow: 0 0 0 1000px #000000 inset !important;
+  -webkit-box-shadow: 0 0 0 1000px #111110 inset !important;
+  box-shadow: 0 0 0 1000px #111110 inset !important;
 }
 
 @media (max-width: 700px) {

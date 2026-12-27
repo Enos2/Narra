@@ -17,8 +17,8 @@ const ADMIN_LOGOS = {
 };
 
 const ROLE_ACCENT = {
-  superadmin:    "#FFD700",
-  platformadmin: "#3B82F6",
+  superadmin:    "#ff5a1f",
+  platformadmin: "#ff5a1f",
   supportadmin:  "#22ff00",
 };
 
@@ -53,7 +53,7 @@ export default function NarraVideoPlayer({
   const countdownIntervalRef = useRef(null);
   const hasShownPromptRef = useRef(false);
 
-  const accent = ROLE_ACCENT[role] || "#FFD700";
+  const accent = ROLE_ACCENT[role] || "#ff5a1f";
   const logo   = ADMIN_LOGOS[role];
 
   const [playing,  setPlaying]  = useState(false);

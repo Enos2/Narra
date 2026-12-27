@@ -19,12 +19,12 @@
 .au-logo { height: 54px; align-self: center; }
 .au h1 { margin: 0; text-align: center; font-size: 1.8rem; }
 .au-sub, .au-foot { margin: 0; text-align: center; color: #a7a19a; font-size: 0.9rem; }
-.au a { color: #e0b35a; }
+.au a { color: #ff5a1f; }
 .au-right { align-self: flex-end; font-size: 0.82rem; }
 
 .au label { display: flex; flex: 1; flex-direction: column; gap: 0.35rem; min-width: 0; color: #c9c3bb; font-size: 0.82rem; }
 .au input, .au select { box-sizing: border-box; width: 100%; padding: 0.75rem 0.9rem; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; background: #15120f; color: #f4f1ea; color-scheme: dark; font: inherit; }
-.au input:focus, .au select:focus { outline: 2px solid #e0b35a; outline-offset: 1px; }
+.au input:focus, .au select:focus { outline: 2px solid #ff5a1f; outline-offset: 1px; }
 .au-row { display: flex; flex-wrap: wrap; gap: 0.8rem; }
 .au-row label { flex-basis: 180px; }
 
@@ -36,7 +36,7 @@
 .au .au-check input { width: auto; }
 .au-meter { width: 100%; }
 
-.au-submit { padding: 0.85rem; border: 0; border-radius: 999px; background: #e0b35a; color: #17120a; font: inherit; font-weight: 600; cursor: pointer; }
+.au-submit { padding: 0.85rem; border: 0; border-radius: 999px; background: #ff5a1f; color: #111110; font: inherit; font-weight: 600; cursor: pointer; }
 .au-submit:disabled { opacity: 0.6; cursor: wait; }
 .au-error, .au-ok { margin: 0; padding: 0.7rem 0.9rem; border-radius: 10px; font-size: 0.85rem; }
 .au-error { background: rgba(214, 31, 44, 0.18); }

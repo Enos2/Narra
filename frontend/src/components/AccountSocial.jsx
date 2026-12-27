@@ -3,12 +3,13 @@
  * Purpose: Followers, following, twins and follow suggestions.
  */
 
+import { NARRA_API } from "../apiBase";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { followUser, getFollowers, getFollowing, getFollowSuggestions, getTwins } from "../requests";
 import "./AccountLists.css";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_BASE = NARRA_API;
 const fullUrl = (url) => (!url ? "" : url.startsWith("http") ? url : `${API_BASE}${url.startsWith("/") ? "" : "/"}${url}`);
 const LOADERS = { Followers: getFollowers, Following: getFollowing, Twins: getTwins };
 

@@ -9,15 +9,15 @@
 .nt h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); }
 .nt button, .nt-actions a { padding: 0.4rem 0.9rem; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; background: rgba(255, 255, 255, 0.04); color: inherit; font: inherit; font-size: 0.8rem; text-decoration: none; cursor: pointer; }
 .nt-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.2rem 0; }
-.nt .nt-tabs button.on { background: #e0b35a; border-color: #e0b35a; color: #17120a; font-weight: 600; }
+.nt .nt-tabs button.on { background: #ff5a1f; border-color: #ff5a1f; color: #111110; font-weight: 600; }
 
 .nt ul { margin: 0; padding: 0; list-style: none; }
 .nt li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.8rem; margin-bottom: 0.6rem; padding: 1rem 1.2rem; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; background: rgba(255, 255, 255, 0.02); }
-.nt li.unread { border-color: #e0b35a; background: rgba(224, 179, 90, 0.08); }
+.nt li.unread { border-color: #ff5a1f; background: rgba(255, 90, 31, 0.08); }
 .nt li > div:first-child { flex: 1; min-width: 220px; overflow-wrap: anywhere; }
 .nt li p { margin: 0.25rem 0; line-height: 1.5; }
 .nt small, .nt-muted { color: #a7a19a; }
-.nt li a { color: #e0b35a; }
+.nt li a { color: #ff5a1f; }
 .nt-actions { display: flex; align-items: center; gap: 0.4rem; }
 .nt-error { padding: 0.8rem 1rem; border-radius: 12px; background: rgba(214, 31, 44, 0.18); }
 

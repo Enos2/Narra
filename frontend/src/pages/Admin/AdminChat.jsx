@@ -12,12 +12,13 @@
  *   • Leave Chat button: archives/leaves the conversation
  */
 
+import { NARRA_API } from "../../apiBase";
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useMessages }   from '../../context/MessageContext';
 import { useAppContext } from '../../context/AppContext';
 import './AdminChat.css';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE = `${NARRA_API}/api`;
 
 /* ── helpers ── */
 function initials(name = '') {
@@ -62,8 +63,8 @@ function SuperBg() {
     <svg className="adchat-bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="adsg1" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#FFD700" stopOpacity="0.1" />
-          <stop offset="100%" stopColor="#FFD700" stopOpacity="0" />
+          <stop offset="0%" stopColor="#ff5a1f" stopOpacity="0.1" />
+          <stop offset="100%" stopColor="#ff5a1f" stopOpacity="0" />
         </radialGradient>
       </defs>
       <ellipse cx="720" cy="450" rx="480" ry="320" fill="url(#adsg1)">
@@ -71,14 +72,14 @@ function SuperBg() {
       </ellipse>
       {rays.map(({ x2, y2 }, i) => (
         <line key={i} x1="720" y1="450" x2={x2} y2={y2}
-          stroke="#FFD700" strokeOpacity="0.035" strokeWidth="1">
+          stroke="#ff5a1f" strokeOpacity="0.035" strokeWidth="1">
           <animate attributeName="stroke-opacity" values="0.035;0.08;0.035"
             dur={`${4 + (i % 4)}s`} begin={`${i * 0.18}s`} repeatCount="indefinite" />
         </line>
       ))}
       {[120, 220, 340].map((r, i) => (
         <rect key={i} x={720 - r * 0.707} y={450 - r * 0.707} width={r * 1.414} height={r * 1.414}
-          fill="none" stroke="#FFD700" strokeOpacity="0.06" strokeWidth="1"
+          fill="none" stroke="#ff5a1f" strokeOpacity="0.06" strokeWidth="1"
           transform="rotate(45 720 450)">
           <animateTransform attributeName="transform" type="rotate" from="45 720 450" to="90 720 450" dur={`${20 + i * 6}s`} repeatCount="indefinite" />
         </rect>
@@ -97,22 +98,22 @@ function PlatformBg() {
     <svg className="adchat-bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <pattern id="adpbg" width="34" height="34" patternUnits="userSpaceOnUse">
-          <path d="M34,0 L0,0 0,34" fill="none" stroke="#4f6ef7" strokeOpacity="0.035" strokeWidth="0.5" />
+          <path d="M34,0 L0,0 0,34" fill="none" stroke="#ff5a1f" strokeOpacity="0.035" strokeWidth="0.5" />
         </pattern>
       </defs>
       <rect width="1440" height="900" fill="url(#adpbg)" />
       {traces.map((d, i) => (
-        <path key={i} d={d} fill="none" stroke="#4f6ef7" strokeOpacity="0.07" strokeWidth="1.5">
+        <path key={i} d={d} fill="none" stroke="#ff5a1f" strokeOpacity="0.07" strokeWidth="1.5">
           <animate attributeName="stroke-opacity" values="0.07;0.18;0.07" dur={`${3 + i * 0.7}s`} begin={`${i * 0.4}s`} repeatCount="indefinite" />
         </path>
       ))}
       {nodes.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r="4" fill="#4f6ef7" fillOpacity="0.4">
+        <circle key={i} cx={x} cy={y} r="4" fill="#ff5a1f" fillOpacity="0.4">
           <animate attributeName="r" values="4;9;4" dur={`${2 + i * 0.35}s`} begin={`${i * 0.55}s`} repeatCount="indefinite" />
           <animate attributeName="fill-opacity" values="0.4;0;0.4" dur={`${2 + i * 0.35}s`} begin={`${i * 0.55}s`} repeatCount="indefinite" />
         </circle>
       ))}
-      <circle r="3.5" fill="#4f6ef7" fillOpacity="0.9">
+      <circle r="3.5" fill="#ff5a1f" fillOpacity="0.9">
         <animateMotion dur="9s" repeatCount="indefinite" path="M0,180 H280 V130 H560 V180 H860 V90 H1440" />
       </circle>
     </svg>
@@ -424,16 +425,16 @@ export default function AdminChat() {
   // Get theme color for role-based styling
   const getThemeColor = () => {
     switch(normalizedRole) {
-      case 'superadmin': return '#FFD700';
-      case 'platformadmin': return '#3B82F6';
+      case 'superadmin': return '#ff5a1f';
+      case 'platformadmin': return '#ff5a1f';
       case 'supportadmin': return '#22c55e';
-      default: return '#FFD700';
+      default: return '#ff5a1f';
     }
   };
 
   const themeColor = getThemeColor();
-  const accentRgb = themeColor === '#FFD700' ? '255, 215, 0' : 
-                    themeColor === '#3B82F6' ? '59, 130, 246' : 
+  const accentRgb = themeColor === '#ff5a1f' ? '255, 215, 0' : 
+                    themeColor === '#ff5a1f' ? '59, 130, 246' : 
                     '34, 197, 94';
 
   return (

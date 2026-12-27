@@ -65,8 +65,8 @@ function SuperBg() {
     <svg className="cc-bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="cc-sg1" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#FFD700" stopOpacity="0.13" />
-          <stop offset="100%" stopColor="#FFD700" stopOpacity="0" />
+          <stop offset="0%" stopColor="#ff5a1f" stopOpacity="0.13" />
+          <stop offset="100%" stopColor="#ff5a1f" stopOpacity="0" />
         </radialGradient>
       </defs>
       <ellipse cx="720" cy="450" rx="480" ry="320" fill="url(#cc-sg1)">
@@ -74,7 +74,7 @@ function SuperBg() {
       </ellipse>
       {rays.map(({ x2, y2 }, i) => (
         <line key={i} x1="720" y1="450" x2={x2} y2={y2}
-          stroke="#FFD700" strokeOpacity="0.045" strokeWidth="1">
+          stroke="#ff5a1f" strokeOpacity="0.045" strokeWidth="1">
           <animate attributeName="stroke-opacity" values="0.045;0.1;0.045"
             dur={`${4 + (i % 4)}s`} begin={`${i * 0.18}s`} repeatCount="indefinite" />
         </line>
@@ -82,7 +82,7 @@ function SuperBg() {
       {[110, 200, 310, 440].map((r, i) => (
         <rect key={i} x={720 - r * 0.707} y={450 - r * 0.707}
           width={r * 1.414} height={r * 1.414}
-          fill="none" stroke="#FFD700" strokeOpacity="0.07" strokeWidth="1"
+          fill="none" stroke="#ff5a1f" strokeOpacity="0.07" strokeWidth="1"
           transform="rotate(45 720 450)">
           <animateTransform attributeName="transform" type="rotate"
             from="45 720 450" to="90 720 450" dur={`${18 + i * 5}s`} repeatCount="indefinite" />
@@ -101,17 +101,17 @@ function PlatformBg() {
     <svg className="cc-bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <pattern id="cc-pbg" width="34" height="34" patternUnits="userSpaceOnUse">
-          <path d="M34,0 L0,0 0,34" fill="none" stroke="#4f6ef7" strokeOpacity="0.04" strokeWidth="0.5" />
+          <path d="M34,0 L0,0 0,34" fill="none" stroke="#ff5a1f" strokeOpacity="0.04" strokeWidth="0.5" />
         </pattern>
       </defs>
       <rect width="1440" height="900" fill="url(#cc-pbg)" />
       {traces.map((d, i) => (
-        <path key={i} d={d} fill="none" stroke="#4f6ef7" strokeOpacity="0.08" strokeWidth="1.5">
+        <path key={i} d={d} fill="none" stroke="#ff5a1f" strokeOpacity="0.08" strokeWidth="1.5">
           <animate attributeName="stroke-opacity" values="0.08;0.2;0.08"
             dur={`${3 + i}s`} repeatCount="indefinite" />
         </path>
       ))}
-      <circle r="3.5" fill="#4f6ef7" fillOpacity="0.9">
+      <circle r="3.5" fill="#ff5a1f" fillOpacity="0.9">
         <animateMotion dur="9s" repeatCount="indefinite" path="M0,180 H280 V130 H560 V180 H860 V90 H1440" />
       </circle>
     </svg>

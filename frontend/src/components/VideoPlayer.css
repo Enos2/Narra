@@ -9,7 +9,7 @@
 .vp:hover .vp-bar, .vp:focus-within .vp-bar, .vp-paused .vp-bar { opacity: 1; }
 .vp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.8rem; }
 .vp .vp-row button, .vp .vp-row select { padding: 0.3rem 0.65rem; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; background: rgba(0, 0, 0, 0.5); color: #fff; font: inherit; cursor: pointer; }
-.vp input[type="range"] { accent-color: #e0b35a; cursor: pointer; }
+.vp input[type="range"] { accent-color: #ff5a1f; cursor: pointer; }
 .vp .vp-seek { display: block; width: 100%; margin: 0 0 0.4rem; }
 .vp-volume { width: 80px; }
 .vp-spacer { flex: 1; }

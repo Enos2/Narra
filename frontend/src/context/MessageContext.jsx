@@ -13,6 +13,7 @@
  * NEW: deleteMessage now takes a scope ('me' | 'everyone')
  */
 
+import { NARRA_API } from "../apiBase";
 import React, {
   createContext,
   useContext,
@@ -27,9 +28,7 @@ import { useAppContext } from './AppContext';
 const MessageContext = createContext(null);
 
 // API_BASE - remove /api if present, we'll add it back in fetch calls
-const API_BASE = import.meta.env.VITE_API_URL 
-  ? import.meta.env.VITE_API_URL.replace(/\/api$/, '') 
-  : 'http://localhost:5000';
+const API_BASE = NARRA_API;
 const SOCKET_URL = API_BASE;
 
 console.log('🔧 MessageContext API_BASE:', API_BASE);

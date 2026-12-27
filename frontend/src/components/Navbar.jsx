@@ -9,6 +9,7 @@
  * message counts and authentication actions are retained.
  */
 
+import { NARRA_API } from "../apiBase";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
@@ -16,7 +17,7 @@ import { useMessages } from "../context/MessageContext";
 import { useGuest } from "../context/GuestContext";
 import "./Navbar.css";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_BASE = NARRA_API;
 
 const avatarUrl = (path) => {
   if (!path) return null;

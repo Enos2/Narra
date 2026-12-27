@@ -4,7 +4,7 @@
 .admin-layout {
   display: flex;
   min-height: 100vh;
-  background: #000000;
+  background: #111110;
   position: relative;
 }
 
@@ -22,7 +22,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #000000;
+  color: #111110;
 }
 
 .admin-sidebar-toggle .toggle-icon {
@@ -195,7 +195,7 @@
   flex: 1;
   margin-left: 260px;
   transition: margin-left 0.3s ease;
-  background: #000000;
+  background: #111110;
   position: relative;
   z-index: 2;
 }
@@ -207,7 +207,7 @@
 .admin-content {
   padding: 24px;
   min-height: 100vh;
-  background: #000000;
+  background: #111110;
   position: relative;
   z-index: 2;
 }
@@ -218,11 +218,11 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #0a0a0a;
+  background: #111110;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1a1a1a;
+  background: #191918;
   border-radius: 3px;
 }
 

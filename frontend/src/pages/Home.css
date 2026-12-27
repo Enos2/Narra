@@ -17,15 +17,15 @@
     linear-gradient(90deg, rgba(0, 0, 0, 0.85), transparent 70%);
 }
 .hm-hero-text { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; max-width: 40rem; padding: 0 5vw 2rem; }
-.hm-hero-text p { margin: 0; color: #e0b35a; text-transform: uppercase; letter-spacing: 0.3em; font-size: 0.72rem; }
+.hm-hero-text p { margin: 0; color: #ff5a1f; text-transform: uppercase; letter-spacing: 0.3em; font-size: 0.72rem; }
 .hm-hero-text h1 { margin: 0; font-size: clamp(2.2rem, 6vw, 4.5rem); line-height: 1; }
 .hm-hero-text span { color: #c9c3bb; line-height: 1.6; }
 .hm-hero-text small { color: #a7a19a; }
 
-.hm .hm-gold { display: inline-block; padding: 0.75rem 1.6rem; border: 0; border-radius: 999px; background: #e0b35a; color: #17120a; font-weight: 600; text-decoration: none; }
+.hm .hm-gold { display: inline-block; padding: 0.75rem 1.6rem; border: 0; border-radius: 999px; background: #ff5a1f; color: #111110; font-weight: 600; text-decoration: none; }
 .hm-dots { display: flex; gap: 0.4rem; margin-top: 0.6rem; }
 .hm-dots button { width: 22px; height: 4px; padding: 0; border: 0; border-radius: 4px; background: rgba(255, 255, 255, 0.25); }
-.hm-dots button.on { width: 44px; background: #e0b35a; }
+.hm-dots button.on { width: 44px; background: #ff5a1f; }
 
 .hm-body { padding: 1rem 5vw 4rem; }
 .hm-no-hero { padding-top: 80px; }
@@ -56,7 +56,7 @@
 .hm-live small { color: #a7a19a; }
 
 .hm-note { color: #a7a19a; text-align: center; padding: 2rem 0; }
-.hm-note a { color: #e0b35a; }
+.hm-note a { color: #ff5a1f; }
 .hm-modal { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 1rem; background: rgba(0, 0, 0, 0.8); }
 .hm-modal > div { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; width: min(100%, 340px); padding: 2rem; border-radius: 20px; background: #12100e; text-align: center; }
 .hm-modal a { color: inherit; }

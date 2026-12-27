@@ -12,6 +12,7 @@
    FIXED: Changed from sessionStorage to localStorage for persistent login across tabs
 */
 
+import { NARRA_API } from "../apiBase";
 import React, {
   createContext,
   useContext,
@@ -73,7 +74,7 @@ const getStorageKeys = (role) => ({
 const ensureAbsoluteUrl = (path) => {
   if (!path) return null;
   if (path.startsWith("http") || path.startsWith("data:")) return path;
-  const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+  const API_BASE = NARRA_API;
   const baseUrl = API_BASE.replace("/api", "");
   return `${baseUrl}${path.startsWith("/") ? path : "/" + path}`;
 };

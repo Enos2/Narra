@@ -15,6 +15,7 @@
    FIXED: Added loading state for token readiness
    ===================================================== */
 
+import { NARRA_API } from "../apiBase";
 import React, { createContext, useContext, useCallback, useState, useEffect, useRef } from 'react';
 import { useAppContext } from './AppContext';
 import {
@@ -40,7 +41,7 @@ export const AdminContext = createContext(null);
 const ensureAbsoluteUrl = (path) => {
   if (!path) return null;
   if (path.startsWith('http') || path.startsWith('data:')) return path;
-  const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+  const API_BASE = NARRA_API;
   const baseUrl = API_BASE.replace('/api', '');
   return `${baseUrl}${path.startsWith('/') ? path : '/' + path}`;
 };

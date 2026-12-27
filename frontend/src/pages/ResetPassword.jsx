@@ -3,12 +3,13 @@
  * Purpose: Set a new password from the e-mailed link.
  */
 
+import { NARRA_API } from "../apiBase";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import logo from "../assets/narra-logo.png";
 import "./Auth.css";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_BASE = NARRA_API;
 
 export default function ResetPassword() {
   const { token } = useParams();

@@ -4,10 +4,11 @@
  *   The message is rendered as plain text.
  */
 
+import { NARRA_API } from "../apiBase";
 import { useEffect, useState } from "react";
 import "./AnnouncementBanner.css";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_BASE = NARRA_API;
 const KEY = "narra_dismissed_announcement";
 
 const readDismissed = () => {

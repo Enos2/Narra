@@ -1,5 +1,6 @@
 /* eslint-disable no-unused-vars */
 // File: src/components/VideoPreviewModal.jsx
+import { NARRA_API } from "../apiBase";
 import React from 'react';
 
 const VideoPreviewModal = ({ video, previewType, onClose, mediaBaseUrl }) => {
@@ -8,7 +9,7 @@ const VideoPreviewModal = ({ video, previewType, onClose, mediaBaseUrl }) => {
   const getFullUrl = (url) => {
     if (!url) return null;
     if (url.startsWith('http')) return url;
-    return `${mediaBaseUrl || 'http://localhost:5000'}${url.startsWith('/') ? url : `/${url}`}`;
+    return `${mediaBaseUrl || NARRA_API}${url.startsWith('/') ? url : `/${url}`}`;
   };
 
   const renderContent = () => {

@@ -16,7 +16,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #030303;
+  background: #111110;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   position: relative;
   overflow-x: hidden;
@@ -28,7 +28,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #8b0000, #cc0000, #8b0000, transparent);
+  background: linear-gradient(90deg, transparent, #ff5a1f, #ff5a1f, #ff5a1f, transparent);
   z-index: 10;
   animation: pulse 3s ease-in-out infinite;
   pointer-events: none;
@@ -53,7 +53,7 @@
 /* Base claw marks */
 .admin-login-page .admin-claw-background .claw {
   position: absolute;
-  background: rgba(139, 0, 0, 0.25);
+  background: rgba(255, 90, 31, 0.25);
   width: 100px;
   height: 100px;
   border-radius: 0 0 0 50px;
@@ -64,7 +64,7 @@
 .admin-login-page .admin-claw-background .claw::after {
   content: '';
   position: absolute;
-  background: rgba(180, 0, 0, 0.3);
+  background: rgba(255, 90, 31, 0.3);
   width: 35px;
   height: 70px;
   border-radius: 0 0 0 35px;
@@ -101,7 +101,7 @@
 .admin-login-page .admin-claw-background .scar-diagonal {
   position: absolute;
   height: 2px;
-  background: linear-gradient(135deg, #8b0000, #cc0000, transparent);
+  background: linear-gradient(135deg, #ff5a1f, #ff5a1f, transparent);
   transform-origin: left center;
   opacity: 0.6;
   animation: adminScarFloat 6s ease-in-out infinite;
@@ -122,7 +122,7 @@
 .admin-login-page .admin-claw-background .scratch-horizontal {
   position: absolute;
   height: 2px;
-  background: linear-gradient(90deg, #8b0000, #cc0000, transparent);
+  background: linear-gradient(90deg, #ff5a1f, #ff5a1f, transparent);
   opacity: 0.55;
   animation: adminScratchPulse 4s ease-in-out infinite;
 }
@@ -142,7 +142,7 @@
 .admin-login-page .admin-claw-background .scratch-vertical {
   position: absolute;
   width: 2px;
-  background: linear-gradient(180deg, #8b0000, #cc0000, transparent);
+  background: linear-gradient(180deg, #ff5a1f, #ff5a1f, transparent);
   opacity: 0.55;
   animation: adminScratchVertical 5s ease-in-out infinite;
 }
@@ -168,7 +168,7 @@
 .admin-login-page .admin-claw-background .triple-claw span {
   position: absolute;
   width: 2px;
-  background: linear-gradient(180deg, #8b0000, #cc0000, transparent);
+  background: linear-gradient(180deg, #ff5a1f, #ff5a1f, transparent);
   height: 100%;
   opacity: 0.6;
   animation: adminClawScratch 3s ease-in-out infinite;
@@ -201,7 +201,7 @@
   position: absolute;
   width: 38px;
   height: 2px;
-  background: linear-gradient(90deg, #8b0000, #cc0000);
+  background: linear-gradient(90deg, #ff5a1f, #ff5a1f);
   top: 50%;
   left: 0;
 }
@@ -252,8 +252,8 @@
   background: rgba(5, 5, 5, 0.7);
   backdrop-filter: blur(2px);
   z-index: 2;
-  border: 1px solid rgba(139, 0, 0, 0.3);
-  box-shadow: 0 0 50px rgba(139, 0, 0, 0.1);
+  border: 1px solid rgba(255, 90, 31, 0.3);
+  box-shadow: 0 0 50px rgba(255, 90, 31, 0.1);
   margin: 60px 20px;
   position: relative;
   overflow: hidden;
@@ -267,8 +267,8 @@
     45deg,
     transparent,
     transparent 30px,
-    rgba(139, 0, 0, 0.02) 30px,
-    rgba(139, 0, 0, 0.02) 60px
+    rgba(255, 90, 31, 0.02) 30px,
+    rgba(255, 90, 31, 0.02) 60px
   );
   pointer-events: none;
 }
@@ -276,13 +276,13 @@
 /* Left Panel - Visual */
 .admin-login-page .admin-visual-panel {
   flex: 1;
-  background: linear-gradient(135deg, #0a0a0a, #030303);
+  background: linear-gradient(135deg, #111110, #111110);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 40px;
   position: relative;
-  border-right: 1px solid rgba(139, 0, 0, 0.3);
+  border-right: 1px solid rgba(255, 90, 31, 0.3);
 }
 
 .admin-login-page .admin-visual-content {
@@ -304,7 +304,7 @@
 .admin-login-page .slash {
   width: 2px;
   height: 40px;
-  background: linear-gradient(180deg, #8b0000, transparent);
+  background: linear-gradient(180deg, #ff5a1f, transparent);
   transform: rotate(-25deg);
 }
 
@@ -324,7 +324,7 @@
 .admin-login-page .logo-glint {
   position: absolute;
   inset: -8px;
-  border: 1px solid rgba(139, 0, 0, 0.5);
+  border: 1px solid rgba(255, 90, 31, 0.5);
   border-radius: 50%;
   animation: glint 3s ease-in-out infinite;
 }
@@ -342,7 +342,7 @@
   text-transform: uppercase;
   margin-bottom: 8px;
   line-height: 1.2;
-  text-shadow: 0 0 20px rgba(139, 0, 0, 0.5);
+  text-shadow: 0 0 20px rgba(255, 90, 31, 0.5);
 }
 
 .admin-login-page .visual-tagline {
@@ -375,26 +375,26 @@
 }
 
 .admin-login-page .rank-card.super {
-  border: 2px solid #ffd700;
-  box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+  border: 2px solid #ff5a1f;
+  box-shadow: 0 0 20px rgba(255, 90, 31, 0.3);
   animation-delay: 0s;
 }
 
 .admin-login-page .rank-card.super:hover {
   border: 2px solid #ffaa00;
-  box-shadow: 0 0 35px rgba(255, 215, 0, 0.6);
+  box-shadow: 0 0 35px rgba(255, 90, 31, 0.6);
   transform: scaleY(1.2) translateY(-5px);
 }
 
 .admin-login-page .rank-card.platform {
-  border: 2px solid #043ede;
-  box-shadow: 0 0 20px rgba(4, 62, 222, 0.3);
+  border: 2px solid #ff5a1f;
+  box-shadow: 0 0 20px rgba(255, 90, 31, 0.3);
   animation-delay: 0.3s;
 }
 
 .admin-login-page .rank-card.platform:hover {
-  border: 2px solid #3b82f6;
-  box-shadow: 0 0 35px rgba(4, 62, 222, 0.6);
+  border: 2px solid #ff5a1f;
+  box-shadow: 0 0 35px rgba(255, 90, 31, 0.6);
   transform: scaleY(1.2) translateY(-5px);
 }
 
@@ -425,13 +425,13 @@
 }
 
 .admin-login-page .rank-glow.gold {
-  background: linear-gradient(90deg, #ffd700, #ffaa00, #ffd700);
-  box-shadow: 0 0 20px #ffd700, 0 0 8px #ffaa00;
+  background: linear-gradient(90deg, #ff5a1f, #ffaa00, #ff5a1f);
+  box-shadow: 0 0 20px #ff5a1f, 0 0 8px #ffaa00;
 }
 
 .admin-login-page .rank-glow.blue {
-  background: linear-gradient(90deg, #043ede, #3b82f6, #043ede);
-  box-shadow: 0 0 20px #043ede, 0 0 8px #3b82f6;
+  background: linear-gradient(90deg, #ff5a1f, #ff5a1f, #ff5a1f);
+  box-shadow: 0 0 20px #ff5a1f, 0 0 8px #ff5a1f;
 }
 
 .admin-login-page .rank-glow.green {
@@ -466,13 +466,13 @@
 }
 
 .admin-login-page .rank-card.super .rank-name {
-  color: #ffd700;
-  text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+  color: #ff5a1f;
+  text-shadow: 0 0 5px rgba(255, 90, 31, 0.5);
 }
 
 .admin-login-page .rank-card.platform .rank-name {
-  color: #3b82f6;
-  text-shadow: 0 0 5px rgba(59, 130, 246, 0.5);
+  color: #ff5a1f;
+  text-shadow: 0 0 5px rgba(255, 90, 31, 0.5);
 }
 
 .admin-login-page .rank-card.support .rank-name {
@@ -491,7 +491,7 @@
 .admin-login-page .grip-mark {
   width: 40px;
   height: 2px;
-  background: #8b0000;
+  background: #ff5a1f;
   margin: 0 auto;
   position: relative;
 }
@@ -502,7 +502,7 @@
   position: absolute;
   width: 8px;
   height: 8px;
-  background: #8b0000;
+  background: #ff5a1f;
   border-radius: 50%;
   top: -3px;
 }
@@ -513,7 +513,7 @@
 .admin-login-page .blood-drip {
   width: 2px;
   height: 20px;
-  background: #8b0000;
+  background: #ff5a1f;
   margin: 15px auto 0;
   animation: drip 2s ease-in-out infinite;
 }
@@ -547,7 +547,7 @@
 .admin-login-page .header-scar {
   width: 50px;
   height: 3px;
-  background: #8b0000;
+  background: #ff5a1f;
   margin: 0 auto 12px;
   position: relative;
 }
@@ -558,7 +558,7 @@
   position: absolute;
   width: 12px;
   height: 3px;
-  background: #8b0000;
+  background: #ff5a1f;
   top: 0;
 }
 
@@ -594,7 +594,7 @@
 }
 
 .admin-login-page .alert.error {
-  border-left-color: #8b0000;
+  border-left-color: #ff5a1f;
   color: #ff6b6b;
 }
 
@@ -613,7 +613,7 @@
   transform: translateY(-50%);
   width: 2px;
   height: 0;
-  background: #8b0000;
+  background: #ff5a1f;
   transition: height 0.3s ease;
 }
 
@@ -621,7 +621,7 @@
   width: 100%;
   padding: 12px 40px 12px 16px;
   background: rgba(10, 10, 10, 0.8);
-  border: 1px solid rgba(139, 0, 0, 0.3);
+  border: 1px solid rgba(255, 90, 31, 0.3);
   color: #ffffff;
   font-size: 13px;
   transition: all 0.3s ease;
@@ -630,9 +630,9 @@
 
 .admin-login-page .input-group input:focus {
   outline: none;
-  border-color: #8b0000;
-  background: #0a0a0a;
-  box-shadow: 0 0 12px rgba(139, 0, 0, 0.2);
+  border-color: #ff5a1f;
+  background: #111110;
+  box-shadow: 0 0 12px rgba(255, 90, 31, 0.2);
 }
 
 .admin-login-page .input-group.focused .input-rip {
@@ -645,7 +645,7 @@
   left: 0;
   width: 0;
   height: 1px;
-  background: linear-gradient(90deg, #8b0000, transparent);
+  background: linear-gradient(90deg, #ff5a1f, transparent);
   transition: width 0.4s ease;
 }
 
@@ -668,7 +668,7 @@
   transition: color 0.2s ease;
 }
 
-.admin-login-page .password-eye:hover { color: #8b0000; }
+.admin-login-page .password-eye:hover { color: #ff5a1f; }
 
 /* Form Options */
 .admin-login-page .form-options {
@@ -694,14 +694,14 @@
 .admin-login-page .checkmark-box {
   width: 14px;
   height: 14px;
-  border: 1px solid rgba(139, 0, 0, 0.5);
+  border: 1px solid rgba(255, 90, 31, 0.5);
   background: transparent;
   transition: all 0.2s ease;
 }
 
 .admin-login-page .checkmark input:checked ~ .checkmark-box {
-  background: #8b0000;
-  border-color: #8b0000;
+  background: #ff5a1f;
+  border-color: #ff5a1f;
 }
 
 .admin-login-page .checkmark-text {
@@ -719,7 +719,7 @@
 }
 
 .admin-login-page .forgot-link:hover {
-  color: #8b0000;
+  color: #ff5a1f;
 }
 
 /* Submit Button */
@@ -727,7 +727,7 @@
   width: 100%;
   padding: 12px;
   background: transparent;
-  border: 1px solid rgba(139, 0, 0, 0.5);
+  border: 1px solid rgba(255, 90, 31, 0.5);
   color: #ffffff;
   font-size: 11px;
   font-weight: 600;
@@ -747,7 +747,7 @@
   left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(139, 0, 0, 0.3), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 90, 31, 0.3), transparent);
   transition: left 0.5s ease;
 }
 
@@ -756,8 +756,8 @@
 }
 
 .admin-login-page .submit-button:hover {
-  border-color: #8b0000;
-  background: rgba(139, 0, 0, 0.1);
+  border-color: #ff5a1f;
+  background: rgba(255, 90, 31, 0.1);
   transform: translateY(-1px);
 }
 
@@ -779,7 +779,7 @@
 }
 
 .admin-login-page .divider-text {
-  background: #030303;
+  background: #111110;
   padding: 0 12px;
   font-size: 9px;
   color: #6b6b6b;
@@ -794,7 +794,7 @@
   left: 0;
   right: 0;
   height: 1px;
-  background: rgba(139, 0, 0, 0.3);
+  background: rgba(255, 90, 31, 0.3);
   z-index: 0;
 }
 
@@ -812,7 +812,7 @@
 }
 
 .admin-login-page .back-link:hover {
-  color: #8b0000;
+  color: #ff5a1f;
 }
 
 /* Security Mark */
@@ -822,7 +822,7 @@
   right: -20px;
   width: 60px;
   height: 60px;
-  background: radial-gradient(circle, rgba(139, 0, 0, 0.1), transparent);
+  background: radial-gradient(circle, rgba(255, 90, 31, 0.1), transparent);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -837,7 +837,7 @@
 
   .admin-login-page .admin-visual-panel {
     border-right: none;
-    border-bottom: 1px solid rgba(139, 0, 0, 0.3);
+    border-bottom: 1px solid rgba(255, 90, 31, 0.3);
     padding: 30px;
   }
 

@@ -8,6 +8,7 @@
  * Theme: Black canvas, role-based animated SVG — matches AdminAuditLogs
  * No emojis anywhere in this file.
  */
+import { NARRA_API } from "../../apiBase";
 import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAppContext } from "../../context/AppContext";
@@ -40,7 +41,7 @@ const CONTINENTS = [
   { value: "SA", label: "South America" },
 ];
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_BASE = NARRA_API;
 
 /* ─────────────────────────────────────────────
    Animated SVG backgrounds — matching AdminAuditLogs
@@ -54,8 +55,8 @@ function SuperBg() {
     <svg className="ce-bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="ce-sg1" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#FFD700" stopOpacity="0.13" />
-          <stop offset="100%" stopColor="#FFD700" stopOpacity="0" />
+          <stop offset="0%" stopColor="#ff5a1f" stopOpacity="0.13" />
+          <stop offset="100%" stopColor="#ff5a1f" stopOpacity="0" />
         </radialGradient>
       </defs>
       <ellipse cx="720" cy="450" rx="480" ry="320" fill="url(#ce-sg1)">
@@ -63,7 +64,7 @@ function SuperBg() {
       </ellipse>
       {rays.map(({ x2, y2 }, i) => (
         <line key={i} x1="720" y1="450" x2={x2} y2={y2}
-          stroke="#FFD700" strokeOpacity="0.045" strokeWidth="1">
+          stroke="#ff5a1f" strokeOpacity="0.045" strokeWidth="1">
           <animate attributeName="stroke-opacity" values="0.045;0.1;0.045"
             dur={`${4 + (i % 4)}s`} begin={`${i * 0.18}s`} repeatCount="indefinite" />
         </line>
@@ -71,7 +72,7 @@ function SuperBg() {
       {[110, 200, 310, 440].map((r, i) => (
         <rect key={i} x={720 - r * 0.707} y={450 - r * 0.707}
           width={r * 1.414} height={r * 1.414}
-          fill="none" stroke="#FFD700" strokeOpacity="0.07" strokeWidth="1"
+          fill="none" stroke="#ff5a1f" strokeOpacity="0.07" strokeWidth="1"
           transform="rotate(45 720 450)">
           <animateTransform attributeName="transform" type="rotate"
             from="45 720 450" to="90 720 450" dur={`${18 + i * 5}s`} repeatCount="indefinite" />
@@ -86,16 +87,16 @@ function PlatformBg() {
     <svg className="ce-bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <pattern id="ce-pbg" width="34" height="34" patternUnits="userSpaceOnUse">
-          <path d="M34,0 L0,0 0,34" fill="none" stroke="#4f6ef7" strokeOpacity="0.04" strokeWidth="0.5" />
+          <path d="M34,0 L0,0 0,34" fill="none" stroke="#ff5a1f" strokeOpacity="0.04" strokeWidth="0.5" />
         </pattern>
       </defs>
       <rect width="1440" height="900" fill="url(#ce-pbg)" />
       {["M0,180 H280 V130 H560 V180 H860 V90 H1440", "M0,580 H380 V530 H680 V630 H980 V580 H1440"].map((d, i) => (
-        <path key={i} d={d} fill="none" stroke="#4f6ef7" strokeOpacity="0.08" strokeWidth="1.5">
+        <path key={i} d={d} fill="none" stroke="#ff5a1f" strokeOpacity="0.08" strokeWidth="1.5">
           <animate attributeName="stroke-opacity" values="0.08;0.2;0.08" dur={`${3 + i}s`} repeatCount="indefinite" />
         </path>
       ))}
-      <circle r="3.5" fill="#4f6ef7" fillOpacity="0.9">
+      <circle r="3.5" fill="#ff5a1f" fillOpacity="0.9">
         <animateMotion dur="9s" repeatCount="indefinite" path="M0,180 H280 V130 H560 V180 H860 V90 H1440" />
       </circle>
     </svg>

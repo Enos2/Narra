@@ -3,12 +3,13 @@
  * Purpose: Notification list with filters, mark as read and delete.
  */
 
+import { NARRA_API } from "../apiBase";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
 import "./Notifications.css";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_BASE = NARRA_API;
 const TABS = ["All", "Unread", "Messages", "Wallet"];
 
 // Only follow links that stay inside the app.

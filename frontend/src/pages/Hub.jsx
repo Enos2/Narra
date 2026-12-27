@@ -4,12 +4,13 @@
  *   video library.
  */
 
+import { NARRA_API } from "../apiBase";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
 import "./Hub.css";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_BASE = NARRA_API;
 const FILTERS = [["all", "All"], ["movie", "Movies"], ["series", "Series"]];
 
 const fullUrl = (url) => (!url ? "" : url.startsWith("http") ? url : `${API_BASE}${url.startsWith("/") ? "" : "/"}${url}`);

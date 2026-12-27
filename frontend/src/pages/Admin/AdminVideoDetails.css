@@ -5,17 +5,17 @@
 
 /* ── Variables ─────────────────────────────── */
 .avd-page {
-  --n-bg: #060606;
-  --n-void: #090909;
-  --n-s1: #0f0f0f;
-  --n-s2: #141414;
-  --n-s3: #1a1a1a;
-  --n-line: rgba(180, 0, 0, 0.18);
-  --n-line-h: rgba(220, 0, 0, 0.4);
-  --n-red: #8b0000;
-  --n-red2: #b80000;
+  --n-bg: #111110;
+  --n-void: #111110;
+  --n-s1: #191918;
+  --n-s2: #191918;
+  --n-s3: #191918;
+  --n-line: rgba(255, 90, 31, 0.18);
+  --n-line-h: rgba(255, 90, 31, 0.4);
+  --n-red: #ff5a1f;
+  --n-red2: #ff5a1f;
   --n-red3: #e03030;
-  --n-glow: rgba(180, 0, 0, 0.14);
+  --n-glow: rgba(255, 90, 31, 0.14);
   --n-text: #e8e6e1;
   --n-sub: #9a8e8a;
   --n-dim: #5a4e4a;
@@ -32,16 +32,16 @@
 
 /* Role-based accent overrides */
 .avd-role-superadmin {
-  --accent: #FFD700;
-  --accent-dim: rgba(255, 215, 0, 0.12);
-  --accent-glow: 0 0 20px rgba(255, 215, 0, 0.3);
-  --border: rgba(255, 215, 0, 0.14);
+  --accent: #ff5a1f;
+  --accent-dim: rgba(255, 90, 31, 0.12);
+  --accent-glow: 0 0 20px rgba(255, 90, 31, 0.3);
+  --border: rgba(255, 90, 31, 0.14);
 }
 .avd-role-platformadmin {
-  --accent: #3B82F6;
-  --accent-dim: rgba(59, 130, 246, 0.12);
-  --accent-glow: 0 0 20px rgba(59, 130, 246, 0.3);
-  --border: rgba(59, 130, 246, 0.14);
+  --accent: #ff5a1f;
+  --accent-dim: rgba(255, 90, 31, 0.12);
+  --accent-glow: 0 0 20px rgba(255, 90, 31, 0.3);
+  --border: rgba(255, 90, 31, 0.14);
 }
 .avd-role-supportadmin {
   --accent: #22c55e;
@@ -156,7 +156,7 @@
   overflow: hidden;
   border: 1px solid var(--border);
   box-shadow: 0 8px 48px rgba(0, 0, 0, 0.7), 0 0 28px var(--accent-glow);
-  background: #000;
+  background: #111110;
   margin-bottom: 24px;
 }
 
@@ -164,7 +164,7 @@
   position: relative;
   aspect-ratio: 16 / 9;
   cursor: pointer;
-  background: #000;
+  background: #111110;
   overflow: hidden;
 }
 
@@ -184,7 +184,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #0a0a0a, #000);
+  background: linear-gradient(135deg, #111110, #111110);
 }
 .avd-player-placeholder-fallback span {
   font-family: var(--n-mf);
@@ -342,7 +342,7 @@
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: #000;
+  background: #111110;
 }
 .avd-ep-thumb img {
   width: 100%;
@@ -849,7 +849,7 @@
 
 /* ── Moderation Panel (Sidebar) ── */
 .avd-mod-panel {
-  background: #000000;
+  background: #111110;
   border: 1px solid var(--border);
   border-radius: 12px;
   overflow: hidden;
@@ -980,12 +980,12 @@
   background: rgba(245, 158, 11, 0.18);
 }
 .avd-mod-action--shadow {
-  background: rgba(139, 0, 139, 0.08);
-  border-color: rgba(139, 0, 139, 0.2);
-  color: #c084fc;
+  background: rgba(255, 90, 31, 0.08);
+  border-color: rgba(255, 90, 31, 0.2);
+  color: #ff8a5e;
 }
 .avd-mod-action--shadow:hover {
-  background: rgba(139, 0, 139, 0.18);
+  background: rgba(255, 90, 31, 0.18);
 }
 .avd-mod-action--trash {
   background: rgba(107, 114, 128, 0.08);
@@ -1004,12 +1004,12 @@
   background: rgba(34, 197, 94, 0.18);
 }
 .avd-mod-action--undo {
-  background: rgba(59, 130, 246, 0.08);
-  border-color: rgba(59, 130, 246, 0.2);
-  color: #3b82f6;
+  background: rgba(255, 90, 31, 0.08);
+  border-color: rgba(255, 90, 31, 0.2);
+  color: #ff5a1f;
 }
 .avd-mod-action--undo:hover {
-  background: rgba(59, 130, 246, 0.18);
+  background: rgba(255, 90, 31, 0.18);
 }
 .avd-mod-action--perm {
   background: rgba(239, 68, 68, 0.08);
@@ -1208,7 +1208,7 @@
 }
 .avd-pl-create-btns button:first-child {
   background: var(--accent);
-  color: #000;
+  color: #111110;
 }
 .avd-pl-create-btns button:last-child {
   background: var(--n-s2);
@@ -1339,7 +1339,7 @@
 .avd-reason-box__ft button:last-child {
   background: var(--accent);
   border: none;
-  color: #000;
+  color: #111110;
 }
 
 /* ── Loading & Error States ── */
@@ -1388,7 +1388,7 @@
 
 .avd-back-btn {
   background: var(--accent);
-  color: #000;
+  color: #111110;
   padding: 10px 24px;
   border-radius: 8px;
   text-decoration: none;
