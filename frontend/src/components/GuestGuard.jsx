@@ -52,7 +52,7 @@ const GuestGuard = ({
   }
 
   // If requireAuth is true and user is a guest, show the page with overlay
-  if (requireAuth && isGuest) {
+  if (requireAuth && isGuest && !isAuthenticated) {
     const actionMessages = {
       like: 'Sign in to like this video',
       comment: 'Sign in to comment',

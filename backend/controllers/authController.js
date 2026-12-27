@@ -326,8 +326,20 @@ exports.login = async (req, res) => {
     // From here on the caller proved they own the account, so state can be shown.
     clearLoginFailures(identifier, req.ip);
 
+    // Admins may sign in here too. The same blocks and audit log as admin login apply.
     if (isAdminRole(user.role)) {
-      return res.status(403).json({ message: 'Admins must use the admin login page' });
+      if (user.adminDeactivated) {
+        return res.status(403).json({ message: 'Admin access blocked. Contact a Super Admin.' });
+      }
+      await logAdminAuthAction({
+        admin: user,
+        actionType: 'ADMIN_LOGIN',
+        actionLabel: 'Admin Login (user page)',
+        description: `Admin ${user.email} logged in from the user login page`,
+        ipAddress: req.ip,
+        userAgent: req.get('User-Agent'),
+        metadata: { loginTime: new Date().toISOString(), role: user.role },
+      });
     }
     if (user.isBanned) {
       return res.status(403).json({ message: 'Account banned' });

@@ -26,6 +26,16 @@ const guardReply = blockGuard(async (req) => {
   return other?.participantId;
 });
 
+const Message = require('../models/Message');
+
+const guardEdit = blockGuard(async (req) => {
+  if (req.actor.model !== 'User' || !/^[a-f\d]{24}$/i.test(req.params.messageId)) return null;
+  const message = await Message.findById(req.params.messageId).select('conversationId conversation').lean();
+  const id = message?.conversationId || message?.conversation;
+  const conversation = id && (await Conversation.findById(id).select('participants').lean());
+  return conversation?.participants.find((p) => String(p.participantId) !== String(req.actor.id))?.participantId;
+});
+
 // All message routes require authentication + actor resolution
 router.use(protect, resolveActor);
 
@@ -39,7 +49,7 @@ router.get('/conversations/:id',     ctrl.getConversation);
 router.post('/conversations/:id',    guardReply, ctrl.sendMessage);
 router.put('/conversations/:id/read', ctrl.markAsRead);
 
-router.put('/:messageId',    ctrl.editMessage);
+router.put('/:messageId',    guardEdit, ctrl.editMessage);
 router.delete('/:messageId', ctrl.deleteMessage); // body: { scope: 'me' | 'everyone' }
 
 /* ── Admin moderation — platform admin + super admin ── */

@@ -40,16 +40,7 @@ async function handleResponse(res) {
 
     // Authenticated route returned 401 — real session expiry.
     console.error('Authentication failed (401) — session expired');
-    try {
-      const currentRole = sessionStorage.getItem('narra_current_role');
-      if (currentRole) {
-        sessionStorage.removeItem(`narra_token_${currentRole}`);
-        sessionStorage.removeItem(`narra_user_${currentRole}`);
-        sessionStorage.removeItem('narra_current_role');
-      }
-    } catch (e) {
-      console.error('Error clearing session:', e);
-    }
+    window.dispatchEvent(new Event('narra:session-expired'));
     throw new Error('SESSION_EXPIRED');
   }
 

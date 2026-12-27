@@ -60,6 +60,7 @@ export const VIDEO_STATUS = {
 
 // Use localStorage for persistent login across tabs
 const storage = window.localStorage;
+const SESSION_KEY = /^narra_(token_|user_|current_role$)/;
 
 // Storage keys with role prefix
 const getStorageKeys = (role) => ({
@@ -103,7 +104,7 @@ export function AppProvider({ children }) {
   const clearSession = useCallback(() => {
     try {
       Object.keys(storage).forEach((key) => {
-        if (key.startsWith("narra_")) storage.removeItem(key);
+        if (SESSION_KEY.test(key)) storage.removeItem(key);
       });
     } catch (error) {
       console.error("Error clearing session:", error);
@@ -235,12 +236,13 @@ export function AppProvider({ children }) {
 
       // Clear existing narra keys then save fresh
       Object.keys(storage).forEach((key) => {
-        if (key.startsWith("narra_")) storage.removeItem(key);
+        if (SESSION_KEY.test(key)) storage.removeItem(key);
       });
       storage.setItem(keys.user, JSON.stringify(normalizedUser));
       storage.setItem(keys.token, tokenData);
       storage.setItem(keys.role, role);
       storage.setItem("narra_current_role", role);
+      ["guestMode", "guestId", "guestSession"].forEach((key) => storage.removeItem(key));
 
       setUser(normalizedUser);
       setToken(tokenData);
@@ -306,16 +308,10 @@ export function AppProvider({ children }) {
 
   /* -------------------------- AUTH -------------------------- */
   const login = async (email, password) => {
-    try {
-      const data = await loginUser(email, password);
-      if (["supportadmin", "platformadmin", "superadmin"].includes(data.user.role?.toLowerCase())) {
-        throw new Error("Admins must use the Admin Login page");
-      }
-      saveSession(data.user, data.token);
-      return data.user;
-    } catch (error) {
-      throw error;
-    }
+    const data = await loginUser(email, password);
+    const signedIn = { ...data.user, role: data.user.role?.toLowerCase() };
+    if (!saveSession(signedIn, data.token)) throw new Error("Could not start your session");
+    return signedIn;
   };
 
   const adminLogin = async (email, password) => {
@@ -539,18 +535,58 @@ export function AppProvider({ children }) {
     }
   }, [token, fetchVideos, updateUserData]);
 
-  // Cross-tab logout - listen for storage changes across tabs
+  // Another tab signed in or out: follow it. Never delete the other tab's new session.
   useEffect(() => {
-    const handleStorageChange = (e) => {
-      if (e.key === "narra_current_role" && !e.newValue) logout();
-      // Also handle if token is removed from another tab
-      if (e.key?.startsWith("narra_token_") && !e.newValue) {
-        logout();
+    let timer;
+    const follow = () => {
+      const role = storage.getItem("narra_current_role");
+      const nextToken = role && storage.getItem(`narra_token_${role}`);
+      const nextUser = role && storage.getItem(`narra_user_${role}`);
+      setToken(nextToken && nextUser ? nextToken : null);
+      setUser(nextToken && nextUser ? JSON.parse(nextUser) : null);
+    };
+    const onStorage = (e) => {
+      if (e.key && !SESSION_KEY.test(e.key)) return;
+      clearTimeout(timer);
+      timer = setTimeout(follow, 50);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
+  // Sign out if the server says the session is over (expired, revoked or banned).
+  useEffect(() => {
+    if (!token) return undefined;
+    let active = true;
+    const verify = async () => {
+      try {
+        const base = import.meta.env.VITE_API_URL || "https://narra-q4p4.onrender.com";
+        const res = await fetch(`${base}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
+        // A newer sign-in may have replaced this token while we were waiting.
+        const role = storage.getItem("narra_current_role");
+        if (!active || storage.getItem(`narra_token_${role}`) !== token) return;
+        if (res.status === 401 || res.status === 403) return logout();
+        if (!res.ok) return;
+        const fresh = await res.json();
+        if (fresh.role && fresh.role.toLowerCase() !== role) saveSession(fresh, token);
+      } catch {
+        /* offline: keep the session and try again later */
       }
     };
-    window.addEventListener("storage", handleStorageChange);
-    return () => window.removeEventListener("storage", handleStorageChange);
-  }, [logout]);
+    verify();
+    const timer = setInterval(verify, 5 * 60 * 1000);
+    window.addEventListener("focus", verify);
+    window.addEventListener("narra:session-expired", verify);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      window.removeEventListener("focus", verify);
+      window.removeEventListener("narra:session-expired", verify);
+    };
+  }, [token, logout, saveSession]);
 
   // Periodic token validation (every 60 seconds)
   useEffect(() => {

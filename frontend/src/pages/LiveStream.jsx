@@ -28,10 +28,7 @@ const api = axios.create({
 // Add request interceptor to always include token
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('narra_token_superadmin') || 
-                  localStorage.getItem('narra_token_user') ||
-                  sessionStorage.getItem('narra_token_superadmin') ||
-                  sessionStorage.getItem('narra_token_user');
+    const token = localStorage.getItem(`narra_token_${localStorage.getItem('narra_current_role')}`);
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }

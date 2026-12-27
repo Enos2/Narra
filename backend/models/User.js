@@ -580,7 +580,7 @@ UserSchema.pre('countDocuments', function(next) {
 });
 
 UserSchema.pre('aggregate', function(next) {
-  if (this.getOptions().includeDeleted !== true) {
+  if (this.options?.includeDeleted !== true) {
     this.pipeline().unshift({ $match: { isDeleted: false } });
   }
   if (next && typeof next === 'function') {

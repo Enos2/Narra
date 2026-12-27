@@ -125,6 +125,7 @@ export default function Navbar() {
 
   const accountLinks = [
     ...(user?._id || user?.id ? [{ to: `/profile/${user._id || user.id}`, label: "My profile" }] : []),
+    ...(["superadmin", "platformadmin", "supportadmin"].includes(user?.role) ? [{ to: "/admin/dashboard", label: "Admin panel" }] : []),
     { to: "/account", label: "Account settings" },
     { to: "/wallet", label: "Wallet" },
     { to: "/messages", label: "Messages", count: messages },

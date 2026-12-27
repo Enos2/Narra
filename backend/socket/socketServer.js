@@ -32,6 +32,7 @@ const Live = require('../models/Live');
 const Conversation = require('../models/Conversation');
 const Message = require('../models/Message');
 const { evaluateAccess } = require('../utils/liveAccess');
+const { isBlockedBetween } = require('../services/blockService');
 
 // ─────────────────────────────────────────────
 // CONSTANTS + SMALL HELPERS
@@ -394,6 +395,13 @@ const createSocketServer = (httpServer, { allowedOrigins = [] } = {}) => {
         }
 
         const isHost = String(meta.host) === String(actor.id);
+        if (!isHost && !socket.data.isAdmin && (await isBlockedBetween(actor.id, meta.host))) {
+          return socket.emit('live:chat:error', {
+            liveId,
+            code: 'BLOCKED',
+            message: 'You cannot chat in this stream.',
+          });
+        }
         if (meta.chatSlowMode && !isHost && !socket.data.isAdmin && !allow(socket, 'chat-slow', 1, 5000)) {
           return socket.emit('live:chat:error', {
             liveId,

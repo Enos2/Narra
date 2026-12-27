@@ -15,13 +15,28 @@ const router = express.Router();
 const { protect } = require('../middleware/authMiddleware');
 const Comment = require('../models/Comment');
 const Video = require('../models/Video');
+const { blockGuard } = require('../services/blockService');
+
+const OBJECT_ID = /^[a-f\d]{24}$/i;
+const creatorOf = async (videoId) =>
+  OBJECT_ID.test(videoId) ? (await Video.findById(videoId).select('creator').lean())?.creator : null;
+const authorOf = async (commentId) =>
+  OBJECT_ID.test(commentId || '') ? (await Comment.findById(commentId).select('user').lean())?.user : null;
+
+const guardVideoOwner = blockGuard((req) => creatorOf(req.params.videoId));
+const guardReplyTarget = blockGuard((req) => authorOf(req.body?.parentCommentId));
+const guardCommentEdit = blockGuard(async (req) => {
+  if (!OBJECT_ID.test(req.params.commentId)) return null;
+  const comment = await Comment.findById(req.params.commentId).select('video').lean();
+  return comment ? creatorOf(String(comment.video)) : null;
+});
 
 /* ─────────────────────────────────────────────
    POST /api/comments/:videoId
    Add a top-level comment OR a reply.
    Body: { content, parentCommentId?, replyToUserId? }
 ───────────────────────────────────────────── */
-router.post('/:videoId', protect, async (req, res) => {
+router.post('/:videoId', protect, guardVideoOwner, guardReplyTarget, async (req, res) => {
   try {
     const { videoId } = req.params;
     const { content, parentCommentId, replyToUserId } = req.body;
@@ -272,7 +287,7 @@ router.post('/:commentId/dislike', protect, async (req, res) => {
    PUT /api/comments/:commentId
    Edit own comment
 ───────────────────────────────────────────── */
-router.put('/:commentId', protect, async (req, res) => {
+router.put('/:commentId', protect, guardCommentEdit, async (req, res) => {
   try {
     const { content } = req.body;
     if (!content || !content.trim()) {
