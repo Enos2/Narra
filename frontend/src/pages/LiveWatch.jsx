@@ -73,7 +73,9 @@ function Watch({ id }) {
         let data = (await api.get(`/api/lives/${id}`)).data.live;
         if (data.status === "live") {
           const joined = await api.post(`/api/lives/${id}/join`, {}).catch(() => null);
+          const { streamKey, rtmpUrl } = data;
           data = { ...data, ...joined?.data.live };
+          if (data.isHost) Object.assign(data, { streamKey, rtmpUrl });
         }
         if (!active) return;
         setLive(data);
@@ -104,7 +106,7 @@ function Watch({ id }) {
       setTipCount((n) => n + 1);
       addMessage(systemMessage(`${tip.from.username} tipped ${tip.currency} ${tip.amount}${tip.message ? `: ${tip.message}` : ""}`));
     });
-    s.on("stream:started", ({ startedAt }) => patch({ status: "live", startedAt }));
+    s.on("stream:started", ({ startedAt, playbackId }) => patch({ status: "live", startedAt, playbackId }));
     s.on("stream:ended", ({ message }) => {
       patch({ status: "ended" });
       addMessage(systemMessage(message || "Stream has ended."));
@@ -198,9 +200,9 @@ function Watch({ id }) {
     <main className="lw-page">
       <div className={`lw-stage ${mode === "sidebar" ? "lw-with-chat" : ""}`} ref={stage}>
         <div className="lw-main">
-          {isLive && live.streamKey ? (
+          {isLive && live.playbackId ? (
             <LivePlayer
-              src={`${API_BASE}/live/${live.streamKey}/index.m3u8`}
+              src={`${API_BASE}/live/${live.playbackId}/index.m3u8`}
               poster={fullUrl(live.thumbnailUrl)}
               viewers={viewers}
               onOverlay={() => setMode((m) => (m === "overlay" ? "sidebar" : "overlay"))}

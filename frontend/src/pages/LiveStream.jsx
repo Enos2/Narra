@@ -6,6 +6,7 @@
  * FIXED: Added base API URL to axios calls and proper token handling
  */
 
+import { NARRA_API } from "../apiBase";
 import React, { useState, useRef, useEffect } from "react";
 import { useAppContext } from "../context/AppContext";
 import { useTheme } from "../context/ThemeContext";
@@ -128,7 +129,7 @@ export default function LiveStream() {
       setRtmpUrl(live.rtmpUrl || live.streamUrl || "");
       setStreamKey(live.streamKey || "");
       if (live.approved) {
-        setPreviewUrl(live.hlsUrl || `http://localhost:8000/live/${live.streamKey}/index.m3u8`);
+        setPreviewUrl(`${NARRA_API}/live/${live.playbackId}/index.m3u8`);
       }
     } catch (err) {
       console.error("Create live error:", err);

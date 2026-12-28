@@ -362,8 +362,13 @@ const startStreamingServer = () => {
     const streamKey = getStreamKeyFromSession(session);
     if (!streamKey) return stopSession(session);
 
+    // prePublish reads the database, and the server does not wait for it.
+    for (let i = 0; i < 100 && validatedPublishers.get(streamKey) !== session; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+
     const playbackId = playbackByKey.get(streamKey);
-    if (!validatedPublishers.has(streamKey) || !playbackId) {
+    if (validatedPublishers.get(streamKey) !== session || !playbackId) {
       console.warn('[RTMP] ⚠️ postPublish for a publisher that was never authorised — dropping');
       return stopSession(session);
     }
