@@ -248,3 +248,9 @@
     left: 20px;
   }
 }
+/* narra: wide admin pages scroll inside the content area */
+.admin-main { min-width: 0; }
+.admin-content { min-width: 0; max-width: 100%; overflow-x: auto; }
+@media (max-width: 768px) {
+  .admin-main { max-width: 100vw; }
+}
