@@ -1,0 +1,23 @@
+/**
+ * File: frontend/src/brand.css
+ * Purpose: One look for every inner page, matching the landing page.
+ */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Manrope:wght@600;700;800&display=swap');
+
+:is(.hm, .hub, .db, .up, .ac, .au, .pf, .vd, .ms, .nt, .lw, .wlt-page, .gl),
+:is(.hm, .hub, .db, .up, .ac, .au, .pf, .vd, .ms, .nt, .lw, .wlt-page, .gl) :is(p, a, span, small, label, li, td, button, input, textarea, select) {
+  font-family: 'DM Sans', system-ui, sans-serif !important;
+}
+:is(.hm, .hub, .db, .up, .ac, .au, .pf, .vd, .ms, .nt, .lw, .wlt-page, .gl) :is(h1, h2, h3, strong) {
+  font-family: 'Manrope', system-ui, sans-serif !important;
+  letter-spacing: -0.02em;
+}
+:is(.hm, .hub, .db, .up, .ac, .au, .pf, .vd, .ms, .nt, .lw, .wlt-page, .gl)
+  :is(button, input:not([type="radio"], [type="checkbox"], [type="range"]), textarea, select, a[class], fieldset, section, li,
+      .au-card, .wlt-card, .wlt-stat, .wlt-alert, .db-stats div, .db-release, .lw-tips, .lw-obs, .vd-box, .vd-player,
+      .hm-thumb, .hub-thumb, .pf-thumb, .db-thumb, .up-box, .ai-card),
+:is(.hm-results, .hm-modal > div, .pf-modal > div, .ms-msg p) {
+  border-radius: 3px !important;
+}
+
+/* ═══ END OF FILE: frontend/src/brand.css ═══ */

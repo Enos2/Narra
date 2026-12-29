@@ -25,8 +25,8 @@ function SuperBg() {
     <svg className="sd-bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="sg1" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#ff5a1f" stopOpacity="0.12" />
-          <stop offset="100%" stopColor="#ff5a1f" stopOpacity="0" />
+          <stop offset="0%" stopColor="#FFD700" stopOpacity="0.12" />
+          <stop offset="100%" stopColor="#FFD700" stopOpacity="0" />
         </radialGradient>
       </defs>
       <ellipse cx="720" cy="450" rx="500" ry="340" fill="url(#sg1)">
@@ -39,7 +39,7 @@ function SuperBg() {
         const y2 = 450 + Math.sin(a) * 950;
         return (
           <line key={i} x1="720" y1="450" x2={x2} y2={y2}
-            stroke="#ff5a1f" strokeOpacity="0.04" strokeWidth="1">
+            stroke="#FFD700" strokeOpacity="0.04" strokeWidth="1">
             <animate attributeName="stroke-opacity" values="0.04;0.1;0.04"
               dur={`${4 + (i % 4)}s`} begin={`${i * 0.18}s`} repeatCount="indefinite" />
           </line>
@@ -49,7 +49,7 @@ function SuperBg() {
         <rect key={i}
           x={720 - r * 0.707} y={450 - r * 0.707}
           width={r * 1.414} height={r * 1.414}
-          fill="none" stroke="#ff5a1f" strokeOpacity="0.06" strokeWidth="1"
+          fill="none" stroke="#FFD700" strokeOpacity="0.06" strokeWidth="1"
           transform="rotate(45 720 450)">
           <animate attributeName="stroke-opacity" values="0.06;0.14;0.06"
             dur={`${5 + i}s`} begin={`${i * 0.9}s`} repeatCount="indefinite" />

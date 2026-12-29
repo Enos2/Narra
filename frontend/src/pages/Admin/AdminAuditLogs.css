@@ -3,10 +3,10 @@
 
 /* ── Root variables ── */
 .aal-page {
-  --accent: #ff5a1f;
-  --border: rgba(255, 90, 31, 0.15);
-  --text-muted: rgba(255, 90, 31, 0.5);
-  --surface-tint: rgba(255, 90, 31, 0.04);
+  --accent: #FFD700;
+  --border: rgba(255,215,0,0.15);
+  --text-muted: rgba(255,215,0,0.5);
+  --surface-tint: rgba(255,215,0,0.04);
   --font-d: 'Bebas Neue', sans-serif;
   --font-b: 'DM Sans', sans-serif;
   --font-m: 'DM Mono', monospace;
@@ -16,15 +16,15 @@
   position: relative;
   min-height: 100vh;
   padding: 2.5rem 2rem 5rem;
-  background: #111110;
+  background: #000000;
   color: #FFFFFF;
   font-family: var(--font-b);
   overflow-x: hidden;
 }
 
 /* Role accent overrides */
-.aal-role-superadmin    { --accent: #ff5a1f; --border: rgba(255, 90, 31, 0.15); --text-muted: rgba(255, 90, 31, 0.45); --surface-tint: rgba(255, 90, 31, 0.04); }
-.aal-role-platformadmin { --accent: #ff5a1f; --border: rgba(255, 90, 31, 0.18); --text-muted: rgba(255, 90, 31, 0.55); --surface-tint: rgba(255, 90, 31, 0.04); }
+.aal-role-superadmin    { --accent: #FFD700; --border: rgba(255,215,0,0.15); --text-muted: rgba(255,215,0,0.45); --surface-tint: rgba(255,215,0,0.04); }
+.aal-role-platformadmin { --accent: #4f6ef7; --border: rgba(79,110,247,0.18); --text-muted: rgba(79,110,247,0.55); --surface-tint: rgba(79,110,247,0.04); }
 .aal-role-supportadmin  { --accent: #22c55e; --border: rgba(34,197,94,0.15); --text-muted: rgba(34,197,94,0.5); --surface-tint: rgba(34,197,94,0.04); }
 
 /* ── Background SVG layer ── */
@@ -47,18 +47,18 @@
 /* ── Loading ── */
 .aal-loading {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  min-height: 100vh; gap: 1.5rem; background: #111110;
-  font-family: 'DM Sans', sans-serif; color: var(--accent, #ff5a1f);
+  min-height: 100vh; gap: 1.5rem; background: #000000;
+  font-family: 'DM Sans', sans-serif; color: var(--accent, #FFD700);
 }
 .aal-loading__ring {
   width: 50px; height: 50px;
   border: 3px solid rgba(255,255,255,0.06);
-  border-top: 3px solid var(--accent, #ff5a1f);
+  border-top: 3px solid var(--accent, #FFD700);
   border-radius: 50%;
   animation: aal-spin 0.8s linear infinite;
 }
 @keyframes aal-spin { to { transform: rotate(360deg); } }
-.aal-denied { color: var(--accent, #ff5a1f); font-size: 1.1rem; font-weight: 600; }
+.aal-denied { color: var(--accent, #FFD700); font-size: 1.1rem; font-weight: 600; }
 
 /* ── Header ── */
 .aal-header {
@@ -103,7 +103,7 @@
 
 /* ── Filter panel ── */
 .aal-filters {
-  background: #111110;
+  background: #000000;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg); padding: 1.5rem;
   margin-bottom: 2rem;
@@ -134,7 +134,7 @@
 }
 .aal-btn:hover:not(:disabled) { opacity: 0.85; transform: translateY(-1px); }
 .aal-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.aal-btn--primary { background: var(--accent); color: #111110; }
+.aal-btn--primary { background: var(--accent); color: #000000; }
 .aal-btn--ghost {
   background: rgba(255,255,255,0.04);
   border: 1px solid var(--border); color: rgba(255,255,255,0.7);
@@ -160,7 +160,7 @@
   appearance: none; -webkit-appearance: none;
 }
 .aal-select:focus, .aal-date-input:focus { border-color: var(--accent); }
-.aal-select option { background: #191918; color: #fff; }
+.aal-select option { background: #111; color: #fff; }
 
 .aal-filter-actions {
   display: flex; justify-content: flex-end; gap: 0.6rem;
@@ -171,14 +171,14 @@
 .aal-results-bar {
   display: flex; justify-content: space-between; align-items: center;
   padding: 0.9rem 1.25rem; margin-bottom: 1.5rem;
-  background: #111110;
+  background: #000000;
   border: 1px solid var(--border);
   border-left: 3px solid var(--accent);
   border-radius: var(--radius);
 }
 .aal-results-info { font-size: 0.875rem; color: rgba(255,255,255,0.7); display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
 .aal-count-pill {
-  background: var(--accent); color: #111110;
+  background: var(--accent); color: #000000;
   padding: 0.15rem 0.65rem; border-radius: 20px;
   font-weight: 700; font-size: 0.8rem; font-family: var(--font-d); letter-spacing: 0.05em;
 }
@@ -199,13 +199,13 @@
 }
 .aal-page-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .aal-page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-.aal-page-btn--active { background: var(--accent); border-color: var(--accent); color: #111110; font-weight: 700; }
+.aal-page-btn--active { background: var(--accent); border-color: var(--accent); color: #000000; font-weight: 700; }
 .aal-page-info { font-size: 0.78rem; color: rgba(255,255,255,0.5); padding: 0 0.3rem; white-space: nowrap; }
 
 /* ── Empty state ── */
 .aal-empty {
   text-align: center; padding: 4rem 2rem;
-  background: #111110;
+  background: #000000;
   border: 1px dashed var(--border);
   border-radius: var(--radius-lg);
 }
@@ -223,7 +223,7 @@
 
 /* ── Table wrapper ── */
 .aal-table-wrap {
-  background: #111110;
+  background: #000000;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg); overflow: hidden;
   margin-bottom: 1.5rem;
@@ -232,7 +232,7 @@
 .aal-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
 
 .aal-table thead tr {
-  background: color-mix(in srgb, var(--accent) 7%, #111110);
+  background: color-mix(in srgb, var(--accent) 7%, #000000);
   border-bottom: 2px solid var(--accent);
 }
 .aal-table th {
@@ -256,8 +256,8 @@
   text-transform: uppercase; letter-spacing: 0.06em;
   width: fit-content;
 }
-.aal-admin-role--superadmin    { background: rgba(255, 90, 31, 0.15); color: #ff5a1f; border: 1px solid rgba(255, 90, 31, 0.3); }
-.aal-admin-role--platformadmin { background: rgba(255, 90, 31, 0.15); color: #ff8a5e; border: 1px solid rgba(255, 90, 31, 0.3); }
+.aal-admin-role--superadmin    { background: rgba(255,215,0,0.15); color: #FFD700; border: 1px solid rgba(255,215,0,0.3); }
+.aal-admin-role--platformadmin { background: rgba(79,110,247,0.15); color: #7b98ff; border: 1px solid rgba(79,110,247,0.3); }
 .aal-admin-role--supportadmin  { background: rgba(34,197,94,0.15); color: #22c55e; border: 1px solid rgba(34,197,94,0.3); }
 .aal-admin-email { font-size: 0.68rem; color: rgba(255,255,255,0.4); font-family: var(--font-m); word-break: break-all; }
 
@@ -306,7 +306,7 @@
 .aal-footer {
   display: flex; justify-content: space-between; align-items: center;
   margin-top: 2rem; padding: 1.25rem 1.5rem;
-  background: #111110;
+  background: #000000;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   position: relative; overflow: hidden;

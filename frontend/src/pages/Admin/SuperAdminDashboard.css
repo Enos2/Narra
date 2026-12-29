@@ -6,13 +6,13 @@
 
 /* ── Variables ── */
 .sd-super {
-  --accent:     #ff5a1f;
-  --accent-dim: rgba(255, 90, 31, 0.1);
-  --accent-glow: rgba(255, 90, 31, 0.25);
-  --bg:         #111110;
-  --surface:    #111110;
-  --surface-2:  #111110;
-  --border:     rgba(255, 90, 31, 0.08);
+  --accent:     #FFD700;
+  --accent-dim: rgba(255,215,0,0.1);
+  --accent-glow: rgba(255,215,0,0.25);
+  --bg:         #000000;
+  --surface:    #040404;
+  --surface-2:  #080808;
+  --border:     rgba(255,215,0,0.08);
   --text:       #e8e8e8;
   --muted:      #3a3a3a;
   --font-d:     'Bebas Neue', sans-serif;
@@ -52,17 +52,17 @@
 .sd-loading {
   min-height: 100vh; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 1.5rem;
-  background: #111110; font-family: 'DM Sans', sans-serif; color: #3a3a3a;
+  background: #000000; font-family: 'DM Sans', sans-serif; color: #3a3a3a;
 }
 .sd-loading button {
   padding: 0.6rem 1.5rem; background: var(--accent); border: none;
-  border-radius: 6px; color: #111110; font-weight: 600;
+  border-radius: 6px; color: #000; font-weight: 600;
   font-family: 'DM Sans', sans-serif; cursor: pointer;
 }
 .sd-loading__ring {
   width: 52px; height: 52px;
-  border: 3px solid rgba(255, 90, 31, 0.1);
-  border-top-color: #ff5a1f; border-radius: 50%;
+  border: 3px solid rgba(255,215,0,0.1);
+  border-top-color: #FFD700; border-radius: 50%;
   animation: sdSpin 0.8s linear infinite;
 }
 @keyframes sdSpin { to { transform: rotate(360deg); } }
@@ -71,14 +71,14 @@
 .sd-header {
   display: flex; align-items: center; gap: 1.75rem;
   padding: 1.5rem 2rem; margin-bottom: 2.5rem;
-  background: #111110;
-  border: 1px solid rgba(255, 90, 31, 0.1);
+  background: #040404;
+  border: 1px solid rgba(255,215,0,0.1);
   border-radius: var(--r-lg);
   position: relative; overflow: hidden;
 }
 .sd-header::before {
   content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg, transparent, #ff5a1f, #ffaa00, #ff5a1f, transparent);
+  background: linear-gradient(90deg, transparent, #FFD700, #ffaa00, #FFD700, transparent);
   background-size: 200% 100%; animation: sdGradBar 4s ease infinite;
 }
 @keyframes sdGradBar {
@@ -90,12 +90,12 @@
 }
 .sd-header__logo {
   width: 68px; height: 68px; object-fit: contain;
-  filter: drop-shadow(0 0 15px rgba(255, 90, 31, 0.4));
+  filter: drop-shadow(0 0 15px rgba(255,215,0,0.4));
   position: relative; z-index: 1;
 }
 .sd-header__logo-ring {
   position: absolute; inset: -5px;
-  border: 1px solid rgba(255, 90, 31, 0.25); border-radius: 50%;
+  border: 1px solid rgba(255,215,0,0.25); border-radius: 50%;
   animation: sdRingPulse 3s ease-in-out infinite;
 }
 @keyframes sdRingPulse {
@@ -117,21 +117,21 @@
   margin-left: auto; text-decoration: none; color: #fff;
   display: flex; align-items: center; gap: 0.85rem;
   padding: 0.5rem 1rem 0.5rem 0.6rem;
-  background: #111110;
-  border: 1px solid rgba(255, 90, 31, 0.15);
+  background: #080808;
+  border: 1px solid rgba(255,215,0,0.15);
   border-radius: 50px; transition: all 0.3s ease;
 }
 .sd-profile-pill:hover {
-  background: #111110;
-  border-color: rgba(255, 90, 31, 0.35);
+  background: #0c0c0c;
+  border-color: rgba(255,215,0,0.35);
   transform: translateY(-2px);
 }
 .sd-profile-pill__avatar {
   width: 36px; height: 36px; border-radius: 50%;
-  background: linear-gradient(135deg, #ff5a1f, #ffaa00);
-  border: 2px solid #ff5a1f; overflow: hidden;
+  background: linear-gradient(135deg, #FFD700, #ffaa00);
+  border: 2px solid #FFD700; overflow: hidden;
   display: flex; align-items: center; justify-content: center;
-  font-weight: 700; font-size: 1rem; color: #111110; flex-shrink: 0;
+  font-weight: 700; font-size: 1rem; color: #000; flex-shrink: 0;
 }
 .sd-profile-pill__avatar img { width: 100%; height: 100%; object-fit: cover; }
 .sd-profile-pill__info { display: flex; flex-direction: column; }
@@ -154,8 +154,8 @@
 .sd-card {
   display: flex; flex-direction: column; gap: 0.6rem;
   padding: 1.5rem; text-decoration: none; color: var(--text);
-  background: #111110;
-  border: 1px solid rgba(255, 90, 31, 0.06);
+  background: #040404;
+  border: 1px solid rgba(255,215,0,0.06);
   border-radius: var(--r-lg);
   position: relative; overflow: hidden;
   transition: transform 0.25s, border-color 0.25s;
@@ -168,12 +168,12 @@
 }
 .sd-card::before {
   content: ''; position: absolute; inset: 0;
-  background: radial-gradient(ellipse at 50% 0%, rgba(255, 90, 31, 0.06) 0%, transparent 65%);
+  background: radial-gradient(ellipse at 50% 0%, rgba(255,215,0,0.06) 0%, transparent 65%);
   opacity: 0; transition: opacity 0.35s;
 }
 .sd-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(255, 90, 31, 0.25);
+  border-color: rgba(255,215,0,0.25);
 }
 .sd-card:hover::before { opacity: 1; }
 
@@ -213,7 +213,7 @@
 /* Pending videos card */
 .sd-card__pending-row {
   display: flex; align-items: stretch; gap: 0;
-  background: #111110; border-radius: 10px; overflow: hidden;
+  background: #080808; border-radius: 10px; overflow: hidden;
   margin-top: 0.25rem;
 }
 .sd-card__pending-block {
@@ -225,7 +225,7 @@
   font-family: var(--font-d); font-size: 2.2rem; line-height: 1;
 }
 .sd-card__pending-block--movie .sd-card__pending-num { color: #22c55e; }
-.sd-card__pending-block--series .sd-card__pending-num { color: #ff8a5e; }
+.sd-card__pending-block--series .sd-card__pending-num { color: #a78bfa; }
 .sd-card__pending-tag {
   font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.1em; color: #4a4a4a;
 }
@@ -237,7 +237,7 @@
 }
 .sd-card__msg-item {
   flex: 1; display: flex; flex-direction: column; align-items: center;
-  padding: 0.7rem 0.25rem; background: #111110; border-radius: 8px;
+  padding: 0.7rem 0.25rem; background: #080808; border-radius: 8px;
   gap: 0.25rem;
 }
 .sd-card__msg-num {
@@ -271,14 +271,14 @@
 .sd-action-link {
   display: flex; align-items: center; justify-content: space-between;
   padding: 0.85rem 1.1rem;
-  background: #111110; border: 1px solid rgba(255, 90, 31, 0.06);
+  background: #040404; border: 1px solid rgba(255,215,0,0.06);
   border-radius: var(--r); color: var(--text); text-decoration: none;
   font-size: 0.8rem; font-weight: 500;
   transition: all 0.2s; animation: sdCardIn 0.4s ease both;
 }
 .sd-action-link:hover {
-  background: #111110;
-  border-color: rgba(255, 90, 31, 0.2);
+  background: #080808;
+  border-color: rgba(255,215,0,0.2);
   transform: translateY(-2px);
 }
 .sd-action-link__arrow { color: var(--accent); font-size: 1.1rem; transition: transform 0.2s; }
@@ -288,20 +288,20 @@
 .sd-audit__header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
 .sd-audit__view-all {
   font-size: 0.75rem; color: var(--accent); text-decoration: none;
-  padding: 0.35rem 0.9rem; background: rgba(255, 90, 31, 0.05);
-  border: 1px solid rgba(255, 90, 31, 0.12); border-radius: 6px;
+  padding: 0.35rem 0.9rem; background: rgba(255,215,0,0.05);
+  border: 1px solid rgba(255,215,0,0.12); border-radius: 6px;
   transition: all 0.2s;
 }
-.sd-audit__view-all:hover { background: rgba(255, 90, 31, 0.1); }
+.sd-audit__view-all:hover { background: rgba(255,215,0,0.1); }
 .sd-audit__empty {
   padding: 2.5rem; text-align: center; color: #4a4a4a; font-size: 0.85rem;
-  background: #111110; border: 1px dashed rgba(255, 90, 31, 0.08); border-radius: var(--r-lg);
+  background: #040404; border: 1px dashed rgba(255,215,0,0.08); border-radius: var(--r-lg);
 }
 .sd-audit__list { display: flex; flex-direction: column; gap: 0.6rem; }
 .sd-audit__item {
   display: flex; justify-content: space-between; align-items: center;
   padding: 0.9rem 1.25rem;
-  background: #111110; border: 1px solid rgba(255, 90, 31, 0.06);
+  background: #040404; border: 1px solid rgba(255,215,0,0.06);
   border-radius: var(--r); transition: all 0.2s;
   position: relative; overflow: hidden;
 }
@@ -309,7 +309,7 @@
   content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
   background: var(--accent); transform: scaleY(0); transition: transform 0.2s;
 }
-.sd-audit__item:hover { background: #111110; transform: translateX(4px); }
+.sd-audit__item:hover { background: #080808; transform: translateX(4px); }
 .sd-audit__item:hover::before { transform: scaleY(1); }
 .sd-audit__left { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
 .sd-audit__right { display: flex; align-items: center; gap: 1.25rem; }
@@ -325,8 +325,8 @@
 .sd-rank {
   padding: 0.12rem 0.5rem; border-radius: 12px; font-size: 0.7rem; font-weight: 600;
 }
-.sd-rank--superadmin    { background: rgba(255, 90, 31, 0.1); color: #ff5a1f; border: 1px solid rgba(255, 90, 31, 0.15); }
-.sd-rank--platformadmin { background: rgba(255, 90, 31, 0.1); color: #ff5a1f; border: 1px solid rgba(255, 90, 31, 0.15); }
+.sd-rank--superadmin    { background: rgba(255,215,0,0.1); color: #FFD700; border: 1px solid rgba(255,215,0,0.15); }
+.sd-rank--platformadmin { background: rgba(59,130,246,0.1); color: #60a5fa; border: 1px solid rgba(59,130,246,0.15); }
 .sd-rank--supportadmin  { background: rgba(34,197,94,0.1); color: #4ade80; border: 1px solid rgba(34,197,94,0.15); }
 .sd-rank--admin,.sd-rank--user { background: rgba(255,255,255,0.03); color: #5a5a5a; border: 1px solid rgba(255,255,255,0.04); }
 .sd-audit__target { color: var(--accent); font-size: 0.78rem; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.8; }
@@ -334,9 +334,9 @@
 
 /* ── Scrollbar ── */
 .sd-page::-webkit-scrollbar { width: 5px; }
-.sd-page::-webkit-scrollbar-track { background: #111110; }
-.sd-page::-webkit-scrollbar-thumb { background: rgba(255, 90, 31, 0.25); border-radius: 3px; }
-.sd-page::-webkit-scrollbar-thumb:hover { background: rgba(255, 90, 31, 0.4); }
+.sd-page::-webkit-scrollbar-track { background: #000000; }
+.sd-page::-webkit-scrollbar-thumb { background: rgba(255,215,0,0.25); border-radius: 3px; }
+.sd-page::-webkit-scrollbar-thumb:hover { background: rgba(255,215,0,0.4); }
 
 /* ── Responsive ── */
 @media (max-width: 900px) {

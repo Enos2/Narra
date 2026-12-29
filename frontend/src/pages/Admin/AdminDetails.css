@@ -4,9 +4,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400&display=swap');
 
 .ad-page {
-  --accent: #ff5a1f;
-  --accent-dim: rgba(255, 90, 31, 0.1);
-  --border: rgba(255, 90, 31, 0.14);
+  --accent: #FFD700;
+  --accent-dim: rgba(255,215,0,0.1);
+  --border: rgba(255,215,0,0.14);
   --font-d: 'Bebas Neue', sans-serif;
   --font-b: 'DM Sans', sans-serif;
   --font-m: 'DM Mono', monospace;
@@ -15,14 +15,14 @@
 
   position: relative;
   min-height: 100vh;
-  background: #111110 !important;
+  background: #000 !important;
   color: #fff;
   font-family: var(--font-b);
   overflow-x: hidden;
 }
 
-.ad-role-superadmin    { --accent: #ff5a1f; --accent-dim: rgba(255, 90, 31, 0.1);  --border: rgba(255, 90, 31, 0.14);  }
-.ad-role-platformadmin { --accent: #ff5a1f; --accent-dim: rgba(255, 90, 31, 0.1); --border: rgba(255, 90, 31, 0.14); }
+.ad-role-superadmin    { --accent: #FFD700; --accent-dim: rgba(255,215,0,0.1);  --border: rgba(255,215,0,0.14);  }
+.ad-role-platformadmin { --accent: #3B82F6; --accent-dim: rgba(59,130,246,0.1); --border: rgba(59,130,246,0.14); }
 .ad-role-supportadmin  { --accent: #22c55e; --accent-dim: rgba(34,197,94,0.1);  --border: rgba(34,197,94,0.14);  }
 
 /* ── Background ── */
@@ -121,7 +121,7 @@
 }
 .ad-btn--accent {
   background: var(--accent);
-  color: #111110;
+  color: #000;
 }
 .ad-btn--accent:hover {
   opacity: 0.88;
@@ -186,8 +186,8 @@
   letter-spacing: 0.04em;
 }
 .ad-act:disabled { opacity: 0.5; cursor: not-allowed; }
-.ad-act--promote { border-color: rgba(255, 90, 31, 0.4); color: #ff5a1f; }
-.ad-act--promote:hover:not(:disabled) { background: rgba(255, 90, 31, 0.12); border-color: #ff5a1f; }
+.ad-act--promote { border-color: rgba(168,85,247,0.4); color: #a855f7; }
+.ad-act--promote:hover:not(:disabled) { background: rgba(168,85,247,0.12); border-color: #a855f7; }
 .ad-act--demote { border-color: rgba(245,158,11,0.4); color: #f59e0b; }
 .ad-act--demote:hover:not(:disabled) { background: rgba(245,158,11,0.12); border-color: #f59e0b; }
 .ad-act--deactivate { border-color: rgba(239,68,68,0.4); color: #ef4444; }
@@ -231,7 +231,7 @@
 
 /* ── Hero Card ── */
 .ad-hero {
-  background: #111110 !important;
+  background: #000 !important;
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   overflow: hidden;
@@ -245,7 +245,7 @@
   gap: 2rem;
   padding: 2rem;
   flex-wrap: wrap;
-  background: #111110 !important;
+  background: #000 !important;
 }
 
 /* ── Avatar ── */
@@ -254,12 +254,12 @@
 .ad-avatar-fall {
   width: 110px; height: 110px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  font-family: var(--font-d); font-size: 3rem; color: #111110;
+  font-family: var(--font-d); font-size: 3rem; color: #000;
   border: 1px solid var(--border); background: var(--accent-dim);
 }
 .ad-online-dot {
   position: absolute; bottom: 4px; right: 4px;
-  width: 16px; height: 16px; border-radius: 50%; border: 3px solid #111110;
+  width: 16px; height: 16px; border-radius: 50%; border: 3px solid #000;
 }
 .ad-online-dot.online  { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
 .ad-online-dot.offline { background: #6b7280; }
@@ -280,8 +280,8 @@
   font-size: 0.65rem; font-weight: 600; letter-spacing: 0.05em;
   text-transform: uppercase; border: 1px solid;
 }
-.ad-role-superadmin   { color: #ff5a1f; border-color: rgba(255, 90, 31, 0.3);   background: rgba(255, 90, 31, 0.08); }
-.ad-role-platformadmin{ color: #ff5a1f; border-color: rgba(255, 90, 31, 0.3);  background: rgba(255, 90, 31, 0.08); }
+.ad-role-superadmin   { color: #FFD700; border-color: rgba(255,215,0,0.3);   background: rgba(255,215,0,0.08); }
+.ad-role-platformadmin{ color: #3B82F6; border-color: rgba(59,130,246,0.3);  background: rgba(59,130,246,0.08); }
 .ad-role-supportadmin { color: #22c55e; border-color: rgba(34,197,94,0.3);   background: rgba(34,197,94,0.08); }
 .ad-status-badge {
   display: inline-block; padding: 0.25rem 0.8rem; border-radius: 20px;
@@ -307,10 +307,10 @@
   color: #fff; transition: all 0.2s;
 }
 .ad-action-btn:hover { background: var(--accent-dim); border-color: var(--accent); transform: translateY(-2px); }
-.ad-action-btn--dm   { color: #ff5a1f; border-color: rgba(255, 90, 31, 0.3); }
-.ad-action-btn--dm:hover { background: rgba(255, 90, 31, 0.1); border-color: #ff5a1f; }
-.ad-action-btn--audit { color: #ff8a5e; border-color: rgba(255, 138, 94, 0.3); }
-.ad-action-btn--audit:hover { background: rgba(255, 138, 94, 0.1); border-color: #ff8a5e; }
+.ad-action-btn--dm   { color: #60a5fa; border-color: rgba(96,165,250,0.3); }
+.ad-action-btn--dm:hover { background: rgba(96,165,250,0.1); border-color: #60a5fa; }
+.ad-action-btn--audit { color: #a78bfa; border-color: rgba(167,139,250,0.3); }
+.ad-action-btn--audit:hover { background: rgba(167,139,250,0.1); border-color: #a78bfa; }
 .ad-action-btn svg { flex-shrink: 0; }
 
 /* ── Stats Row ── */
@@ -319,7 +319,7 @@
   grid-template-columns: repeat(5, 1fr);
   gap: 0.6rem;
   margin-bottom: 1.75rem;
-  background: #111110 !important;
+  background: #000 !important;
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   padding: 1rem;
@@ -330,7 +330,7 @@
   display: flex; flex-direction: column; align-items: center;
   gap: 0.15rem; padding: 0.75rem 0.5rem;
   border: 1px solid var(--border); border-radius: var(--r);
-  background: #111110 !important;
+  background: #000 !important;
   transition: border-color 0.25s, transform 0.25s;
 }
 .ad-spill:hover { transform: translateY(-3px); border-color: var(--accent); }
@@ -353,7 +353,7 @@
 
 /* ── Activity Section ── */
 .ad-activity-section {
-  background: #111110 !important;
+  background: #000 !important;
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   padding: 1.5rem;
@@ -395,7 +395,7 @@
 
 /* ── Details Section ── */
 .ad-details-section {
-  background: #111110 !important;
+  background: #000 !important;
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   padding: 1.5rem;
@@ -446,5 +446,5 @@
 
 /* ── Scrollbar ── */
 .ad-page ::-webkit-scrollbar       { width: 5px; height: 5px; }
-.ad-page ::-webkit-scrollbar-track { background: #111110; }
+.ad-page ::-webkit-scrollbar-track { background: #000; }
 .ad-page ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }

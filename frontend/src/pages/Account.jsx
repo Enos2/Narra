@@ -13,6 +13,7 @@ import { updateUserProfile, uploadAvatar } from "../requests";
 import PayoutNumberNotice from "../components/PayoutNumberNotice";
 import AccountSocial from "../components/AccountSocial";
 import { Purchases, Uploads } from "../components/AccountContent";
+import EmailVerify from "../components/EmailVerify";
 import "./Account.css";
 
 const API_BASE = NARRA_API;
@@ -245,6 +246,7 @@ function Settings({ initial }) {
                 {secret("next", "New password (leave empty to keep)", "new-password")}
                 {secret("confirm", "Confirm new password", "new-password")}
                 {(emailChanged || passwords.next) && secret("current", "Current password", "current-password")}
+                <EmailVerify key={saved.email} token={token} />
                 <button type="button" onClick={signOutEverywhere} disabled={busy}>Sign out on all devices</button>
               </section>
             )}

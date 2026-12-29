@@ -3,9 +3,9 @@
  * Purpose: Live watch page styles.
  */
 
-.lw-page { min-height: 100vh; padding-top: 60px; background: var(--theme-bg, #030303); color: #f4f1ea; }
+.lw-page { min-height: 100vh; padding-top: 60px; background: var(--theme-bg, #030303); color: #f3f0e9; }
 .lw-center { display: grid; place-content: center; gap: 1rem; text-align: center; }
-.lw-page button { padding: 0.45rem 0.9rem; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; background: rgba(255, 255, 255, 0.05); color: #f4f1ea; font: inherit; font-size: 0.82rem; cursor: pointer; }
+.lw-page button { padding: 0.45rem 0.9rem; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; background: rgba(255, 255, 255, 0.05); color: #f3f0e9; font: inherit; font-size: 0.82rem; cursor: pointer; }
 .lw-page button:disabled { opacity: 0.5; cursor: wait; }
 .lw-page .lw-gold, .lw-page .lw-amounts button.on { background: #ff5a1f; border-color: #ff5a1f; color: #111110; font-weight: 600; }
 .lw-page .lw-danger { background: #a3121d; }
@@ -28,7 +28,7 @@
 .lw-host { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
 .lw-avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: var(--theme-accent, #8b0000); }
 .lw-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.lw-muted { color: #a7a19a; line-height: 1.6; }
+.lw-muted { color: #a5a19a; line-height: 1.6; }
 .lw-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.8rem 0; }
 .lw-tags span { padding: 0.2rem 0.7rem; border-radius: 999px; background: rgba(255, 255, 255, 0.07); font-size: 0.75rem; }
 
@@ -43,7 +43,7 @@
 .lw-obs code { overflow-wrap: anywhere; }
 
 .lw-chat-col { height: calc(100vh - 60px); display: flex; flex-direction: column; overflow: hidden; border-left: 1px solid rgba(255, 255, 255, 0.09); }
-.lw-detached { position: fixed; z-index: 900; width: 320px; height: 440px; display: flex; flex-direction: column; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; overflow: hidden; background: #100e0d; }
+.lw-detached { position: fixed; z-index: 900; width: 320px; height: 440px; display: flex; flex-direction: column; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; overflow: hidden; background: #191918; }
 .lw-detached header { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0.8rem; cursor: grab; touch-action: none; }
 .lw-detached > div { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 

@@ -7,9 +7,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400&display=swap');
 
 .ce-page {
-  --accent:     #ff5a1f;
-  --border:     rgba(255, 90, 31, 0.15);
-  --text-muted: rgba(255, 90, 31, 0.5);
+  --accent:     #FFD700;
+  --border:     rgba(255,215,0,0.15);
+  --text-muted: rgba(255,215,0,0.5);
   --font-d: 'Bebas Neue', sans-serif;
   --font-b: 'DM Sans', sans-serif;
   --font-m: 'DM Mono', monospace;
@@ -19,14 +19,14 @@
   position: relative;
   min-height: 100vh;
   padding: 2.5rem 2rem 5rem;
-  background: #111110;
+  background: #000000;
   color: #FFFFFF;
   font-family: var(--font-b);
   overflow-x: hidden;
 }
 
-.ce-role-superadmin    { --accent: #ff5a1f; --border: rgba(255, 90, 31, 0.15);  --text-muted: rgba(255, 90, 31, 0.45); }
-.ce-role-platformadmin { --accent: #ff5a1f; --border: rgba(255, 90, 31, 0.18); --text-muted: rgba(255, 90, 31, 0.55); }
+.ce-role-superadmin    { --accent: #FFD700; --border: rgba(255,215,0,0.15);  --text-muted: rgba(255,215,0,0.45); }
+.ce-role-platformadmin { --accent: #4f6ef7; --border: rgba(79,110,247,0.18); --text-muted: rgba(79,110,247,0.55); }
 .ce-role-supportadmin  { --accent: #22c55e; --border: rgba(34,197,94,0.15);  --text-muted: rgba(34,197,94,0.5); }
 
 .ce-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
@@ -92,7 +92,7 @@
   padding: 0.18rem 0.6rem; border-radius: 20px; letter-spacing: 0.06em;
 }
 .ce-status-pill--pending  { background: rgba(245,158,11,0.12); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
-.ce-status-pill--paused   { background: rgba(255, 90, 31, 0.12); color: #ff8a5e; border: 1px solid rgba(255, 90, 31, 0.3); }
+.ce-status-pill--paused   { background: rgba(99,102,241,0.12); color: #818cf8; border: 1px solid rgba(99,102,241,0.3); }
 .ce-status-pill--rejected { background: rgba(239,68,68,0.12);  color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
 
 /* ── Alert ── */
@@ -112,7 +112,7 @@
   display: flex; flex-direction: column; gap: 1.5rem;
 }
 .ce-section {
-  background: #111110; border: 1px solid var(--border);
+  background: #000000; border: 1px solid var(--border);
   border-radius: var(--radius-lg); padding: 2rem;
   animation: ce-fadeUp 0.3s ease both;
 }
@@ -152,7 +152,7 @@
 .ce-input::placeholder { color: rgba(255,255,255,0.25); }
 .ce-input--error { border-color: #ef4444; }
 .ce-select { cursor: pointer; appearance: none; -webkit-appearance: none; }
-.ce-select option { background: #191918; color: #fff; }
+.ce-select option { background: #111; color: #fff; }
 .ce-textarea { resize: vertical; line-height: 1.5; }
 .ce-error-msg { font-size: 0.72rem; color: #ef4444; }
 
@@ -238,7 +238,7 @@
   overflow: hidden; margin-bottom: 0.75rem;
 }
 .ce-current-media video,
-.ce-current-media img { width: 100%; max-height: 260px; object-fit: contain; background: #111110; display: block; }
+.ce-current-media img { width: 100%; max-height: 260px; object-fit: contain; background: #000; display: block; }
 .ce-current-thumb { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: inline-block; margin-bottom: 0.5rem; }
 .ce-current-thumb img { max-height: 80px; display: block; }
 
@@ -297,7 +297,7 @@
 }
 .ce-btn:hover:not(:disabled) { opacity: 0.85; transform: translateY(-1px); }
 .ce-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.ce-btn--primary { background: var(--accent); color: #111110; }
+.ce-btn--primary { background: var(--accent); color: #000000; }
 .ce-btn--ghost { background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: rgba(255,255,255,0.7); }
 .ce-btn--ghost:hover { color: #FFFFFF; border-color: var(--accent); }
 

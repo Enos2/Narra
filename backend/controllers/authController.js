@@ -441,6 +441,11 @@ exports.logout = async (req, res) => {
 
     await User.updateOne({ _id: user._id }, { $set: { online: false, lastActive: new Date() } });
 
+    // A signed-out host cannot stay live.
+    await require('../streaming-server')
+      .endHostStreams(user._id)
+      .catch((e) => console.error('LOGOUT: could not end streams:', e.message));
+
     if (isAdminRole(user.role) && AdminAuditLog) {
       await logAdminAuthAction({
         admin: user,

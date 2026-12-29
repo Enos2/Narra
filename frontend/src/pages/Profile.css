@@ -3,7 +3,7 @@
  * Purpose: Profile page styles. Classes use the "pf" prefix.
  */
 
-.pf { min-height: 100vh; padding-top: 60px; background: var(--theme-bg, #030303); color: #f4f1ea; }
+.pf { min-height: 100vh; padding-top: 60px; background: var(--theme-bg, #030303); color: #f3f0e9; }
 .pf a { color: inherit; }
 .pf-center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; }
 .pf-cover { height: 220px; background: linear-gradient(135deg, rgba(var(--theme-accent-rgb, 139, 0, 0), 0.6), #0c0b0a) center / cover; }
@@ -14,7 +14,7 @@
 .pf-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .pf-who { flex: 1; min-width: 180px; }
 .pf-who h1, .pf-who p { margin: 0; }
-.pf-muted { color: #a7a19a; }
+.pf-muted { color: #a5a19a; }
 .pf-bio { line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
 
 .pf-btn, .pf-stats button { padding: 0.5rem 1.2rem; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; background: rgba(255, 255, 255, 0.04); color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
@@ -24,11 +24,11 @@
 
 .pf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 1.2rem; }
 .pf-card { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; text-decoration: none; }
-.pf-thumb { display: block; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #171412; }
+.pf-thumb { display: block; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #191918; }
 .pf-thumb img { width: 100%; height: 100%; object-fit: cover; }
 
 .pf-modal { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 1rem; background: rgba(0, 0, 0, 0.8); }
-.pf-modal > div { display: flex; flex-direction: column; gap: 0.6rem; width: min(100%, 400px); max-height: 80vh; overflow-y: auto; padding: 1.4rem; border-radius: 20px; background: #12100e; }
+.pf-modal > div { display: flex; flex-direction: column; gap: 0.6rem; width: min(100%, 400px); max-height: 80vh; overflow-y: auto; padding: 1.4rem; border-radius: 20px; background: #191918; }
 .pf-modal header { justify-content: space-between; }
 .pf-modal h2 { margin: 0; text-transform: capitalize; }
 

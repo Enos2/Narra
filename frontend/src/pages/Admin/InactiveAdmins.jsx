@@ -17,8 +17,8 @@ function SuperBg() {
     <svg className="ia-bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="ia-sg1" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#ff5a1f" stopOpacity="0.13" />
-          <stop offset="100%" stopColor="#ff5a1f" stopOpacity="0" />
+          <stop offset="0%" stopColor="#FFD700" stopOpacity="0.13" />
+          <stop offset="100%" stopColor="#FFD700" stopOpacity="0" />
         </radialGradient>
       </defs>
       <ellipse cx="720" cy="450" rx="480" ry="320" fill="url(#ia-sg1)">
@@ -26,13 +26,13 @@ function SuperBg() {
         <animate attributeName="opacity" values="0.8;1;0.8" dur="7s" repeatCount="indefinite" />
       </ellipse>
       {rays.map(({ x2, y2 }, i) => (
-        <line key={i} x1="720" y1="450" x2={x2} y2={y2} stroke="#ff5a1f" strokeOpacity="0.045" strokeWidth="1">
+        <line key={i} x1="720" y1="450" x2={x2} y2={y2} stroke="#FFD700" strokeOpacity="0.045" strokeWidth="1">
           <animate attributeName="stroke-opacity" values="0.045;0.1;0.045" dur={`${4 + (i % 4)}s`} begin={`${i * 0.18}s`} repeatCount="indefinite" />
         </line>
       ))}
       {[110, 200, 310, 440].map((r, i) => (
         <rect key={i} x={720 - r * 0.707} y={450 - r * 0.707} width={r * 1.414} height={r * 1.414}
-          fill="none" stroke="#ff5a1f" strokeOpacity="0.07" strokeWidth="1" transform="rotate(45 720 450)">
+          fill="none" stroke="#FFD700" strokeOpacity="0.07" strokeWidth="1" transform="rotate(45 720 450)">
           <animate attributeName="stroke-opacity" values="0.07;0.16;0.07" dur={`${5 + i}s`} begin={`${i * 0.9}s`} repeatCount="indefinite" />
           <animateTransform attributeName="transform" type="rotate" from="45 720 450" to="90 720 450" dur={`${18 + i * 5}s`} repeatCount="indefinite" />
         </rect>
@@ -56,27 +56,27 @@ function PlatformBg() {
     <svg className="ia-bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <pattern id="ia-pbg" width="34" height="34" patternUnits="userSpaceOnUse">
-          <path d="M34,0 L0,0 0,34" fill="none" stroke="#ff5a1f" strokeOpacity="0.04" strokeWidth="0.5" />
+          <path d="M34,0 L0,0 0,34" fill="none" stroke="#3B82F6" strokeOpacity="0.04" strokeWidth="0.5" />
         </pattern>
       </defs>
       <rect width="1440" height="900" fill="url(#ia-pbg)">
         <animate attributeName="opacity" values="0.5;1;0.5" dur="4s" repeatCount="indefinite" />
       </rect>
       {traces.map((d, i) => (
-        <path key={i} d={d} fill="none" stroke="#ff5a1f" strokeOpacity="0.08" strokeWidth="1.5">
+        <path key={i} d={d} fill="none" stroke="#3B82F6" strokeOpacity="0.08" strokeWidth="1.5">
           <animate attributeName="stroke-opacity" values="0.08;0.2;0.08" dur={`${3 + i * 0.7}s`} begin={`${i * 0.4}s`} repeatCount="indefinite" />
         </path>
       ))}
       {nodes.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r="4" fill="#ff5a1f" fillOpacity="0.5">
+        <circle key={i} cx={x} cy={y} r="4" fill="#3B82F6" fillOpacity="0.5">
           <animate attributeName="r" values="4;9;4" dur={`${2 + i * 0.35}s`} begin={`${i * 0.55}s`} repeatCount="indefinite" />
           <animate attributeName="fill-opacity" values="0.5;0;0.5" dur={`${2 + i * 0.35}s`} begin={`${i * 0.55}s`} repeatCount="indefinite" />
         </circle>
       ))}
-      <circle r="3.5" fill="#ff5a1f" fillOpacity="0.9">
+      <circle r="3.5" fill="#3B82F6" fillOpacity="0.9">
         <animateMotion dur="9s" repeatCount="indefinite" path="M0,180 H280 V130 H560 V180 H860 V90 H1440" />
       </circle>
-      <circle r="3.5" fill="#ff5a1f" fillOpacity="0.9">
+      <circle r="3.5" fill="#3B82F6" fillOpacity="0.9">
         <animateMotion dur="12s" repeatCount="indefinite" begin="3s" path="M0,580 H380 V530 H680 V630 H980 V580 H1440" />
       </circle>
     </svg>
@@ -128,10 +128,10 @@ export default function InactiveAdmins() {
   
   const getThemeColor = () => {
     switch(role) {
-      case 'superadmin': return '#ff5a1f';
-      case 'platformadmin': return '#ff5a1f';
+      case 'superadmin': return '#FFD700';
+      case 'platformadmin': return '#3B82F6';
       case 'supportadmin': return '#22c55e';
-      default: return '#ff5a1f';
+      default: return '#FFD700';
     }
   };
   

@@ -12,25 +12,25 @@
   background:
     radial-gradient(ellipse at 80% 10%, rgba(var(--theme-accent-rgb, 139, 0, 0), 0.45), transparent 55%),
     var(--theme-bg, #030303);
-  color: #f4f1ea;
+  color: #f3f0e9;
 }
 .au-card { box-sizing: border-box; display: flex; flex-direction: column; gap: 0.9rem; width: min(100%, 400px); padding: 2rem; border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 22px; background: rgba(12, 11, 10, 0.85); }
 .au-wide { width: min(100%, 540px); }
 .au-logo { height: 54px; align-self: center; }
 .au h1 { margin: 0; text-align: center; font-size: 1.8rem; }
-.au-sub, .au-foot { margin: 0; text-align: center; color: #a7a19a; font-size: 0.9rem; }
+.au-sub, .au-foot { margin: 0; text-align: center; color: #a5a19a; font-size: 0.9rem; }
 .au a { color: #ff5a1f; }
 .au-right { align-self: flex-end; font-size: 0.82rem; }
 
 .au label { display: flex; flex: 1; flex-direction: column; gap: 0.35rem; min-width: 0; color: #c9c3bb; font-size: 0.82rem; }
-.au input, .au select { box-sizing: border-box; width: 100%; padding: 0.75rem 0.9rem; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; background: #15120f; color: #f4f1ea; color-scheme: dark; font: inherit; }
+.au input, .au select { box-sizing: border-box; width: 100%; padding: 0.75rem 0.9rem; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; background: #191918; color: #f3f0e9; color-scheme: dark; font: inherit; }
 .au input:focus, .au select:focus { outline: 2px solid #ff5a1f; outline-offset: 1px; }
 .au-row { display: flex; flex-wrap: wrap; gap: 0.8rem; }
 .au-row label { flex-basis: 180px; }
 
 .au-password { position: relative; display: block; }
 .au-password input { padding-right: 4.5rem; }
-.au-password button { position: absolute; top: 50%; right: 0.6rem; transform: translateY(-50%); border: 0; background: none; color: #a7a19a; cursor: pointer; }
+.au-password button { position: absolute; top: 50%; right: 0.6rem; transform: translateY(-50%); border: 0; background: none; color: #a5a19a; cursor: pointer; }
 
 .au .au-check { flex-direction: row; align-items: center; gap: 0.6rem; }
 .au .au-check input { width: auto; }

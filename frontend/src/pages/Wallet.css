@@ -8,9 +8,9 @@
 .wlt-page {
   --wlt-gold: #ff5a1f;
   --wlt-line: rgba(255, 255, 255, 0.09);
-  --wlt-dim: #a7a19a;
+  --wlt-dim: #a5a19a;
   min-height: 100vh;
-  color: #f4f1ea;
+  color: #f3f0e9;
   background:
     radial-gradient(ellipse at 85% 0%, rgba(var(--wlt-accent-rgb), 0.4), transparent 50%),
     var(--theme-bg, #030303);
@@ -42,14 +42,14 @@
 
 .wlt-label { display: block; margin-bottom: 0.5rem; font-size: 0.85rem; font-weight: 600; }
 .wlt-label-spaced { margin-top: 1rem; }
-.wlt-input { box-sizing: border-box; width: 100%; padding: 0.8rem 1rem; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; background: #15120f; color: #f4f1ea; font: inherit; font-size: 1.05rem; }
+.wlt-input { box-sizing: border-box; width: 100%; padding: 0.8rem 1rem; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; background: #191918; color: #f3f0e9; font: inherit; font-size: 1.05rem; }
 .wlt-input:focus, .wlt-btn:focus-visible, .wlt-quick-btn:focus-visible { outline: 2px solid var(--wlt-gold); outline-offset: 2px; }
 .wlt-input:disabled { opacity: 0.6; }
 .wlt-amount-row { display: flex; gap: 0.6rem; }
 .wlt-receive { margin: 0.8rem 0 0.3rem; }
 .wlt-card form > .wlt-small { margin: 0.7rem 0; }
 
-.wlt-btn, .wlt-quick-btn { border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; background: rgba(255, 255, 255, 0.04); color: #f4f1ea; font: inherit; font-weight: 600; cursor: pointer; }
+.wlt-btn, .wlt-quick-btn { border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; background: rgba(255, 255, 255, 0.04); color: #f3f0e9; font: inherit; font-weight: 600; cursor: pointer; }
 .wlt-btn { padding: 0.7rem 1.3rem; white-space: nowrap; }
 .wlt-quick { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
 .wlt-quick-btn { padding: 0.4rem 0.9rem; font-size: 0.85rem; }

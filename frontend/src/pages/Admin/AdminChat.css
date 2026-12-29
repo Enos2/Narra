@@ -3,10 +3,10 @@
 
 /* ── Root ── */
 .adchat-root {
-  --accent: #ff5a1f;
-  --border: rgba(255, 90, 31, 0.15);
-  --text-muted: rgba(255, 90, 31, 0.5);
-  --surface-tint: rgba(255, 90, 31, 0.04);
+  --accent: #FFD700;
+  --border: rgba(255, 215, 0, 0.15);
+  --text-muted: rgba(255, 215, 0, 0.5);
+  --surface-tint: rgba(255, 215, 0, 0.04);
   --font-d: 'Bebas Neue', sans-serif;
   --font-b: 'DM Sans', sans-serif;
   --font-m: 'DM Mono', monospace;
@@ -16,7 +16,7 @@
 
   display: flex;
   height: 100vh;
-  background: #111110;
+  background: #000000;
   color: #ffffff;
   font-family: var(--font-b);
   overflow: hidden;
@@ -26,17 +26,17 @@
 /* Role accent overrides */
 .adchat-root[data-role='superadmin'],
 .adchat-root[data-role='super_admin'] {
-  --accent: #ff5a1f;
-  --border: rgba(255, 90, 31, 0.15);
-  --text-muted: rgba(255, 90, 31, 0.45);
-  --surface-tint: rgba(255, 90, 31, 0.04);
+  --accent: #FFD700;
+  --border: rgba(255, 215, 0, 0.15);
+  --text-muted: rgba(255, 215, 0, 0.45);
+  --surface-tint: rgba(255, 215, 0, 0.04);
 }
 .adchat-root[data-role='platformadmin'],
 .adchat-root[data-role='platform_admin'] {
-  --accent: #ff5a1f;
-  --border: rgba(255, 90, 31, 0.18);
-  --text-muted: rgba(255, 90, 31, 0.55);
-  --surface-tint: rgba(255, 90, 31, 0.04);
+  --accent: #4f6ef7;
+  --border: rgba(79, 110, 247, 0.18);
+  --text-muted: rgba(79, 110, 247, 0.55);
+  --surface-tint: rgba(79, 110, 247, 0.04);
 }
 .adchat-root[data-role='supportadmin'],
 .adchat-root[data-role='support_admin'] {
@@ -94,7 +94,7 @@
 .adchat-sidebar__top {
   padding: 1.4rem 1.1rem 0.9rem;
   border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--accent) 5%, #111110);
+  background: color-mix(in srgb, var(--accent) 5%, #000000);
 }
 
 .adchat-sidebar__heading {
@@ -167,7 +167,7 @@
   top: calc(100% + 4px);
   left: 0;
   right: 0;
-  background: #191918;
+  background: #0e0e0e;
   border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
@@ -292,7 +292,7 @@
 
 .adchat-row__badge {
   background: var(--accent);
-  color: #111110;
+  color: #000000;
   font-family: var(--font-d);
   font-size: 0.65rem;
   font-weight: 700;
@@ -345,7 +345,7 @@
   gap: 0.85rem;
   padding: 0.9rem 1.25rem;
   border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--accent) 5%, #111110);
+  background: color-mix(in srgb, var(--accent) 5%, #000000);
   flex-shrink: 0;
 }
 .adchat__header-icon {
@@ -609,7 +609,7 @@
 .adchat__compose-send svg {
   width: 15px;
   height: 15px;
-  color: #111110;
+  color: #000000;
 }
 
 /* ── Responsive ── */

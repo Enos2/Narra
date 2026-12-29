@@ -287,6 +287,60 @@ const forceStop = (streamKey) => {
 // SERVER
 // ─────────────────────────────────────────────
 
+/** Marks a stream as ended, stops it and tells viewers and feeds. */
+const endStream = async (live, message) => {
+  const endedAt = new Date();
+  const duration = live.startedAt ? Math.floor((endedAt - live.startedAt) / 1000) : 0;
+  live.status = 'ended';
+  live.endedAt = endedAt;
+  live.duration = duration;
+  await live.save({ validateBeforeSave: false });
+  if (live.streamKey) forceStop(live.streamKey);
+  if (ioInstance) {
+    ioInstance.to(`live:${live._id}`).emit('stream:ended', { liveId: live._id, title: live.title, duration, endedAt, message });
+    ioInstance.emit('feed:stream:ended', { liveId: live._id });
+  }
+};
+
+/** Ends every live stream of one host (used when they sign out). */
+const endHostStreams = async (hostId) => {
+  const Live = require('./models/Live');
+  const streams = await Live.find({ host: hostId, status: 'live' }).select('+streamKey');
+  for (const live of streams) await endStream(live, 'The streamer has ended this broadcast.');
+};
+
+/** Ends streams marked live that have had no video for STREAM_IDLE_MINUTES. */
+const startIdleSweep = () => {
+  const limit = (Number(process.env.STREAM_IDLE_MINUTES) || 5) * 60 * 1000;
+  const idleSince = new Map();
+  let running = false;
+  setInterval(async () => {
+    if (running) return;
+    running = true;
+    try {
+      const Live = require('./models/Live');
+      const streams = await Live.find({ status: 'live' }).select('+streamKey');
+      for (const live of streams) {
+        const id = String(live._id);
+        if (validatedPublishers.has(live.streamKey)) {
+          idleSince.delete(id);
+          continue;
+        }
+        if (!idleSince.has(id)) idleSince.set(id, Date.now());
+        if (Date.now() - idleSince.get(id) >= limit) {
+          idleSince.delete(id);
+          await endStream(live, 'This stream ended because no video was received.');
+          console.log(`[RTMP] ended idle stream "${live.title}"`);
+        }
+      }
+    } catch (err) {
+      console.error('[RTMP] idle sweep failed:', err.message);
+    } finally {
+      running = false;
+    }
+  }, Math.min(30 * 1000, limit)).unref();
+};
+
 const startStreamingServer = () => {
   if (nmsInstance) {
     console.log('⚠️  RTMP server already running');
@@ -328,9 +382,9 @@ const startStreamingServer = () => {
       }
 
       const host = await User.findById(live.host)
-        .select('isBanned isDeactivated canGoLive restrictions')
+        .select('role isBanned isDeactivated canGoLive restrictions')
         .lean();
-      if (!host || host.isBanned || host.isDeactivated || !host.canGoLive || host.restrictions?.goLive === true) {
+      if (!host || host.isBanned || host.isDeactivated || !(host.canGoLive || ['superadmin', 'platformadmin', 'supportadmin'].includes(host.role)) || host.restrictions?.goLive === true) {
         return reject('host is not allowed to stream');
       }
 
@@ -474,6 +528,7 @@ const startStreamingServer = () => {
 
   nms.run();
   nmsInstance = nms;
+  startIdleSweep();
 
   console.log('\n╔══════════════════════════════════════════════╗');
   console.log('║  NARRA RTMP SERVER — SECURE / LOW LATENCY    ║');
@@ -492,6 +547,7 @@ module.exports.unregisterStream = unregisterStream;
 module.exports.getLiveIdByKey = getLiveIdByKey;
 module.exports.isStreamActive = isStreamActive;
 module.exports.forceStop = forceStop;
+module.exports.endHostStreams = endHostStreams;
 module.exports.activeStreams = activeStreams;
 
 // ═══ END OF FILE: backend/streaming-server.js ═══

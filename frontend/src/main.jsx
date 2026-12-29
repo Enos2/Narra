@@ -4,6 +4,8 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import './theme.css'
 import App from './App.jsx'
+import './brand.css'
+import './light.generated.css'
 import AnnouncementBanner from './components/AnnouncementBanner.jsx'
 
 createRoot(document.getElementById('root')).render(

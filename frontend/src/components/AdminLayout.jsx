@@ -17,10 +17,10 @@ export default function AdminLayout() {
   // Role-based accent colors
   const getRoleAccent = () => {
     switch(role) {
-      case "superadmin": return "#ff5a1f";
-      case "platformadmin": return "#ff5a1f";
+      case "superadmin": return "#FFD700";
+      case "platformadmin": return "#3B82F6";
       case "supportadmin": return "#22c55e";
-      default: return "#ff5a1f";
+      default: return "#FFD700";
     }
   };
 
@@ -257,7 +257,7 @@ export default function AdminLayout() {
         onClick={toggleSidebar}
         style={{ background: accent }}
       >
-        <svg className="toggle-icon" viewBox="0 0 24 24" fill="none" stroke="#111110" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg className="toggle-icon" viewBox="0 0 24 24" fill="none" stroke="#000000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <polyline points={sidebarOpen ? "18 15 12 9 6 15" : "6 9 12 15 18 9"} />
         </svg>
       </button>
@@ -265,7 +265,7 @@ export default function AdminLayout() {
       <aside 
         className={`admin-sidebar ${sidebarOpen ? "open" : "closed"}`}
         style={{ 
-          background: "#111110", 
+          background: "#000000", 
           borderRight: `1px solid rgba(${accentRgb}, 0.15)`
         }}
       >

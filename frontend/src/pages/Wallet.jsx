@@ -394,6 +394,16 @@ export default function Wallet() {
               Only money you have earned from sales can be withdrawn. Money you added to your wallet stays there for purchases.
             </p>
 
+            {wd?.clearing > 0 && (
+              <div className="wlt-alert wlt-alert-info" role="status">
+                <strong>{formatKes(wd.clearing)} is still on hold.</strong>
+                <p>
+                  Earnings can be withdrawn {wd.holdDays} days after each sale or tip.
+                  {wd.clearsAt && ` The next amount clears on ${new Date(wd.clearsAt).toLocaleDateString("en-KE", { day: "numeric", month: "long" })}.`}
+                </p>
+              </div>
+            )}
+
             {/* ---------- result of the withdrawal just started ---------- */}
             {latest && (
               <div className={`wlt-alert wlt-alert-${STATUS[latest.status]?.tone || "info"}`} role="status" aria-live="polite">

@@ -15,6 +15,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
 import { useMessages } from "../context/MessageContext";
 import { useGuest } from "../context/GuestContext";
+import ModeSwitch from "./ModeSwitch";
 import "./Navbar.css";
 
 const API_BASE = NARRA_API;
@@ -170,6 +171,7 @@ export default function Navbar() {
       <div className="nv-main">{renderLinks(mainLinks)}</div>
 
       <div className="nv-right">
+        <ModeSwitch />
         {user ? (
           <div className="nv-account">
             <button type="button" className="nv-user" onClick={() => toggle("account")} aria-expanded={open === "account"}>

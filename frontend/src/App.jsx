@@ -69,6 +69,12 @@ const MessageModeration = lazy(() => import("./pages/Admin/MessageModeration"));
 const VideoModeration = lazy(() => import("./pages/Admin/VideoModeration"));
 const AdminUserTrash = lazy(() => import("./pages/Admin/AdminUserTrash"));
 
+// Which admin roles may open which pages (matches the sidebar).
+const SUPER_ONLY = ["superadmin"];
+const PLATFORM_ONLY = ["platformadmin"];
+const SUPPORT_ONLY = ["supportadmin"];
+const SENIOR = ["superadmin", "platformadmin"];
+
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -202,19 +208,19 @@ function App() {
                         }>
                           <Route index element={<Navigate to="dashboard" replace />} />
                           <Route path="dashboard" element={<AdminDashboardRouter />} />
-                          <Route path="insights" element={<AdminInsights />} />
-                          <Route path="super-admin" element={<SuperAdminDashboard />} />
-                          <Route path="platform-admin" element={<PlatformAdminDashboard />} />
-                          <Route path="support-admin" element={<SupportAdminDashboard />} />
-                          <Route path="video-approvals" element={<AdminVideoApprovals />} />
-                          <Route path="video-approvals/:id" element={<AdminVideoDetails />} />
+                          <Route path="insights" element={<ProtectedRoute requireAdmin requiredRole={SENIOR}><AdminInsights /></ProtectedRoute>} />
+                          <Route path="super-admin" element={<ProtectedRoute requireAdmin requiredRole={SUPER_ONLY}><SuperAdminDashboard /></ProtectedRoute>} />
+                          <Route path="platform-admin" element={<ProtectedRoute requireAdmin requiredRole={PLATFORM_ONLY}><PlatformAdminDashboard /></ProtectedRoute>} />
+                          <Route path="support-admin" element={<ProtectedRoute requireAdmin requiredRole={SUPPORT_ONLY}><SupportAdminDashboard /></ProtectedRoute>} />
+                          <Route path="video-approvals" element={<ProtectedRoute requireAdmin requiredRole={SENIOR}><AdminVideoApprovals /></ProtectedRoute>} />
+                          <Route path="video-approvals/:id" element={<ProtectedRoute requireAdmin requiredRole={SENIOR}><AdminVideoDetails /></ProtectedRoute>} />
                           <Route path="video-moderation" element={<VideoModeration />} />
                           <Route path="video-moderation/:id" element={<AdminVideoDetails />} />
                           <Route path="user-trash" element={<AdminUserTrash />} />
-                          <Route path="admins" element={<AdminList />} />
-                          <Route path="admins/create" element={<CreateAdmin />} />
-                          <Route path="admins/inactive" element={<InactiveAdmins />} />
-                          <Route path="admin-details/:id" element={<AdminDetails />} />
+                          <Route path="admins" element={<ProtectedRoute requireAdmin requiredRole={SUPER_ONLY}><AdminList /></ProtectedRoute>} />
+                          <Route path="admins/create" element={<ProtectedRoute requireAdmin requiredRole={SUPER_ONLY}><CreateAdmin /></ProtectedRoute>} />
+                          <Route path="admins/inactive" element={<ProtectedRoute requireAdmin requiredRole={SUPER_ONLY}><InactiveAdmins /></ProtectedRoute>} />
+                          <Route path="admin-details/:id" element={<ProtectedRoute requireAdmin requiredRole={SUPER_ONLY}><AdminDetails /></ProtectedRoute>} />
                           <Route path="users" element={<UserList />} />
                           <Route path="users/:id" element={<AdminUserProfile />} />
                           {/* TEST ROUTE - Remove after debugging */}
@@ -223,13 +229,13 @@ function App() {
                           <Route path="chat" element={<AdminChat />} />
                           <Route path="messages" element={<AdminMessageCenter />} />
                           <Route path="messages/:type/:convId" element={<AdminConversationDetail />} />
-                          <Route path="audit-logs" element={<AdminAuditLogs />} />
-                          <Route path="withdrawals" element={<AdminWithdrawals />} />
-                          <Route path="campaigns" element={<CampaignManagement />} />
-                          <Route path="campaigns/create" element={<CampaignCreate />} />
-                          <Route path="campaigns/:id/edit" element={<CampaignEdit />} />
-                          <Route path="campaigns/:id/analytics" element={<CampaignAnalytics />} />
-                          <Route path="live-approvals" element={<AdminLiveApprovals />} />
+                          <Route path="audit-logs" element={<ProtectedRoute requireAdmin requiredRole={SUPER_ONLY}><AdminAuditLogs /></ProtectedRoute>} />
+                          <Route path="withdrawals" element={<ProtectedRoute requireAdmin requiredRole={SENIOR}><AdminWithdrawals /></ProtectedRoute>} />
+                          <Route path="campaigns" element={<ProtectedRoute requireAdmin requiredRole={SENIOR}><CampaignManagement /></ProtectedRoute>} />
+                          <Route path="campaigns/create" element={<ProtectedRoute requireAdmin requiredRole={SENIOR}><CampaignCreate /></ProtectedRoute>} />
+                          <Route path="campaigns/:id/edit" element={<ProtectedRoute requireAdmin requiredRole={SENIOR}><CampaignEdit /></ProtectedRoute>} />
+                          <Route path="campaigns/:id/analytics" element={<ProtectedRoute requireAdmin requiredRole={SENIOR}><CampaignAnalytics /></ProtectedRoute>} />
+                          <Route path="live-approvals" element={<ProtectedRoute requireAdmin requiredRole={SENIOR}><AdminLiveApprovals /></ProtectedRoute>} />
                           <Route path="message-moderation" element={<MessageModeration />} />
                           <Route path="*" element={<Navigate to="dashboard" replace />} />
                         </Route>

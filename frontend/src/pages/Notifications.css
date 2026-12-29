@@ -3,7 +3,7 @@
  * Purpose: Notification page styles. Classes use the "nt" prefix.
  */
 
-.nt { min-height: 100vh; padding: 90px 1.2rem 3rem; background: var(--theme-bg, #030303); color: #f4f1ea; }
+.nt { min-height: 100vh; padding: 90px 1.2rem 3rem; background: var(--theme-bg, #030303); color: #f3f0e9; }
 .nt-inner { max-width: 760px; margin: 0 auto; }
 .nt header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.8rem; }
 .nt h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); }
@@ -16,7 +16,7 @@
 .nt li.unread { border-color: #ff5a1f; background: rgba(255, 90, 31, 0.08); }
 .nt li > div:first-child { flex: 1; min-width: 220px; overflow-wrap: anywhere; }
 .nt li p { margin: 0.25rem 0; line-height: 1.5; }
-.nt small, .nt-muted { color: #a7a19a; }
+.nt small, .nt-muted { color: #a5a19a; }
 .nt li a { color: #ff5a1f; }
 .nt-actions { display: flex; align-items: center; gap: 0.4rem; }
 .nt-error { padding: 0.8rem 1rem; border-radius: 12px; background: rgba(214, 31, 44, 0.18); }

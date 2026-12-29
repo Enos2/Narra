@@ -3,7 +3,7 @@
  * Purpose: Watch page and comment styles. Classes use the "vd" prefix.
  */
 
-.vd { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 2rem; min-height: 100vh; padding: 80px 4vw 3rem; background: var(--theme-bg, #030303); color: #f4f1ea; }
+.vd { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 2rem; min-height: 100vh; padding: 80px 4vw 3rem; background: var(--theme-bg, #030303); color: #f3f0e9; }
 .vd-center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; }
 .vd a { color: inherit; }
 .vd-main { display: flex; flex-direction: column; gap: 0.8rem; min-width: 0; }
@@ -12,13 +12,13 @@
 .vd-player video, .vd-player img { width: 100%; height: 100%; object-fit: contain; }
 .vd-tag { position: absolute; top: 0.7rem; left: 0.7rem; padding: 0.2rem 0.7rem; border-radius: 6px; background: rgba(0, 0, 0, 0.75); font-size: 0.75rem; }
 
-.vd button, .vd select, .vd .nd-po-btn { padding: 0.45rem 1rem; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; background: #15120f; color: #f4f1ea; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.vd button, .vd select, .vd .nd-po-btn { padding: 0.45rem 1rem; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; background: #191918; color: #f3f0e9; font: inherit; font-size: 0.85rem; cursor: pointer; }
 .vd button.vd-gold, .vd .nd-po-btn { background: #ff5a1f; border-color: #ff5a1f; color: #111110; font-weight: 600; }
 .vd button:disabled { opacity: 0.5; cursor: wait; }
-.vd input { flex: 1; min-width: 0; padding: 0.6rem 1rem; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; background: #15120f; color: inherit; font: inherit; }
+.vd input { flex: 1; min-width: 0; padding: 0.6rem 1rem; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; background: #191918; color: inherit; font: inherit; }
 .vd-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .vd-box { padding: 1.2rem; border: 1px solid #ff5a1f; border-radius: 16px; text-align: center; }
-.vd-muted { margin: 0; color: #a7a19a; }
+.vd-muted { margin: 0; color: #a5a19a; }
 .vd-desc { line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
 .vd-notice { margin: 0; padding: 0.7rem 1rem; border-radius: 12px; background: rgba(255, 90, 31, 0.14); }
 
@@ -31,7 +31,7 @@
 
 .vd aside h2 { margin-top: 0; font-size: 1.1rem; }
 .vd-rec { display: flex; gap: 0.7rem; margin-bottom: 0.8rem; text-decoration: none; font-size: 0.85rem; }
-.vd-rec span { flex: 0 0 120px; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #171412; }
+.vd-rec span { flex: 0 0 120px; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #191918; }
 .vd-rec img { width: 100%; height: 100%; object-fit: cover; }
 
 @media (max-width: 900px) {

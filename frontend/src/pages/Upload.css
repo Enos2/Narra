@@ -3,14 +3,14 @@
  * Purpose: Upload page styles. Classes use the "up" prefix.
  */
 
-.up { min-height: 100vh; padding: 90px 1.2rem 3rem; background: var(--theme-bg, #030303); color: #f4f1ea; }
+.up { min-height: 100vh; padding: 90px 1.2rem 3rem; background: var(--theme-bg, #030303); color: #f3f0e9; }
 .up a { color: #ff5a1f; }
 .up form { display: flex; flex-direction: column; gap: 1rem; max-width: 720px; margin: 0 auto; }
 .up h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); }
 .up fieldset { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; margin: 0; padding: 1.3rem; border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 20px; }
 .up legend { padding: 0 0.5rem; color: #ff5a1f; font-weight: 600; }
 .up label { display: flex; flex-direction: column; gap: 0.35rem; color: #c9c3bb; font-size: 0.85rem; }
-.up input:not([type="checkbox"]), .up textarea, .up select { box-sizing: border-box; width: 100%; padding: 0.75rem 0.9rem; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; background: #15120f; color: #f4f1ea; color-scheme: dark; font: inherit; }
+.up input:not([type="checkbox"]), .up textarea, .up select { box-sizing: border-box; width: 100%; padding: 0.75rem 0.9rem; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; background: #191918; color: #f3f0e9; color-scheme: dark; font: inherit; }
 .up .up-check { flex-direction: row; align-items: center; }
 .up-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .up button { align-self: flex-start; padding: 0.5rem 1.1rem; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; background: rgba(255, 255, 255, 0.04); color: inherit; font: inherit; font-size: 0.85rem; cursor: pointer; }
@@ -18,7 +18,7 @@
 .up form > button[type="submit"] { align-self: stretch; padding: 0.9rem; font-size: 1rem; }
 .up button:disabled { opacity: 0.6; cursor: wait; }
 .up-box { display: flex; flex-direction: column; gap: 0.7rem; padding: 1rem; border: 1px dashed rgba(255, 255, 255, 0.14); border-radius: 14px; }
-.up-file small { color: #a7a19a; overflow-wrap: anywhere; }
+.up-file small { color: #a5a19a; overflow-wrap: anywhere; }
 .up-poster { max-width: 220px; border-radius: 12px; }
 .up progress { width: 100%; accent-color: #ff5a1f; }
 .up-error, .up-done { margin: 0; padding: 0.8rem 1rem; border-radius: 12px; }

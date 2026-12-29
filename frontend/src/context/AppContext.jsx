@@ -114,6 +114,12 @@ export function AppProvider({ children }) {
 
   /* -------------------------- LOGOUT (DEFINED FIRST) -------------------------- */
   const logout = useCallback(() => {
+    const signedInAs = storage.getItem("narra_current_role");
+    const oldToken = signedInAs && storage.getItem(`narra_token_${signedInAs}`);
+    if (oldToken) {
+      const base = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:10000" : "https://narra-q4p4.onrender.com")).replace(/\/api\/?$/, "");
+      fetch(`${base}/api/auth/logout`, { method: "POST", keepalive: true, headers: { Authorization: `Bearer ${oldToken}` } }).catch(() => {});
+    }
     clearSession();
     setUser(null);
     setToken(null);

@@ -3,7 +3,7 @@
  * Purpose: Account page styles. Classes use the "ac" prefix.
  */
 
-.ac { min-height: 100vh; padding: 90px 1.2rem 3rem; background: var(--theme-bg, #030303); color: #f4f1ea; }
+.ac { min-height: 100vh; padding: 90px 1.2rem 3rem; background: var(--theme-bg, #030303); color: #f3f0e9; }
 .ac a { color: #ff5a1f; }
 .ac-inner { max-width: 680px; margin: 0 auto; }
 .ac h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); }
@@ -12,7 +12,7 @@
 .ac section { margin: 1rem 0; padding: 1.4rem; border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 20px; }
 .ac-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
 .ac label { display: flex; flex-direction: column; gap: 0.35rem; color: #c9c3bb; font-size: 0.85rem; }
-.ac input:not([type="checkbox"]):not([type="color"]):not([type="file"]), .ac textarea, .ac select { box-sizing: border-box; width: 100%; padding: 0.75rem 0.9rem; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; background: #15120f; color: #f4f1ea; color-scheme: dark; font: inherit; }
+.ac input:not([type="checkbox"]):not([type="color"]):not([type="file"]), .ac textarea, .ac select { box-sizing: border-box; width: 100%; padding: 0.75rem 0.9rem; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; background: #191918; color: #f3f0e9; color-scheme: dark; font: inherit; }
 .ac input:disabled { opacity: 0.6; }
 .ac .ac-check { flex-direction: row; align-items: center; gap: 0.6rem; }
 

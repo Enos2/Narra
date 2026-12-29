@@ -103,9 +103,9 @@ const isHiddenFromPublic = (live) =>
 /** Is the host still allowed to broadcast? */
 const hostMayStream = async (hostId) => {
   const host = await User.findById(hostId)
-    .select('isBanned isDeactivated canGoLive restrictions')
+    .select('role isBanned isDeactivated canGoLive restrictions')
     .lean();
-  return !!(host && !host.isBanned && !host.isDeactivated && host.canGoLive && host.restrictions?.goLive !== true);
+  return !!(host && !host.isBanned && !host.isDeactivated && (host.canGoLive || ['superadmin', 'platformadmin', 'supportadmin'].includes(host.role)) && host.restrictions?.goLive !== true);
 };
 
 const buildObsSettings = (streamKey) => {
@@ -254,6 +254,10 @@ const calcAccountAgeDays = (createdAt) =>
 const resolveQualification = async (userId) => {
   const user = await User.findById(userId);
   if (!user) return { qualified: false, reason: 'user_not_found' };
+
+  if (['superadmin', 'platformadmin', 'supportadmin'].includes(user.role)) {
+    return { qualified: true, reason: 'admin' };
+  }
 
   // Manual admin approval always wins
   if (user.canGoLive && user.canGoLiveReason === 'manual_admin_approval') {
@@ -411,7 +415,7 @@ const createLive = async (req, res) => {
       description: input.description,
       thumbnailUrl: input.thumbnailUrl,
       host: req.user._id,
-      status: input.scheduledAt ? 'scheduled' : 'live',
+      status: 'scheduled', // becomes 'live' when OBS connects
       scheduledAt: input.scheduledAt,
       isPaid: false,
       price: 0,
@@ -470,6 +474,7 @@ const getLiveFeed = async (req, res) => {
       rejected: { $ne: true },
       approved: true,
       status: { $in: ['live', 'scheduled'] },
+      $nor: [{ status: 'scheduled', scheduledAt: null }], // not broadcasting yet
     };
     if (req.user?.country) filter.blockedCountries = { $ne: req.user.country };
     if (req.user?.continent) filter.blockedContinents = { $ne: req.user.continent };

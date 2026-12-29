@@ -16,7 +16,9 @@ function ProtectedRoute({ children, requiredRole = null, requireAdmin = false })
   }
 
   if (requireAdmin && !ADMINS.includes(user.role)) return <Navigate to="/" replace />;
-  if (requiredRole && user.role !== requiredRole) return <Navigate to="/" replace />;
+  if (requiredRole && ![].concat(requiredRole).includes(user.role)) {
+    return <Navigate to={requireAdmin ? "/admin/dashboard" : "/"} replace />;
+  }
 
   return children;
 }

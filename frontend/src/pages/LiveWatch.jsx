@@ -229,7 +229,7 @@ function Watch({ id }) {
               <strong>{hostName}{live.host?.isVerified ? " ✓" : ""}</strong>
               <span className="lw-spacer" />
               {isHost && (live.status === "scheduled" || (live.status === "pending" && live.approved)) && (
-                <button type="button" className="lw-gold" onClick={() => hostAction("start")}>Go live</button>
+                <span className="lw-muted">Press “Start Streaming” in OBS to go live.</span>
               )}
               {isHost && isLive && (
                 <button type="button" className="lw-danger" onClick={() => hostAction("stop")}>End stream</button>
