@@ -1,0 +1,63 @@
+# File: .github/workflows/check.yml
+# Purpose: On every push and pull request, run the backend tests against a
+#   throwaway MongoDB and make sure the frontend builds. Needs no secrets.
+
+name: Check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      # Tips and wallet transfers need a replica set, even a one-server one.
+      - name: Start MongoDB
+        run: |
+          docker run -d --name mongo -p 27017:27017 mongo:8 --replSet rs0
+          for i in $(seq 1 30); do
+            docker exec mongo mongosh --quiet --eval 'db.runCommand({ ping: 1 })' && break
+            sleep 2
+          done
+          docker exec mongo mongosh --quiet --eval 'rs.initiate()'
+          sleep 5
+
+      - run: npm ci
+        working-directory: backend
+
+      - run: npm run check
+        working-directory: backend
+
+      - run: node --test tests/core.test.js
+        working-directory: backend
+        env:
+          TEST_MONGO_URI: mongodb://127.0.0.1:27017/narra_test?directConnection=true
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+
+# ═══ END OF FILE: .github/workflows/check.yml ═══
