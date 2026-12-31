@@ -74,7 +74,7 @@ const logAdminAction = async ({
     await logEntry.save();
     console.log(`[AUDIT] ${actionLabel} by ${admin.email} - ${description}`);
 
-    if (admin.adminActions) {
+    if (admin.adminActions && typeof admin.save === 'function') {
       admin.adminActions.push({
         actionType,
         targetId,
@@ -346,8 +346,15 @@ exports.createAdmin = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 12);
 
+    const [firstName, ...rest] = String(name).trim().split(/\s+/);
+    const base = email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20) || 'admin';
+    let username = base.length >= 3 ? base : `${base}_admin`;
+    while (await User.exists({ username })) username = `${base}_${Math.floor(1000 + Math.random() * 9000)}`;
+
     const newAdmin = new User({
-      name,
+      username,
+      firstName,
+      lastName: rest.join(' ') || 'Admin',
       email: email.toLowerCase(),
       password: hashedPassword,
       role,

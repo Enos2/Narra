@@ -255,7 +255,7 @@ export default function CreateAdmin() {
 
       const API_BASE = NARRA_API;
       const res = await axios.post(
-        `${API_BASE}/api/admin/admins/create`, 
+        `${API_BASE}/api/admin/admins`, 
         requestData, 
         { headers }
       );

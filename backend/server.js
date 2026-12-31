@@ -327,6 +327,7 @@ app.post('/api/videos/:id/purchase', protect, purchaseLimiter, paymentController
 app.use('/api/videos', videoRoutes);
 app.use('/api/lives', liveRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/admin/videos', require('./routes/videoClassifyRoutes'));
 app.use('/api/admin', adminRoutes);
 app.use('/api/live-qualification', liveQualificationRoutes);
 app.use('/api/messages', messageRoutes);

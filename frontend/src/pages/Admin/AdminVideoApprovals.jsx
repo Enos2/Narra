@@ -112,10 +112,11 @@ const AdminVideoApprovals = () => {
     if (!approvalData.genre.length) { alert("Please select at least one genre"); return; }
     setActionLoading(approvingVideo._id);
     try {
-      await fetch(`${baseUrl}/api/admin/videos/${approvingVideo._id}/classify`,{
+      const classified = await fetch(`${baseUrl}/api/admin/videos/${approvingVideo._id}/classify`,{
         method:"PUT", headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json"},
         body:JSON.stringify({ageRating:approvalData.ageRating,genre:approvalData.genre})
       });
+      if (!classified.ok) throw new Error((await classified.json().catch(() => ({}))).message || "Could not save the rating");
       await approveVideo(token, approvingVideo._id);
       rem(approvingVideo._id, approvingVideo.type);
       setApprovingVideo(null); setApprovalData({genre:[],ageRating:""});

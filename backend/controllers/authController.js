@@ -334,7 +334,7 @@ exports.login = async (req, res) => {
       await logAdminAuthAction({
         admin: user,
         actionType: 'ADMIN_LOGIN',
-        actionLabel: 'Admin Login (user page)',
+        actionLabel: 'Admin Login',
         description: `Admin ${user.email} logged in from the user login page`,
         ipAddress: req.ip,
         userAgent: req.get('User-Agent'),
