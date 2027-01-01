@@ -11,8 +11,9 @@ import { useAppContext } from "../../context/AppContext";
 import "./AdminInsights.css";
 
 const API_BASE = NARRA_API;
-const TABS = ["Revenue", "Risk", "Appeals", "Announcements"];
+const TABS = ["Reports", "Revenue", "Risk", "Appeals", "Announcements"];
 const PATHS = {
+  Reports: "/api/reports",
   Revenue: "/api/payments/admin/revenue",
   Risk: "/api/payments/admin/risk",
   Appeals: "/api/notifications/appeals/pending",
@@ -21,7 +22,7 @@ const PATHS = {
 
 export default function AdminInsights() {
   const { token } = useAppContext();
-  const [tab, setTab] = useState("Revenue");
+  const [tab, setTab] = useState("Reports");
   const [data, setData] = useState(null); // { tab, body }
   const [error, setError] = useState("");
   const [version, setVersion] = useState(0);
@@ -135,6 +136,24 @@ export default function AdminInsights() {
             </div>
           ))}
           <p>Accepting does not restore the video. Restore it from moderation.</p>
+        </>
+      )}
+
+      {body && tab === "Reports" && (
+        <>
+          {body.reports.length === 0 && <p>No open reports.</p>}
+          {body.reports.map((r) => (
+            <div className="ai-card" key={r._id}>
+              <strong>{r.reason === "minor_safety" ? "URGENT: child safety. " : ""}{r.label || "Untitled"}</strong>
+              <small>{r.targetType} · {r.reason} · from {r.reporter?.username || "deleted user"}</small>
+              {r.details && <p>{r.details}</p>}
+              <div className="ai-row">
+                <Link to={r.targetType === "video" ? `/admin/video-moderation/${r.targetId}` : r.targetType === "user" ? `/admin/users/${r.targetId}` : `/live/${r.targetId}`}>Open</Link>
+                <button type="button" onClick={() => act(() => call(`/api/reports/${r._id}`, "PUT", { status: "actioned" }))}>Action taken</button>
+                <button type="button" onClick={() => act(() => call(`/api/reports/${r._id}`, "PUT", { status: "dismissed" }))}>Dismiss</button>
+              </div>
+            </div>
+          ))}
         </>
       )}
 

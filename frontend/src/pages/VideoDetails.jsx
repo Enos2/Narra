@@ -4,6 +4,7 @@
  *   reactions, follow, share, save, comments and recommendations.
  */
 
+import ReportButton from "../components/ReportButton";
 import { NARRA_API } from "../apiBase";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -215,6 +216,7 @@ function Watch({ id }) {
           <button type="button" className={reaction.liked ? "vd-gold" : ""} onClick={() => react("like")}>👍 {reaction.likes}</button>
           <button type="button" className={reaction.disliked ? "vd-gold" : ""} onClick={() => react("dislike")}>👎 {reaction.dislikes}</button>
           <button type="button" onClick={share}>Share</button>
+          {creatorId !== userId && <ReportButton token={token} type="video" id={id} />}
           <select value="" onChange={(e) => save(e.target.value === "later" ? null : e.target.value)} aria-label="Save to playlist">
             <option value="" disabled>Save to…</option>
             <option value="later">Watch later</option>

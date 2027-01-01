@@ -223,6 +223,11 @@ app.get('/live/:token/:file', hlsHeaders, (req, res) => {
 app.use(cors(corsOptions));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+// Express 5 leaves req.body undefined when nothing is sent (most DELETE requests).
+app.use((req, _res, next) => {
+  req.body ??= {};
+  next();
+});
 app.use(sanitizeInput);
 
 // ─────────────────────────────────────────────
@@ -332,6 +337,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/live-qualification', liveQualificationRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/uploads', uploadRoutes);
+app.use('/api/reports', require('./routes/reportRoutes'));
 app.use('/api/promotions', promotionRoutes);
 app.use('/api/ads', promotionRoutes); // backward compat
 app.use('/api/search', searchRoutes);

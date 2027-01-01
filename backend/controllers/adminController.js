@@ -424,7 +424,7 @@ exports.promoteAdmin = async (req, res) => {
 
     const previousRole = targetAdmin.role;
     targetAdmin.role = nextRole;
-    await targetAdmin.save();
+    await targetAdmin.save({ validateModifiedOnly: true });
 
     await logAdminAction({
       admin: req.user,
@@ -470,7 +470,7 @@ exports.demoteAdmin = async (req, res) => {
 
     const previousRole = targetAdmin.role;
     targetAdmin.role = newRole;
-    await targetAdmin.save();
+    await targetAdmin.save({ validateModifiedOnly: true });
 
     await logAdminAction({
       admin: req.user,
@@ -514,7 +514,7 @@ exports.deactivateAdmin = async (req, res) => {
     targetAdmin.adminDeactivationReason = req.body.reason || 'Deactivated by admin';
     
     await invalidateUserTokens(targetAdmin._id);
-    await targetAdmin.save();
+    await targetAdmin.save({ validateModifiedOnly: true });
 
     await logAdminAction({
       admin: req.user,
@@ -554,7 +554,7 @@ exports.reactivateAdmin = async (req, res) => {
     targetAdmin.adminDeactivated = false;
     targetAdmin.adminDeactivatedAt = null;
     targetAdmin.adminDeactivationReason = null;
-    await targetAdmin.save();
+    await targetAdmin.save({ validateModifiedOnly: true });
 
     await logAdminAction({
       admin: req.user,
@@ -601,7 +601,7 @@ exports.deleteAdmin = async (req, res) => {
     targetAdmin.adminDeactivatedAt = new Date();
     
     await invalidateUserTokens(targetAdmin._id);
-    await targetAdmin.save();
+    await targetAdmin.save({ validateModifiedOnly: true });
 
     await logAdminAction({
       admin: req.user,
@@ -693,7 +693,7 @@ exports.deleteUser = async (req, res) => {
     user.deactivatedAt = new Date();
     
     await invalidateUserTokens(user._id);
-    await user.save();
+    await user.save({ validateModifiedOnly: true });
 
     await logAdminAction({
       admin: req.user,
@@ -730,7 +730,7 @@ exports.banUser = async (req, res) => {
     user.bannedAt = new Date();
     user.bannedBy = req.user._id;
     user.banReason = req.body.reason || 'Banned by admin';
-    await user.save();
+    await user.save({ validateModifiedOnly: true });
 
     await invalidateUserTokens(user._id);
 
@@ -769,7 +769,7 @@ exports.unbanUser = async (req, res) => {
     user.bannedAt = null;
     user.bannedBy = null;
     user.banReason = null;
-    await user.save();
+    await user.save({ validateModifiedOnly: true });
 
     await logAdminAction({
       admin: req.user,
@@ -1124,7 +1124,7 @@ exports.verifyUser = async (req, res) => {
     user.isVerified = true;
     user.verifiedAt = new Date();
     user.verifiedBy = req.user._id;
-    await user.save();
+    await user.save({ validateModifiedOnly: true });
 
     await logAdminAction({
       admin: req.user,
@@ -1168,7 +1168,7 @@ exports.unverifyUser = async (req, res) => {
     user.isVerified = false;
     user.verifiedAt = null;
     user.verifiedBy = null;
-    await user.save();
+    await user.save({ validateModifiedOnly: true });
 
     await logAdminAction({
       admin: req.user,
@@ -1334,7 +1334,7 @@ exports.deactivateUser = async (req, res) => {
     user.deactivatedAt = new Date();
     user.deactivatedBy = req.user._id;
     user.deactivationReason = req.body.reason || 'Deactivated by superadmin';
-    await user.save();
+    await user.save({ validateModifiedOnly: true });
 
     await invalidateUserTokens(user._id);
 
@@ -1385,7 +1385,7 @@ exports.activateUser = async (req, res) => {
     user.deactivatedAt = null;
     user.deactivatedBy = null;
     user.deactivationReason = null;
-    await user.save();
+    await user.save({ validateModifiedOnly: true });
 
     await logAdminAction({
       admin: req.user,
@@ -1536,7 +1536,7 @@ exports.applyShadowBanUser = async (req, res) => {
     user.shadowBanAppliedBy = req.user._id;
     user.shadowBanAppliedAt = new Date();
     user.shadowBanReason = reason || 'Shadow banned by admin';
-    await user.save();
+    await user.save({ validateModifiedOnly: true });
 
     await logAdminAction({
       admin: req.user,
@@ -1582,7 +1582,7 @@ exports.removeShadowBanUser = async (req, res) => {
     user.shadowBanAppliedBy = null;
     user.shadowBanAppliedAt = null;
     user.shadowBanReason = null;
-    await user.save();
+    await user.save({ validateModifiedOnly: true });
 
     await logAdminAction({
       admin: req.user,

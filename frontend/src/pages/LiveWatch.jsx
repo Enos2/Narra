@@ -4,6 +4,7 @@
  *   hidden), tips, host controls and OBS setup.
  */
 
+import ReportButton from "../components/ReportButton";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -235,6 +236,7 @@ function Watch({ id }) {
                 <button type="button" className="lw-danger" onClick={() => hostAction("stop")}>End stream</button>
               )}
               <button type="button" onClick={() => setMode("detached")}>Detach chat</button>
+              {!isHost && <ReportButton token={token} type="live" id={id} />}
               {mode !== "sidebar" && <button type="button" onClick={() => setMode("sidebar")}>Show chat</button>}
             </div>
             {error && <p role="alert">{error}</p>}

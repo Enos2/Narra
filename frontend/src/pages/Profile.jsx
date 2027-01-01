@@ -4,6 +4,7 @@
  *   videos and follower / following / twin lists.
  */
 
+import ReportButton from "../components/ReportButton";
 import { NARRA_API } from "../apiBase";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -146,6 +147,7 @@ function ProfileView({ id }) {
           {!isOwn && token && (
             <button type="button" className="pf-btn" disabled={busy} onClick={toggleBlock}>{blocked ? "Unblock" : "Block"}</button>
           )}
+          {!isOwn && <ReportButton token={token} type="user" id={id} className="pf-btn" />}
         </header>
 
         {error && <p className="pf-error" role="alert">{error}</p>}
