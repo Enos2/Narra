@@ -313,12 +313,12 @@ exports.createPromotion = async (req, res) => {
 
     if (req.files) {
       if (req.files.video?.[0]) {
-        mediaUrl = `/uploads/campaigns/videos/${req.files.video[0].filename}`;
+        mediaUrl = req.files.video[0].url || `/uploads/campaigns/videos/${req.files.video[0].filename}`;
       } else if (req.files.image?.[0]) {
-        mediaUrl = `/uploads/campaigns/images/${req.files.image[0].filename}`;
+        mediaUrl = req.files.image[0].url || `/uploads/campaigns/images/${req.files.image[0].filename}`;
       }
       if (req.files.thumbnail?.[0]) {
-        thumbnailUrl = `/uploads/campaigns/images/${req.files.thumbnail[0].filename}`;
+        thumbnailUrl = req.files.thumbnail[0].url || `/uploads/campaigns/images/${req.files.thumbnail[0].filename}`;
       }
     }
 
@@ -418,18 +418,18 @@ exports.updatePromotion = async (req, res) => {
 
     if (req.files) {
       if (req.files.video?.[0]) {
-        p.mediaUrl = `/uploads/campaigns/videos/${req.files.video[0].filename}`;
+        p.mediaUrl = req.files.video[0].url || `/uploads/campaigns/videos/${req.files.video[0].filename}`;
       } else if (req.files.image?.[0]) {
-        p.mediaUrl = `/uploads/campaigns/images/${req.files.image[0].filename}`;
+        p.mediaUrl = req.files.image[0].url || `/uploads/campaigns/images/${req.files.image[0].filename}`;
       }
       if (req.files.thumbnail?.[0]) {
-        p.thumbnailUrl = `/uploads/campaigns/images/${req.files.thumbnail[0].filename}`;
+        p.thumbnailUrl = req.files.thumbnail[0].url || `/uploads/campaigns/images/${req.files.thumbnail[0].filename}`;
       }
     }
 
     // Reset approval if major fields changed
     const major = ['title', 'targetUrl', 'mediaUrl', 'ageRating', 'totalBudget'];
-    if (major.some(f => req.body[f] !== undefined)) {
+    if (major.some(f => req.body[f] !== undefined) || req.files?.video || req.files?.image || req.files?.thumbnail) {
       p.status     = 'pending';
       p.approved   = false;
       p.approvedBy = null;

@@ -15,6 +15,7 @@ const controller = require('../controllers/promotionController');
 const jwt        = require('jsonwebtoken');
 const Admin      = require('../models/Admin');
 const User       = require('../models/User');
+const campaignMedia = require('../middleware/campaignMedia');
 
 /* ─────────────────────────────────────────────
    MULTER — file upload middleware
@@ -181,7 +182,7 @@ router.get('/manage/stats/summary',      requireAdminAuth, controller.getStats);
 
 /* ── Admin CRUD ── */
 router.get('/manage/all',    requireAdminAuth, controller.getAllPromotions);
-router.post('/manage/create', requireAdminAuth, requireSuperOrPlatform, uploadMiddleware, controller.createPromotion);
+router.post('/manage/create', requireAdminAuth, requireSuperOrPlatform, uploadMiddleware, campaignMedia, controller.createPromotion);
 
 /* ── Admin per-campaign actions (with :id) ── */
 router.get('/manage/:id/analytics', requireAdminAuth, controller.getPromotionAnalytics);
@@ -190,14 +191,14 @@ router.put('/manage/:id/reject',    requireAdminAuth, requireSuperOrPlatform, co
 router.put('/manage/:id/pause',     requireAdminAuth, controller.pausePromotion);
 router.put('/manage/:id/resume',    requireAdminAuth, controller.resumePromotion);
 router.post('/manage/:id/block-user', requireAdminAuth, controller.blockUserFromCampaign);
-router.put('/manage/:id',           requireAdminAuth, requireSuperOrPlatform, uploadMiddleware, controller.updatePromotion);
+router.put('/manage/:id',           requireAdminAuth, requireSuperOrPlatform, uploadMiddleware, campaignMedia, controller.updatePromotion);
 router.get('/manage/:id',           requireAdminAuth, controller.getPromotionForEdit);
 router.delete('/manage/:id/permanent', requireAdminAuth, requireSuperAdmin, controller.permanentDeletePromotion);
 router.delete('/manage/:id',        requireAdminAuth, requireSuperAdmin, controller.deletePromotion);
 
 /* ── BACKWARD-COMPAT aliases for /admin/* routes used by existing frontend ── */
 router.get('/admin/all',                   requireAdminAuth, controller.getAllPromotions);
-router.post('/admin/create',               requireAdminAuth, requireSuperOrPlatform, uploadMiddleware, controller.createPromotion);
+router.post('/admin/create',               requireAdminAuth, requireSuperOrPlatform, uploadMiddleware, campaignMedia, controller.createPromotion);
 router.get('/admin/analytics/overview',    requireAdminAuth, requireSuperOrPlatform, controller.getOverallAnalytics);
 router.get('/admin/stats/summary',         requireAdminAuth, controller.getStats);
 router.get('/admin/:id/analytics',         requireAdminAuth, controller.getPromotionAnalytics);
@@ -205,7 +206,7 @@ router.put('/admin/:id/approve',           requireAdminAuth, requireSuperOrPlatf
 router.put('/admin/:id/reject',            requireAdminAuth, requireSuperOrPlatform, controller.rejectPromotion);
 router.put('/admin/:id/pause',             requireAdminAuth, controller.pausePromotion);
 router.put('/admin/:id/resume',            requireAdminAuth, controller.resumePromotion);
-router.put('/admin/:id',                   requireAdminAuth, requireSuperOrPlatform, uploadMiddleware, controller.updatePromotion);
+router.put('/admin/:id',                   requireAdminAuth, requireSuperOrPlatform, uploadMiddleware, campaignMedia, controller.updatePromotion);
 router.get('/admin/:id',                   requireAdminAuth, controller.getPromotionForEdit);
 router.delete('/admin/:id/permanent',      requireAdminAuth, requireSuperAdmin, controller.permanentDeletePromotion);
 router.delete('/admin/:id',                requireAdminAuth, requireSuperAdmin, controller.deletePromotion);
