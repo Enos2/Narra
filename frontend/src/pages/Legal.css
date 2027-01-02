@@ -1,0 +1,14 @@
+/**
+ * File: frontend/src/pages/Legal.css
+ * Purpose: Terms and privacy page styles.
+ */
+
+.lg { min-height: 100vh; padding: 96px 1.2rem 4rem; background: var(--theme-bg, #111110); color: #f3f0e9; }
+.lg article { max-width: 720px; margin: 0 auto; line-height: 1.7; }
+.lg h1 { margin: 0 0 0.5rem; font-size: clamp(2rem, 6vw, 3rem); }
+.lg h2 { margin: 2rem 0 0.4rem; font-size: 1.15rem; }
+.lg p { margin: 0; color: #a5a19a; }
+.lg a { color: #ff5a1f; display: inline-block; margin-top: 2rem; }
+.lg .lg-draft { padding: 0.7rem 1rem; border: 1px solid #ff5a1f; color: #f3f0e9; }
+
+/* ═══ END OF FILE: frontend/src/pages/Legal.css ═══ */

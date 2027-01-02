@@ -122,7 +122,7 @@ export default function Register() {
         )}
         <label className="au-check">
           <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
-          I accept the Terms and Privacy Policy
+          I accept the <a href="/terms" target="_blank" rel="noreferrer">Terms</a> and <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>
         </label>
 
         <button type="submit" className="au-submit" disabled={busy}>{busy ? "Creating…" : "Create account"}</button>

@@ -14,6 +14,26 @@ const Video = require('../models/Video');
 const Live = require('../models/Live');
 const User = require('../models/User');
 const { protect } = require('../middleware/authMiddleware');
+const NotificationService = require('../services/notificationService');
+
+/** Tell senior admins. A failed alert never loses the report itself. */
+const alertAdmins = async (urgent) => {
+  try {
+    const admins = await User.find({ role: { $in: ['superadmin', 'platformadmin'] }, adminDeactivated: { $ne: true } })
+      .select('_id')
+      .limit(50)
+      .lean();
+    await Promise.all(admins.map((admin) => NotificationService.createNotification({
+      userId: admin._id,
+      type: 'moderation',
+      title: urgent ? 'URGENT: child safety report' : 'New report to review',
+      message: 'Open Admin, then Insights, then Reports.',
+      link: { url: '/admin/insights', text: 'Review' },
+    })));
+  } catch (err) {
+    console.error('[Report] could not alert admins:', err.message);
+  }
+};
 
 const SENIOR = ['superadmin', 'platformadmin'];
 const REASONS = ['sexual', 'violence', 'hate', 'harassment', 'copyright', 'scam', 'minor_safety', 'other'];
@@ -64,6 +84,7 @@ router.post('/', limiter, handle(async (req, res) => {
     reason,
     details: typeof details === 'string' ? details.trim().slice(0, 500) : '',
   });
+  await alertAdmins(reason === 'minor_safety');
   return res.status(201).json({ success: true });
 }));
 

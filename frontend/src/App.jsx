@@ -36,6 +36,7 @@ const LiveWatch = lazy(() => import("./pages/LiveWatch"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Hub = lazy(() => import("./pages/Hub"));
+const Legal = lazy(() => import("./pages/Legal"));
 const Wallet = lazy(() => import("./pages/Wallet"));
 
 // Admin pages
@@ -251,6 +252,8 @@ function App() {
                           <Route path="video/:id" element={<VideoDetails />} />
                           <Route path="profile/:userId?" element={<Profile />} />
                           <Route path="hub" element={<Hub />} />
+                          <Route path="terms" element={<Legal kind="terms" />} />
+                          <Route path="privacy" element={<Legal kind="privacy" />} />
 
                           {/* Guests can VIEW these pages but actions are restricted */}
                           <Route path="upload" element={
